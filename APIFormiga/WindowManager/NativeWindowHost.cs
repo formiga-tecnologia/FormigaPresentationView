@@ -1,3 +1,4 @@
+using FormigaPresentationView.APIFormiga.DevTools;
 using FormigaPresentationView.APIFormiga.Rendering;
 using SDL3;
 using SkiaSharp;
@@ -109,8 +110,20 @@ internal sealed class NativeWindowHost : IDisposable
         Page.MarkDirty();
     }
 
+    /// <summary>Obtém a posição atual da janela nativa na tela (se disponível).</summary>
+    public (int X, int Y)? GetWindowPosition()
+    {
+        if (_isDisposed || _sdlWindow == IntPtr.Zero)
+            return null;
+
+        if (SDL.GetWindowPosition(_sdlWindow, out int x, out int y))
+            return (x, y);
+
+        return null;
+    }
+
     /// <summary>Renderiza o conteúdo SkiaSharp da página e apresenta na janela SDL3.</summary>
-    public void RenderFrame(SkiaRenderer renderer, ThemeManager.ThemeManager themeManager)
+    public void RenderFrame(SkiaRenderer renderer, ThemeManager.ThemeManager themeManager, DevModeManager? devModeManager = null)
     {
         if (_isDisposed || _sdlRenderer == IntPtr.Zero)
             return;
@@ -126,7 +139,10 @@ internal sealed class NativeWindowHost : IDisposable
             ThemeManager = themeManager,
             DpiScale = DpiScale,
             LogicalWidth = Page.Width,
-            LogicalHeight = Page.Height
+            LogicalHeight = Page.Height,
+            DevModeEnabled = devModeManager is { IsEnabled: true },
+            DevDraggingView = devModeManager?.ActiveDragView,
+            DevSelectedView = devModeManager?.SelectedView
         };
 
         renderer.RenderRootPage(Page, ctx);

@@ -22,6 +22,25 @@ public sealed class FormigaAPI : IDisposable
         Application = application ?? new FormigaApplication();
     }
 
+    /// <summary>Cria uma nova instância da API aplicando as configurações iniciais informadas (ex.: DevMode = true).</summary>
+    public FormigaAPI(FormigaAppConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        Application = new FormigaApplication(config: config);
+    }
+
+    /// <summary>
+    /// Ativa o Modo Desenvolvimento (<c>DevMode = true</c>):
+    /// destaca componentes em azul ao passar o mouse, permite arrastar componentes para reposicioná-los
+    /// e abre a janela externa "DevMode" com coordenadas ao vivo, copiar/colar e ocultar/mostrar.
+    /// Padrão: <c>false</c>.
+    /// </summary>
+    public bool DevMode
+    {
+        get => Application.DevMode;
+        set => Application.DevMode = value;
+    }
+
     /// <summary>
     /// Cria uma nova janela (principal ou secundária).
     /// Por padrão, janelas secundárias abrem dentro da janela pai e ficam contidas nela;
@@ -69,6 +88,8 @@ public sealed class FormigaAPI : IDisposable
         }
 
         Application.WindowManager.RecalculateLayout(page);
+        if (!page.IsDevToolWindow)
+            Application.DevModeManager.NotifySceneStructureChanged();
         return button;
     }
 
@@ -112,6 +133,8 @@ public sealed class FormigaAPI : IDisposable
         var textView = new FormigaText(options);
         page.AddView(textView);
         Application.WindowManager.RecalculateLayout(page);
+        if (!page.IsDevToolWindow)
+            Application.DevModeManager.NotifySceneStructureChanged();
         return textView;
     }
 
@@ -172,6 +195,8 @@ public sealed class FormigaAPI : IDisposable
 
         page.AddView(panel);
         Application.WindowManager.RecalculateLayout(page);
+        if (!page.IsDevToolWindow)
+            Application.DevModeManager.NotifySceneStructureChanged();
         return panel;
     }
 
@@ -191,8 +216,13 @@ public sealed class FormigaAPI : IDisposable
     /// <summary>
     /// Remove um componente (botão, texto, painel, etc.) da tela e libera seus eventos.
     /// </summary>
-    public bool DeleteView(FormigaView view) =>
-        Application.WindowManager.DeleteView(view);
+    public bool DeleteView(FormigaView view)
+    {
+        bool removed = Application.WindowManager.DeleteView(view);
+        if (removed)
+            Application.DevModeManager.NotifySceneStructureChanged();
+        return removed;
+    }
 
     /// <summary>
     /// Força atualização imediata de layout e renderização em todas as janelas abertas.

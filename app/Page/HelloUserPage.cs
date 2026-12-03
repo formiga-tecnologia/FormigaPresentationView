@@ -24,6 +24,19 @@ public static class HelloUserPage
             DimParentBackdrop = true
         });
 
+        //api.CreateText(dialog, new TextOptions
+        //{
+        //    Text = "Mais um texto",
+        //    Y = -10f,
+        //    Width = 280f,
+        //    Height = 40f,
+        //    FontSize = 10f,
+        //    Bold = true,
+        //    TextAlignment = TextAlignment.Center,
+        //    HorizontalAlignment = HorizontalAlignment.Center,
+        //    VerticalAlignment = VerticalAlignment.Center
+        //});
+
         api.CreateText(dialog, new TextOptions
         {
             Text = "Hello User",
@@ -48,6 +61,9 @@ public static class HelloUserPage
             VerticalAlignment = VerticalAlignment.Center,
             OnClick = () => onOkClicked(dialog)
         });
+
+
+
 
         return dialog;
     }

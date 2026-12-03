@@ -46,4 +46,7 @@ public sealed class PageOptions
 
     /// <summary>Sobrescrita opcional de estilo da janela.</summary>
     public ViewStyle? Style { get; set; }
+
+    /// <summary>Uso interno do framework: identifica janelas auxiliares de ferramentas (ex.: DevMode).</summary>
+    internal bool IsDevToolWindow { get; set; }
 }

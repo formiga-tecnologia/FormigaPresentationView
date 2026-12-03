@@ -1,4 +1,5 @@
 using FormigaPresentationView.APIFormiga.Components;
+using FormigaPresentationView.APIFormiga.DevTools;
 using FormigaPresentationView.APIFormiga.Events;
 using FormigaPresentationView.APIFormiga.Layout;
 using FormigaPresentationView.APIFormiga.Rendering;
@@ -10,24 +11,29 @@ namespace FormigaPresentationView.APIFormiga.InputManager;
 
 /// <summary>
 /// Gerenciador de entrada responsável por traduzir eventos de mouse, teclado e toque
-/// em interações de componentes (OnHover, OnFocus, OnClick) e janelas internas (arraste e controles).
+/// em interações de componentes (OnHover, OnFocus, OnClick), janelas internas e arraste no DevMode.
 /// </summary>
 public sealed class InputManager
 {
+    private const float DevDragThresholdPx = 4f;
+
     private readonly WindowManager.WindowManager _windowManager;
     private readonly EventManager _eventManager;
     private readonly ThemeManager.ThemeManager _themeManager;
+    private readonly DevModeManager? _devModeManager;
 
     public InputState State { get; } = new();
 
     public InputManager(
         WindowManager.WindowManager windowManager,
         EventManager eventManager,
-        ThemeManager.ThemeManager themeManager)
+        ThemeManager.ThemeManager themeManager,
+        DevModeManager? devModeManager = null)
     {
         _windowManager = windowManager;
         _eventManager = eventManager;
         _themeManager = themeManager;
+        _devModeManager = devModeManager;
     }
 
     /// <summary>Processa movimentação do ponteiro em uma janela nativa raiz.</summary>
@@ -43,6 +49,35 @@ public sealed class InputManager
                 x - State.DragOffset.X,
                 y - State.DragOffset.Y);
             return;
+        }
+
+        // Arraste de componentes exclusivo quando DevMode = true
+        if (_devModeManager is { IsEnabled: true }
+            && !rootPage.IsDevToolWindow
+            && State.IsPrimaryButtonDown
+            && State.DevDragCandidateView is not null
+            && !State.DevDragCandidateView.IsDisposed)
+        {
+            float dx = x - State.DevDragStartPointer.X;
+            float dy = y - State.DevDragStartPointer.Y;
+
+            if (!State.IsDevDraggingView && (MathF.Abs(dx) >= DevDragThresholdPx || MathF.Abs(dy) >= DevDragThresholdPx))
+            {
+                State.IsDevDraggingView = true;
+                _devModeManager.ActiveDragView = State.DevDragCandidateView;
+                // Ao clicar e arrastar no DevMode, abre automaticamente a janela externa "DevMode"
+                _devModeManager.EnsureInspectorOpen();
+            }
+
+            if (State.IsDevDraggingView)
+            {
+                _devModeManager.ApplyDraggedLayoutPosition(
+                    State.DevDragCandidateView,
+                    State.DevDragStartLayout.X + dx,
+                    State.DevDragStartLayout.Y + dy);
+                _devModeManager.NotifyLayoutChanged(State.DevDragCandidateView);
+                return;
+            }
         }
 
         FormigaView? hitView = HitTestView(rootPage, x, y);
@@ -64,7 +99,7 @@ public sealed class InputManager
 
         // 2. Caso contrário, testa views da janela raiz
         FormigaView? hitView = HitTestOwnViews(rootPage, x, y);
-        ActivatePointerDownOnView(hitView, State.PointerPosition);
+        ActivatePointerDownOnView(rootPage, hitView, State.PointerPosition);
     }
 
     /// <summary>Processa liberação do botão principal do mouse ou toque.</summary>
@@ -80,6 +115,12 @@ public sealed class InputManager
             return;
         }
 
+        bool wasDevDragging = State.IsDevDraggingView;
+        State.DevDragCandidateView = null;
+        State.IsDevDraggingView = false;
+        if (_devModeManager is not null)
+            _devModeManager.ActiveDragView = null;
+
         FormigaView? pressed = State.PressedView;
         State.PressedView = null;
 
@@ -87,15 +128,32 @@ public sealed class InputManager
         {
             pressed.IsPressed = false;
 
-            FormigaView? releaseHit = HitTestView(rootPage, x, y);
-            if (ReferenceEquals(releaseHit, pressed) && pressed.IsEnabled && pressed.IsVisible)
+            // Se o usuário arrastou o componente no DevMode, não dispara OnClick acidentalmente
+            if (!wasDevDragging)
             {
-                DispatchViewEvent(pressed, ViewEventType.OnClick, State.PointerPosition);
+                FormigaView? releaseHit = HitTestView(rootPage, x, y);
+                if (ReferenceEquals(releaseHit, pressed) && pressed.IsEnabled && pressed.IsVisible)
+                {
+                    DispatchViewEvent(pressed, ViewEventType.OnClick, State.PointerPosition);
+                }
+            }
+            else
+            {
+                rootPage.MarkDirty();
             }
         }
 
         State.Sanitize();
         UpdateHover(HitTestView(rootPage, x, y), State.PointerPosition);
+    }
+
+    /// <summary>Processa rolagem da roda do mouse (ex.: lista de elementos na janela DevMode).</summary>
+    public void HandleMouseWheel(FormigaPage rootPage, float deltaY)
+    {
+        if (rootPage.IsDevToolWindow && _devModeManager is { IsEnabled: true })
+        {
+            _devModeManager.HandleInspectorScroll(deltaY);
+        }
     }
 
     /// <summary>Processa teclas de atalho de acessibilidade e navegação (Tab, Enter, Espaço, Esc).</summary>
@@ -198,14 +256,14 @@ public sealed class InputManager
 
             // Verifica componentes dentro desta janela interna
             FormigaView? childView = HitTestOwnViews(child, x, y);
-            ActivatePointerDownOnView(childView, State.PointerPosition);
+            ActivatePointerDownOnView(child, childView, State.PointerPosition);
             return true;
         }
 
         return false;
     }
 
-    private void ActivatePointerDownOnView(FormigaView? view, PointF pointer)
+    private void ActivatePointerDownOnView(FormigaPage ownerPage, FormigaView? view, PointF pointer)
     {
         if (view is not null && view.IsEnabled && view.IsVisible)
         {
@@ -216,11 +274,21 @@ public sealed class InputManager
 
             State.PressedView = view;
             view.IsPressed = true;
+
+            if (_devModeManager is { IsEnabled: true } && !ownerPage.IsDevToolWindow)
+            {
+                State.DevDragCandidateView = view;
+                State.DevDragStartPointer = pointer;
+                State.DevDragStartLayout = new PointF(view.Layout.X, view.Layout.Y);
+                State.IsDevDraggingView = false;
+            }
         }
         else
         {
             UpdateFocus(null, pointer);
             State.PressedView = null;
+            State.DevDragCandidateView = null;
+            State.IsDevDraggingView = false;
         }
     }
 

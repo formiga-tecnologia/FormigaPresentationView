@@ -16,7 +16,14 @@ public sealed class App
 
     public App()
     {
-        _api = new FormigaAPI();
+        _api = new FormigaAPI(new FormigaAppConfig
+        {
+            // Defina DevMode = true para ativar o Modo Desenvolvimento:
+            // realce azul ao passar o mouse, arraste de componentes e janela externa "DevMode"
+            DevMode = false,
+            HideConsoleOnStart = true,
+            InitialTheme = ThemePreset.MacOsMojaveLight
+        });
     }
 
     /// <summary>
@@ -26,8 +33,8 @@ public sealed class App
     {
         using (_api)
         {
-            // Define o visual inicial (opções prontas: MacOsMojaveLight, MacOsMojaveDark, WindowsVistaAero)
-            _api.ThemeApp(ThemePreset.MacOsMojaveLight);
+            // Também é possível alternar o modo desenvolvimento diretamente pela propriedade:
+             _api.DevMode = true;
 
             // O console é ocultado automaticamente por padrão pela API ao iniciar.
             // Caso queira exibir o console para depuração, basta chamar: _api.ShowConsole();

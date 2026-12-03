@@ -17,6 +17,12 @@ public sealed class InputState
     public FormigaPage? DraggingEmbeddedPage { get; internal set; }
     public PointF DragOffset { get; internal set; }
 
+    // Estado de arraste de componentes no Modo Desenvolvimento (DevMode)
+    public FormigaView? DevDragCandidateView { get; internal set; }
+    public PointF DevDragStartPointer { get; internal set; }
+    public PointF DevDragStartLayout { get; internal set; }
+    public bool IsDevDraggingView { get; internal set; }
+
     /// <summary>Remove referências a componentes ou páginas que já foram encerrados.</summary>
     public void Sanitize()
     {
@@ -31,5 +37,11 @@ public sealed class InputState
 
         if (DraggingEmbeddedPage is not null && DraggingEmbeddedPage.IsClosed)
             DraggingEmbeddedPage = null;
+
+        if (DevDragCandidateView is not null && DevDragCandidateView.IsDisposed)
+        {
+            DevDragCandidateView = null;
+            IsDevDraggingView = false;
+        }
     }
 }

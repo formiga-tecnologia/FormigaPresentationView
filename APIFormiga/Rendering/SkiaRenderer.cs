@@ -32,10 +32,15 @@ public sealed class SkiaRenderer : IDisposable
         DrawPageBackground(canvas, new RectF(0, 0, rootPage.Width, rootPage.Height), rootPage, theme, cornerRadius: 0f);
 
         // 2. Componentes da janela raiz
+        bool drawDevOverlays = context.DevModeEnabled && !rootPage.IsDevToolWindow;
         foreach (FormigaView view in rootPage.Views)
         {
             if (!view.IsDisposed && view.IsVisible)
+            {
                 DrawView(canvas, view, context);
+                if (drawDevOverlays)
+                    DrawDevModeOverlay(canvas, view, context);
+            }
         }
 
         // 3. Janelas secundárias internas (Outside = false) em ordem Z
@@ -150,10 +155,15 @@ public sealed class SkiaRenderer : IDisposable
         // Conteúdo interno da janela (se não minimizada)
         if (child.DisplayMode != WindowDisplayMode.Minimized)
         {
+            bool drawDevOverlays = context.DevModeEnabled && !child.IsDevToolWindow;
             foreach (FormigaView view in child.Views)
             {
                 if (!view.IsDisposed && view.IsVisible)
+                {
                     DrawView(canvas, view, context);
+                    if (drawDevOverlays)
+                        DrawDevModeOverlay(canvas, view, context);
+                }
             }
 
             // Suporta janelas filhas aninhadas dentro de janelas filhas
@@ -385,6 +395,95 @@ public sealed class SkiaRenderer : IDisposable
             case FormigaText text:
                 DrawText(canvas, text, context);
                 break;
+        }
+    }
+
+    /// <summary>
+    /// Desenha o destaque azul do Modo Desenvolvimento quando o mouse está sobre um componente
+    /// ou enquanto o usuário o arrasta, exibindo bordas azuis, alças e etiqueta de coordenadas X/Y.
+    /// </summary>
+    private void DrawDevModeOverlay(SKCanvas canvas, FormigaView view, RenderContext context)
+    {
+        bool isDragging = ReferenceEquals(view, context.DevDraggingView);
+        bool isHovered = view.IsHovered;
+        bool isSelected = ReferenceEquals(view, context.DevSelectedView);
+
+        if (!isHovered && !isDragging && !isSelected)
+            return;
+
+        SKRect rect = ToSKRect(view.Bounds);
+        float radius = view switch
+        {
+            FormigaButton b => b.CornerRadius ?? context.Theme.ControlCornerRadius,
+            FormigaPanel p => p.CornerRadius ?? context.Theme.WindowCornerRadius,
+            _ => 4f
+        };
+
+        using var rrect = new SKRoundRect(rect, radius, radius);
+
+        // Preenchimento azul translúcido quando o mouse está em cima ou arrastando
+        if (isHovered || isDragging)
+        {
+            byte fillAlpha = isDragging ? (byte)135 : (byte)95;
+            using var blueFill = new SKPaint
+            {
+                Color = new SKColor(10, 132, 255, fillAlpha),
+                Style = SKPaintStyle.Fill,
+                IsAntialias = true
+            };
+            canvas.DrawRoundRect(rrect, blueFill);
+        }
+
+        // Contorno azul nítido
+        using (var blueBorder = new SKPaint
+        {
+            Color = isDragging ? new SKColor(56, 189, 248, 255) : new SKColor(10, 132, 255, isHovered ? (byte)255 : (byte)165),
+            Style = SKPaintStyle.Stroke,
+            StrokeWidth = isDragging ? 2.6f : (isHovered ? 2.2f : 1.3f),
+            IsAntialias = true
+        })
+        {
+            canvas.DrawRoundRect(rrect, blueBorder);
+        }
+
+        // Alças nos 4 cantos + etiqueta flutuante com coordenadas X/Y ao vivo
+        if (isHovered || isDragging)
+        {
+            const float handleRadius = 3.2f;
+            using var handlePaint = new SKPaint { Color = new SKColor(255, 255, 255, 245), IsAntialias = true };
+            using var handleRing = new SKPaint { Color = new SKColor(10, 132, 255, 255), Style = SKPaintStyle.Stroke, StrokeWidth = 1.4f, IsAntialias = true };
+
+            SKPoint[] corners =
+            [
+                new(rect.Left, rect.Top),
+                new(rect.Right, rect.Top),
+                new(rect.Left, rect.Bottom),
+                new(rect.Right, rect.Bottom)
+            ];
+
+            foreach (SKPoint corner in corners)
+            {
+                canvas.DrawCircle(corner.X, corner.Y, handleRadius, handlePaint);
+                canvas.DrawCircle(corner.X, corner.Y, handleRadius, handleRing);
+            }
+
+            string tag = $"X:{MathF.Round(view.Layout.X):0}  Y:{MathF.Round(view.Layout.Y):0}";
+            using var tagFont = CreateFont(context.Theme.Typography.FontFamily, 11f, bold: true);
+            float textWidth = tagFont.MeasureText(tag);
+            float badgeW = textWidth + 12f;
+            float badgeH = 18f;
+            float badgeX = Math.Clamp(rect.Left, 4f, Math.Max(4f, context.LogicalWidth - badgeW - 4f));
+            float badgeY = rect.Top >= badgeH + 6f ? rect.Top - badgeH - 4f : rect.Bottom + 4f;
+
+            var badgeRect = new SKRect(badgeX, badgeY, badgeX + badgeW, badgeY + badgeH);
+            using var badgeRRect = new SKRoundRect(badgeRect, 4f, 4f);
+            using var badgeBg = new SKPaint { Color = new SKColor(10, 95, 210, 235), IsAntialias = true };
+            using var badgeText = new SKPaint { Color = SKColors.White, IsAntialias = true };
+
+            canvas.DrawRoundRect(badgeRRect, badgeBg);
+            SKFontMetrics metrics = tagFont.Metrics;
+            float baselineY = badgeRect.MidY - (metrics.Ascent + metrics.Descent) * 0.5f;
+            canvas.DrawText(tag, badgeRect.MidX, baselineY, SKTextAlign.Center, tagFont, badgeText);
         }
     }
 

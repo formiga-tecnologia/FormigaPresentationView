@@ -15,6 +15,7 @@ Framework desktop multiplataforma em **C# (.NET 9)** criado sobre um projeto **C
 - **Atualização em tempo de execução**: alterar textos, cores, tamanhos ou temas redesenha automaticamente a interface.
 - **Sistema de layout cartesiano e responsivo**: suporte a coordenadas `X` e `Y`, largura/altura fixas ou percentuais (`WidthPercent` / `HeightPercent`), alinhamentos, margens, espaçamentos e redimensionamento automático.
 - **Sistema de eventos e limpeza em segundo plano**: `OnClick`, `OnHover`, `OnHoverExit`, `OnFocus`, `OnBlur` e `OnKeyDown`, acompanhados por `LifecycleCleanupService` para eliminar eventos e recursos de janelas/componentes já fechados.
+- **Modo Desenvolvimento (`DevMode = true`)**: realça componentes em azul ao passar o mouse, permite clicar e arrastar qualquer elemento para reposicioná-lo e abre a janela externa **DevMode** com coordenadas atualizadas em tempo real, botões de copiar/colar posições e ocultar/mostrar componentes.
 
 ---
 
@@ -363,6 +364,29 @@ api.StopApp();     // Fecha todas as janelas e encerra a aplicação
 ```
 
 > **Dica para novos projetos no Windows:** Se quiser evitar até o rápido piscar inicial do console antes do `Main()`, defina `<OutputType>WinExe</OutputType>` no `.csproj` (continua multiplataforma para Windows, Linux e macOS, e `api.ShowConsole()` continua funcionando sob demanda).
+
+### Modo Desenvolvimento (`DevMode`)
+Permite inspecionar e ajustar visualmente o layout da aplicação em tempo de execução. Por padrão vem desativado (`DevMode = false`) e **só entra em ação quando habilitado**.
+
+```csharp
+// Via objeto de configuração inicial:
+using var api = new FormigaAPI(new FormigaAppConfig
+{
+    DevMode = true
+});
+
+// Ou diretamente pela propriedade da API:
+api.DevMode = true;
+```
+
+Quando `DevMode = true`:
+- **Destaque azul no hover**: ao passar o mouse sobre qualquer componente (botão, texto, painel), ele fica destacado em azul com borda, alças de canto e etiqueta flutuante com `X` e `Y`.
+- **Clique e arraste**: clicar e arrastar um componente move sua posição em tempo real sem disparar acidentalmente o `OnClick` (cliques simples continuam funcionando normalmente).
+- **Janela externa `DevMode`**: ao iniciar o arraste, uma janela independente fora do programa chamada **DevMode** é aberta automaticamente exibindo todas as páginas e componentes com suas posições atualizadas em tempo real.
+- **Copiar, Colar e Ocultar**:
+  - **Copiar** / **Copiar Tudo**: envia as coordenadas formatadas em C# (`X = ...f, Y = ...f, ...`) para a área de transferência para colar direto no código.
+  - **Colar**: aplica coordenadas da área de transferência (ex.: `X = 120, Y = 45` ou snippet copiado) diretamente em um componente.
+  - **Ocultar** / **Mostrar** / **Mostrar Todos**: oculta ou reexibe componentes em tempo real durante os testes de layout.
 
 ---
 

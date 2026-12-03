@@ -1,5 +1,6 @@
 using FormigaPresentationView.APIFormiga.Application;
 using FormigaPresentationView.APIFormiga.Components;
+using FormigaPresentationView.APIFormiga.DevTools;
 using FormigaPresentationView.APIFormiga.Events;
 using FormigaPresentationView.APIFormiga.Layout;
 using FormigaPresentationView.APIFormiga.Platform;
@@ -218,6 +219,153 @@ public sealed class FrameworkCoreTests
         Assert.True(api.HideConsoleOnStart);
         Assert.Equal(1, fakePlatform.HideCalls);
         Assert.False(fakePlatform.IsConsoleVisible);
+    }
+
+    [Fact]
+    public void DevMode_WhenDisabled_DoesNotDragOrOpenInspectorWindow()
+    {
+        var clipboard = new InMemoryClipboard();
+        using var app = new FormigaApplication(new FakePlatformAdapter(), new FormigaAppConfig { DevMode = false }, clipboard);
+        using var api = new FormigaAPI(app);
+
+        Assert.False(api.DevMode);
+
+        FormigaPage main = api.CreatePage("App", 800, 500);
+        FormigaButton btn = api.CreateButton(main, new ButtonOptions
+        {
+            Text = "Static",
+            X = 100,
+            Y = 100,
+            Width = 140,
+            Height = 40
+        });
+
+        // Tenta arrastar com DevMode = false
+        app.InputManager.HandlePointerDown(main, btn.Bounds.CenterX, btn.Bounds.CenterY);
+        app.InputManager.HandlePointerMove(main, btn.Bounds.CenterX + 80, btn.Bounds.CenterY + 60);
+        app.InputManager.HandlePointerUp(main, btn.Bounds.CenterX + 80, btn.Bounds.CenterY + 60);
+
+        Assert.Equal(100f, btn.Layout.X);
+        Assert.Equal(100f, btn.Layout.Y);
+        Assert.Null(app.DevModeManager.InspectorPage);
+    }
+
+    [Fact]
+    public void DevMode_WhenEnabled_DragOpensExternalDevModeWindow_UpdatesLive_SupportsCopyPasteAndHide()
+    {
+        var clipboard = new InMemoryClipboard();
+        using var app = new FormigaApplication(new FakePlatformAdapter(), new FormigaAppConfig { DevMode = true }, clipboard);
+        using var api = new FormigaAPI(app);
+
+        Assert.True(api.DevMode);
+
+        int clickCount = 0;
+        FormigaPage main = api.CreatePage("MainApp", 800, 500);
+        FormigaButton btnA = api.CreateButton(main, new ButtonOptions
+        {
+            Text = "Say HI",
+            X = 50,
+            Y = 60,
+            Width = 140,
+            Height = 40,
+            OnClick = () => clickCount++
+        });
+        FormigaText txtB = api.CreateText(main, new TextOptions
+        {
+            Text = "Hello World",
+            X = 10,
+            Y = 10,
+            Width = 220,
+            Height = 36
+        });
+
+        // Arrasta btnA em (+75, +45)
+        float startX = btnA.Bounds.CenterX;
+        float startY = btnA.Bounds.CenterY;
+        app.InputManager.HandlePointerDown(main, startX, startY);
+        app.InputManager.HandlePointerMove(main, startX + 75f, startY + 45f);
+        app.InputManager.HandlePointerUp(main, startX + 75f, startY + 45f);
+
+        // Posição atualizada em tempo real e OnClick não disparado acidentalmente durante arraste
+        Assert.Equal(125f, btnA.Layout.X);
+        Assert.Equal(105f, btnA.Layout.Y);
+        Assert.Equal(0, clickCount);
+
+        // Janela externa "DevMode" deve ter aberto automaticamente fora da janela principal
+        FormigaPage? inspector = app.DevModeManager.InspectorPage;
+        Assert.NotNull(inspector);
+        Assert.Equal("DevMode", inspector!.Title);
+        Assert.True(inspector.Outside);
+        Assert.True(inspector.IsNativeWindow);
+        Assert.True(inspector.IsDevToolWindow);
+
+        // Deve listar as coordenadas atualizadas de btnA na janela DevMode
+        Assert.Contains(inspector.Views.OfType<FormigaText>(), t => t.Text.Contains("Layout X: 125") && t.Text.Contains("Y: 105"));
+
+        // Copiar posição de btnA e colar em txtB
+        string copied = app.DevModeManager.CopyViewPosition(btnA);
+        Assert.Contains("X = 125f, Y = 105f", copied);
+        Assert.Equal(copied, clipboard.GetText());
+
+        Assert.True(app.DevModeManager.PastePositionToView(txtB));
+        Assert.Equal(125f, txtB.Layout.X);
+        Assert.Equal(105f, txtB.Layout.Y);
+
+        // Ocultar e reexibir componente pelo DevMode
+        app.DevModeManager.ToggleViewVisibility(btnA);
+        Assert.False(btnA.IsVisible);
+        Assert.Contains(inspector.Views.OfType<FormigaText>(), t => t.Text.Contains("[OCULTO]"));
+
+        app.DevModeManager.ShowAllViews();
+        Assert.True(btnA.IsVisible);
+
+        // Copiar todas as posições
+        string all = app.DevModeManager.CopyAllPositions();
+        Assert.Contains("Say HI", all);
+        Assert.Contains("Hello World", all);
+
+        // Desativar DevMode fecha automaticamente a janela DevMode
+        api.DevMode = false;
+        Assert.Null(app.DevModeManager.InspectorPage);
+        Assert.True(inspector.IsClosed);
+    }
+
+    [Fact]
+    public void DevMode_SkiaRenderer_DrawsBlueHoverHighlightOnlyWhenDevModeEnabled()
+    {
+        using var api = new FormigaAPI(new FormigaAppConfig { DevMode = true });
+        FormigaPage main = api.CreatePage("BlueHover", 400, 300);
+        FormigaPanel panel = api.CreatePanel(main, x: 50, y: 50, width: 120, height: 80,
+            backgroundColor: FormigaColor.White, borderColor: FormigaColor.White);
+
+        // Passa o mouse sobre o painel branco -> deve ficar azulado em DevMode
+        api.Application.InputManager.HandlePointerMove(main, panel.Bounds.CenterX, panel.Bounds.CenterY);
+        Assert.True(panel.IsHovered);
+
+        var info = new SKImageInfo(main.Width, main.Height, SKColorType.Bgra8888, SKAlphaType.Premul);
+        using SKSurface surface = SKSurface.Create(info);
+        api.Application.Renderer.RenderRootPage(main, new RenderContext
+        {
+            Canvas = surface.Canvas,
+            Theme = api.Application.ThemeManager.CurrentTheme,
+            ThemeManager = api.Application.ThemeManager,
+            DpiScale = 1f,
+            LogicalWidth = main.Width,
+            LogicalHeight = main.Height,
+            DevModeEnabled = true
+        });
+
+        using SKPixmap pixmap = surface.PeekPixels();
+        SKColor centerPixel = pixmap.GetPixelColor((int)panel.Bounds.CenterX, (int)panel.Bounds.CenterY);
+        // Sobre fundo branco com overlay azul (10, 132, 255), o canal Azul deve ser significativamente maior que o Vermelho
+        Assert.True(centerPixel.Blue > centerPixel.Red + 40);
+    }
+
+    private sealed class InMemoryClipboard : IClipboardService
+    {
+        private string _buffer = string.Empty;
+        public bool SetText(string text) { _buffer = text; return true; }
+        public string GetText() => _buffer;
     }
 
     private sealed class FakePlatformAdapter : IPlatformAdapter

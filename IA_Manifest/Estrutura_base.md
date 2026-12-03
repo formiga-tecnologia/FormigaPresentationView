@@ -134,6 +134,14 @@ api.ShowConsole(); // Exibe o console sob demanda (também desativa HideConsoleO
 ```
 Oculta a janela do console por padrão ao iniciar a aplicação, permitindo que somente a aplicação gráfica apareça para o usuário. Caso queira exibir o console, utilize `ShowConsole()`.
 
+## DevMode (`FormigaAppConfig.DevMode` / `FormigaAPI.DevMode`)
+```csharp
+using var api = new FormigaAPI(new FormigaAppConfig { DevMode = true });
+// ou:
+api.DevMode = true;
+```
+Ativa o Modo Desenvolvimento (desativado por padrão). Quando habilitado: componentes ficam destacados em azul ao passar o mouse, podem ser reposicionados clicando e arrastando, e uma janela externa chamada `DevMode` é aberta exibindo em tempo real as posições de todos os elementos com opções para copiar, colar posições e ocultar/mostrar componentes.
+
 # Estrutura e divisão do projeto
 O Projeto deve ser escrito em diferentes niveis para evitar que apenas uma classe tenha que  gerenciar tudo em uma unica vez:
 

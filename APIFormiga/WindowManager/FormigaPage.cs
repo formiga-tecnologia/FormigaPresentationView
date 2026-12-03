@@ -31,6 +31,9 @@ public sealed class FormigaPage : IDisposable
     /// <summary>Indica se esta é a janela principal da aplicação.</summary>
     public bool IsMainWindow { get; internal set; }
 
+    /// <summary>Indica se esta janela pertence às ferramentas de desenvolvimento (DevMode).</summary>
+    public bool IsDevToolWindow { get; internal set; }
+
     /// <summary>Quando verdadeiro, janelas secundárias rodam como janela nativa independente fora da janela pai.</summary>
     public bool Outside { get; }
 
@@ -183,6 +186,7 @@ public sealed class FormigaPage : IDisposable
         ArgumentNullException.ThrowIfNull(options);
 
         IsMainWindow = isMainWindow;
+        IsDevToolWindow = options.IsDevToolWindow;
         Outside = options.Outside;
         Resizable = options.Resizable;
         DimParentBackdrop = options.DimParentBackdrop;

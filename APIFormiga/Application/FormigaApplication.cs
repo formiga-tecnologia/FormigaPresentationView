@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using FormigaPresentationView.APIFormiga.Components;
+using FormigaPresentationView.APIFormiga.DevTools;
 using FormigaPresentationView.APIFormiga.Events;
 using FormigaPresentationView.APIFormiga.Layout;
 using FormigaPresentationView.APIFormiga.Platform;
@@ -32,7 +33,18 @@ public sealed class FormigaApplication : IDisposable
     public AnimationEngine AnimationEngine { get; }
     public SkiaRenderer Renderer { get; }
     public InputManager.InputManager InputManager { get; }
+    public DevModeManager DevModeManager { get; }
     public LifecycleCleanupService CleanupService { get; }
+
+    /// <summary>
+    /// Ativa ou desativa o Modo Desenvolvimento (destaque azul ao passar o mouse,
+    /// arraste de componentes e janela externa "DevMode"). Padrão: <c>false</c>.
+    /// </summary>
+    public bool DevMode
+    {
+        get => DevModeManager.IsEnabled;
+        set => DevModeManager.IsEnabled = value;
+    }
 
     /// <summary>
     /// Define se o console será ocultado automaticamente ao iniciar a aplicação.
@@ -42,18 +54,28 @@ public sealed class FormigaApplication : IDisposable
 
     public bool IsRunning => _isRunning;
 
-    public FormigaApplication(IPlatformAdapter? platform = null)
+    public FormigaApplication(IPlatformAdapter? platform = null, FormigaAppConfig? config = null, IClipboardService? clipboard = null)
     {
         Platform = platform ?? PlatformFactory.CreateCurrent();
         LayoutEngine = new LayoutEngine();
         EventManager = new EventManager();
         ThemeManager = new ThemeManager.ThemeManager(
-            FormigaTheme.FromPreset(ThemePreset.MacOsMojaveLight, Platform.DefaultFontFamily));
+            FormigaTheme.FromPreset(config?.InitialTheme ?? ThemePreset.MacOsMojaveLight, Platform.DefaultFontFamily));
         WindowManager = new WindowManager.WindowManager(LayoutEngine, EventManager, ThemeManager);
         AnimationEngine = new AnimationEngine();
         Renderer = new SkiaRenderer();
-        InputManager = new InputManager.InputManager(WindowManager, EventManager, ThemeManager);
+        DevModeManager = new DevModeManager(WindowManager, EventManager, clipboard)
+        {
+            ResolveSuggestedWindowPosition = ResolveDevModeWindowPosition
+        };
+        InputManager = new InputManager.InputManager(WindowManager, EventManager, ThemeManager, DevModeManager);
         CleanupService = new LifecycleCleanupService(EventManager, WindowManager, AnimationEngine, InputManager);
+
+        if (config is not null)
+        {
+            HideConsoleOnStart = config.HideConsoleOnStart;
+            DevModeManager.IsEnabled = config.DevMode;
+        }
 
         ThemeManager.ThemeChanged += OnThemeChanged;
         WindowManager.PageCreated += OnPageCreated;
@@ -122,7 +144,7 @@ public sealed class FormigaApplication : IDisposable
             foreach (NativeWindowHost host in _nativeHosts.Values.ToArray())
             {
                 if (!host.Page.IsClosed)
-                    host.RenderFrame(Renderer, ThemeManager);
+                    host.RenderFrame(Renderer, ThemeManager, DevModeManager);
             }
         }
     }
@@ -174,7 +196,7 @@ public sealed class FormigaApplication : IDisposable
 
                 if (host.Page.IsDirty || animated)
                 {
-                    host.RenderFrame(Renderer, ThemeManager);
+                    host.RenderFrame(Renderer, ThemeManager, DevModeManager);
                     renderedAny = true;
                 }
             }
@@ -210,11 +232,22 @@ public sealed class FormigaApplication : IDisposable
                     {
                         resizeHost.HandleNativeResize();
                         WindowManager.RecalculateLayout(resizeHost.Page);
+                        if (resizeHost.Page.IsDevToolWindow)
+                            DevModeManager.RebuildInspectorViews();
+                        else
+                            DevModeManager.NotifyLayoutChanged();
                     }
                     break;
 
                 case SDL.EventType.WindowMouseLeave:
                     InputManager.HandleWindowMouseLeave();
+                    break;
+
+                case SDL.EventType.MouseWheel:
+                    if (_hostsBySdlId.TryGetValue(e.Wheel.WindowID, out NativeWindowHost? wheelHost))
+                    {
+                        InputManager.HandleMouseWheel(wheelHost.Page, e.Wheel.Y);
+                    }
                     break;
 
                 case SDL.EventType.MouseMotion:
@@ -287,12 +320,31 @@ public sealed class FormigaApplication : IDisposable
     {
         if (_sdlInitialized && _isRunning && page.IsNativeWindow)
             AttachNativeHost(page);
+
+        if (!page.IsDevToolWindow)
+            DevModeManager.NotifySceneStructureChanged();
     }
 
     private void OnPageClosed(FormigaPage page)
     {
         DetachNativeHost(page.Id);
         InputManager.SanitizeState();
+
+        if (!page.IsDevToolWindow)
+            DevModeManager.NotifySceneStructureChanged();
+    }
+
+    private (int X, int Y)? ResolveDevModeWindowPosition()
+    {
+        FormigaPage? main = WindowManager.MainPage;
+        if (main is not null && _nativeHosts.TryGetValue(main.Id, out NativeWindowHost? mainHost))
+        {
+            (int X, int Y)? pos = mainHost.GetWindowPosition();
+            if (pos.HasValue)
+                return (pos.Value.X + main.Width + 18, pos.Value.Y);
+        }
+
+        return null;
     }
 
     private void OnMainPageClosed()
