@@ -1,0 +1,299 @@
+using FormigaPresentationView.APIFormiga.Components;
+using FormigaPresentationView.APIFormiga.Events;
+using FormigaPresentationView.APIFormiga.Layout;
+using FormigaPresentationView.APIFormiga.ThemeManager;
+
+namespace FormigaPresentationView.APIFormiga.WindowManager;
+
+/// <summary>
+/// Gerenciador central de janelas (WindowManager).
+/// Controla o ciclo de vida da janela principal e de todas as janelas secundárias
+/// (embarcadas por padrão ou independentes com Outside = true), fechamento em cascata,
+/// z-order e recálculo responsivo de layout.
+/// </summary>
+public sealed class WindowManager
+{
+    private readonly List<FormigaPage> _pages = new();
+    private readonly Queue<FormigaPage> _disposedQueue = new();
+    private readonly LayoutEngine _layoutEngine;
+    private readonly EventManager _eventManager;
+    private readonly ThemeManager.ThemeManager _themeManager;
+
+    /// <summary>Janela principal da aplicação.</summary>
+    public FormigaPage? MainPage { get; private set; }
+
+    /// <summary>Todas as páginas atualmente abertas.</summary>
+    public IReadOnlyList<FormigaPage> OpenPages => _pages;
+
+    /// <summary>Disparado quando uma nova página é criada.</summary>
+    public event Action<FormigaPage>? PageCreated;
+
+    /// <summary>Disparado quando uma página é encerrada.</summary>
+    public event Action<FormigaPage>? PageClosed;
+
+    /// <summary>Disparado quando a janela principal fecha, sinalizando encerramento da aplicação.</summary>
+    public event Action? MainPageClosed;
+
+    public WindowManager(
+        LayoutEngine layoutEngine,
+        EventManager eventManager,
+        ThemeManager.ThemeManager themeManager)
+    {
+        _layoutEngine = layoutEngine;
+        _eventManager = eventManager;
+        _themeManager = themeManager;
+    }
+
+    /// <summary>
+    /// Cria e registra uma nova página.
+    /// A primeira página criada torna-se automaticamente a janela principal.
+    /// Páginas subsequentes abrem dentro da janela pai por padrão (a menos que <c>Outside = true</c>).
+    /// </summary>
+    public FormigaPage CreatePage(PageOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+
+        bool isMain = MainPage is null || MainPage.IsClosed;
+
+        if (!isMain && options.Parent is null)
+            options.Parent = MainPage;
+
+        if (!isMain && options.Parent is not null && options.Parent.IsClosed)
+            throw new InvalidOperationException("Não é possível criar uma janela filha dentro de uma janela já encerrada.");
+
+        var page = new FormigaPage(options, isMain);
+
+        if (isMain)
+        {
+            MainPage = page;
+        }
+        else if (page.Parent is not null)
+        {
+            // Se não foi informada posição X/Y explícita para uma janela interna, centraliza no pai
+            if (page.IsEmbeddedChild && !options.X.HasValue && !options.Y.HasValue)
+            {
+                RectF parentClient = page.Parent.GetClientRect(_themeManager.CurrentTheme.TitleBarHeight);
+                int childOffset = page.Parent.ChildPages.Count(c => c.IsEmbeddedChild) * 22;
+                float centeredX = parentClient.X + Math.Max(16f, (parentClient.Width - page.Width) * 0.5f) + childOffset;
+                float centeredY = parentClient.Y + Math.Max(16f, (parentClient.Height - page.Height) * 0.5f) + childOffset;
+                RectF clamped = _layoutEngine.ClampInsideParent(
+                    new RectF(centeredX, centeredY, page.Width, page.Height),
+                    parentClient);
+                page.X = clamped.X;
+                page.Y = clamped.Y;
+            }
+
+            page.Parent.RegisterChild(page);
+        }
+
+        _pages.Add(page);
+        RecalculateLayout(page);
+        PageCreated?.Invoke(page);
+        return page;
+    }
+
+    /// <summary>
+    /// Encerra uma página específica e, recursivamente, todas as janelas filhas criadas a partir dela.
+    /// Se a janela principal for encerrada, todas as janelas da aplicação são fechadas.
+    /// </summary>
+    public void DeletePage(FormigaPage page)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        if (page.IsClosed)
+            return;
+
+        // Fecha primeiro todas as filhas em cascata (pós-ordem)
+        foreach (FormigaPage child in page.ChildPages.ToArray())
+            DeletePage(child);
+
+        // Limpa eventos e estilos de todos os componentes da página
+        foreach (FormigaView view in page.Views.ToArray())
+        {
+            _eventManager.UnsubscribeAllForView(view.Id);
+            _themeManager.RemoveStyle(view.Id);
+        }
+
+        page.Parent?.UnregisterChild(page);
+        _pages.Remove(page);
+        page.Dispose();
+        _disposedQueue.Enqueue(page);
+
+        PageClosed?.Invoke(page);
+
+        if (page.IsMainWindow)
+        {
+            // Garante encerramento de quaisquer páginas remanescentes
+            foreach (FormigaPage remaining in _pages.ToArray())
+                DeletePage(remaining);
+
+            MainPage = null;
+            MainPageClosed?.Invoke();
+        }
+    }
+
+    /// <summary>Remove um componente de sua página e revoga imediatamente seus eventos e estilos.</summary>
+    public bool DeleteView(FormigaView view)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        if (view.IsDisposed)
+            return false;
+
+        _eventManager.UnsubscribeAllForView(view.Id);
+        _themeManager.RemoveStyle(view.Id);
+
+        FormigaPage? owner = view.OwnerPage;
+        bool removed = owner?.RemoveView(view) ?? false;
+        view.Dispose();
+        owner?.MarkDirty();
+        return removed;
+    }
+
+    /// <summary>Move uma janela interna mantendo-a estritamente dentro dos limites da janela pai.</summary>
+    public void MoveEmbeddedPage(FormigaPage page, float targetX, float targetY)
+    {
+        if (!page.IsEmbeddedChild || page.Parent is null || page.DisplayMode == WindowDisplayMode.Maximized)
+            return;
+
+        float titleH = _themeManager.CurrentTheme.TitleBarHeight;
+        RectF parentClient = page.Parent.GetClientRect(titleH);
+        RectF currentOuter = page.GetOuterBounds(titleH);
+        RectF clamped = _layoutEngine.ClampInsideParent(
+            new RectF(targetX, targetY, currentOuter.Width, currentOuter.Height),
+            parentClient);
+
+        page.X = clamped.X;
+        page.Y = clamped.Y;
+        page.NeedsLayout = true;
+        RecalculateLayout(page);
+    }
+
+    /// <summary>Alterna entre estado normal e maximizado para janelas internas.</summary>
+    public void ToggleMaximizeEmbeddedPage(FormigaPage page)
+    {
+        if (!page.IsEmbeddedChild || page.Parent is null)
+            return;
+
+        float titleH = _themeManager.CurrentTheme.TitleBarHeight;
+        if (page.DisplayMode == WindowDisplayMode.Maximized)
+        {
+            page.DisplayMode = WindowDisplayMode.Normal;
+            if (page.RestoreBounds.HasValue)
+            {
+                RectF r = page.RestoreBounds.Value;
+                page.X = r.X;
+                page.Y = r.Y;
+                page.Width = (int)r.Width;
+                page.Height = (int)r.Height;
+                page.RestoreBounds = null;
+            }
+        }
+        else
+        {
+            page.RestoreBounds = new RectF(page.X, page.Y, page.Width, page.Height);
+            RectF parentClient = page.Parent.GetClientRect(titleH);
+            page.DisplayMode = WindowDisplayMode.Maximized;
+            page.X = parentClient.X;
+            page.Y = parentClient.Y;
+            page.Width = (int)Math.Max(180f, parentClient.Width);
+            page.Height = (int)Math.Max(90f, parentClient.Height);
+        }
+
+        RecalculateLayout(page);
+    }
+
+    /// <summary>Alterna entre minimizado e normal para janelas internas.</summary>
+    public void ToggleMinimizeEmbeddedPage(FormigaPage page)
+    {
+        if (!page.IsEmbeddedChild)
+            return;
+
+        page.DisplayMode = page.DisplayMode == WindowDisplayMode.Minimized
+            ? WindowDisplayMode.Normal
+            : WindowDisplayMode.Minimized;
+
+        RecalculateLayout(page);
+    }
+
+    /// <summary>Recalcula o layout de todos os componentes da página e de suas filhas internas.</summary>
+    public void RecalculateLayout(FormigaPage page)
+    {
+        if (page.IsClosed)
+            return;
+
+        FormigaTheme theme = _themeManager.CurrentTheme;
+        float titleH = theme.TitleBarHeight;
+
+        if (page.IsEmbeddedChild && page.Parent is not null)
+        {
+            RectF parentClient = page.Parent.GetClientRect(titleH);
+            if (page.DisplayMode == WindowDisplayMode.Maximized)
+            {
+                page.X = parentClient.X;
+                page.Y = parentClient.Y;
+                page.SyncNativeSize((int)Math.Max(180f, parentClient.Width), (int)Math.Max(90f, parentClient.Height));
+            }
+            else
+            {
+                RectF clamped = _layoutEngine.ClampInsideParent(page.GetOuterBounds(titleH), parentClient);
+                page.X = clamped.X;
+                page.Y = clamped.Y;
+            }
+        }
+
+        RectF clientRect = page.GetClientRect(titleH);
+
+        foreach (FormigaView view in page.Views)
+        {
+            if (view.IsDisposed) continue;
+            SizeF? measured = view.Layout.AutoSize ? view.MeasureContent(theme) : null;
+            view.Bounds = _layoutEngine.CalculateBounds(clientRect, view.Layout, measured);
+        }
+
+        page.NeedsLayout = false;
+
+        foreach (FormigaPage child in page.ChildPages)
+        {
+            if (child.IsEmbeddedChild)
+                RecalculateLayout(child);
+        }
+    }
+
+    /// <summary>Força recálculo de layout e marca todas as janelas abertas para redesenho imediato.</summary>
+    public void InvalidateAllPages()
+    {
+        foreach (FormigaPage page in _pages)
+        {
+            page.NeedsLayout = true;
+            RecalculateLayout(page);
+            page.MarkDirty();
+        }
+    }
+
+    /// <summary>Drena a fila de páginas já encerradas (usado pelo serviço de limpeza em segundo plano).</summary>
+    public int DrainDisposedPages()
+    {
+        int count = 0;
+        while (_disposedQueue.Count > 0)
+        {
+            _disposedQueue.Dequeue();
+            count++;
+        }
+
+        return count;
+    }
+
+    /// <summary>Fecha todas as janelas abertas de forma ordenada.</summary>
+    public void CloseAllPages()
+    {
+        if (MainPage is not null && !MainPage.IsClosed)
+        {
+            DeletePage(MainPage);
+        }
+
+        foreach (FormigaPage page in _pages.ToArray())
+        {
+            if (!page.IsClosed)
+                DeletePage(page);
+        }
+    }
+}

@@ -1,0 +1,659 @@
+using FormigaPresentationView.APIFormiga.Components;
+using FormigaPresentationView.APIFormiga.Layout;
+using FormigaPresentationView.APIFormiga.ThemeManager;
+using FormigaPresentationView.APIFormiga.WindowManager;
+using SkiaSharp;
+
+namespace FormigaPresentationView.APIFormiga.Rendering;
+
+/// <summary>
+/// Renderizador 2D multiplataforma baseado em SkiaSharp.
+/// Desenha janelas principais, janelas internas (MDI) com visual inspirado em macOS Mojave
+/// ou Windows Vista Aero, bordas arredondadas, sombras, transparências, animações e componentes.
+/// </summary>
+public sealed class SkiaRenderer : IDisposable
+{
+    private readonly Dictionary<(string Family, bool Bold), SKTypeface> _typefaceCache = new();
+
+    /// <summary>Renderiza uma janela nativa raiz e toda a sua árvore de views e janelas internas.</summary>
+    public void RenderRootPage(FormigaPage rootPage, RenderContext context)
+    {
+        if (rootPage.IsClosed)
+            return;
+
+        SKCanvas canvas = context.Canvas;
+        FormigaTheme theme = context.Theme;
+
+        canvas.Save();
+        if (context.DpiScale > 0.01f && MathF.Abs(context.DpiScale - 1f) > 0.01f)
+            canvas.Scale(context.DpiScale);
+
+        // 1. Fundo da janela principal (gradiente suave ou cor customizada)
+        DrawPageBackground(canvas, new RectF(0, 0, rootPage.Width, rootPage.Height), rootPage, theme, cornerRadius: 0f);
+
+        // 2. Componentes da janela raiz
+        foreach (FormigaView view in rootPage.Views)
+        {
+            if (!view.IsDisposed && view.IsVisible)
+                DrawView(canvas, view, context);
+        }
+
+        // 3. Janelas secundárias internas (Outside = false) em ordem Z
+        foreach (FormigaPage child in rootPage.ChildPages)
+        {
+            if (child.IsEmbeddedChild && !child.IsClosed)
+                DrawEmbeddedWindow(canvas, rootPage, child, context);
+        }
+
+        canvas.Restore();
+    }
+
+    /// <summary>Calcula os retângulos dos 3 botões de controle da barra de título (Fechar, Minimizar, Maximizar).</summary>
+    public static (RectF CloseRect, RectF MinimizeRect, RectF MaximizeRect) GetChromeButtonRects(
+        FormigaPage embeddedPage,
+        FormigaTheme theme)
+    {
+        float titleH = theme.TitleBarHeight;
+        RectF titleRect = embeddedPage.GetTitleBarRect(titleH);
+
+        if (theme.ChromeStyle == WindowChromeStyle.MacOsMojave)
+        {
+            float diameter = 12f;
+            float y = titleRect.Y + (titleH - diameter) * 0.5f;
+            float startX = titleRect.X + 12f;
+            float gap = 20f;
+
+            return (
+                new RectF(startX, y, diameter, diameter),
+                new RectF(startX + gap, y, diameter, diameter),
+                new RectF(startX + gap * 2f, y, diameter, diameter));
+        }
+        else
+        {
+            // Windows Vista Aero: botões à direita
+            float btnW = 28f;
+            float btnH = 20f;
+            float y = titleRect.Y + (titleH - btnH) * 0.5f;
+            float right = titleRect.Right - 8f;
+
+            var closeRect = new RectF(right - btnW, y, btnW, btnH);
+            var maxRect = new RectF(closeRect.X - btnW - 3f, y, btnW, btnH);
+            var minRect = new RectF(maxRect.X - btnW - 3f, y, btnW, btnH);
+
+            return (closeRect, minRect, maxRect);
+        }
+    }
+
+    private void DrawEmbeddedWindow(SKCanvas canvas, FormigaPage parentPage, FormigaPage child, RenderContext context)
+    {
+        FormigaTheme theme = context.Theme;
+        float progress = AnimationEngine.EaseOutCubic(child.TransitionProgress);
+        float titleH = theme.TitleBarHeight;
+        RectF outer = child.GetOuterBounds(titleH);
+        float cornerRadius = child.Style?.CornerRadius ?? theme.WindowCornerRadius;
+
+        // Backdrop translúcido opcional sobre a janela pai
+        if (child.DimParentBackdrop && child.DisplayMode != WindowDisplayMode.Minimized)
+        {
+            byte dimAlpha = (byte)(theme.ModalBackdropColor.A * progress);
+            using var dimPaint = new SKPaint
+            {
+                Color = theme.ModalBackdropColor.WithAlpha(dimAlpha).ToSKColor(),
+                Style = SKPaintStyle.Fill
+            };
+            RectF parentClient = parentPage.GetClientRect(titleH);
+            canvas.DrawRect(ToSKRect(parentClient), dimPaint);
+        }
+
+        canvas.Save();
+
+        // Animação suave de escala e opacidade na abertura
+        if (progress < 0.999f)
+        {
+            float scale = 0.94f + (0.06f * progress);
+            canvas.Translate(outer.CenterX, outer.CenterY);
+            canvas.Scale(scale);
+            canvas.Translate(-outer.CenterX, -outer.CenterY);
+
+            using var layerPaint = new SKPaint { Color = new SKColor(255, 255, 255, (byte)(255 * progress)) };
+            canvas.SaveLayer(layerPaint);
+        }
+
+        SKRect skOuter = ToSKRect(outer);
+        using var windowRRect = new SKRoundRect(skOuter, cornerRadius, cornerRadius);
+
+        // Sombra projetada suave da janela
+        ShadowStyle shadow = child.Style?.Shadow ?? theme.WindowShadow;
+        using (var shadowPaint = new SKPaint
+        {
+            Color = shadow.Color.ToSKColor(),
+            IsAntialias = true,
+            Style = SKPaintStyle.Fill,
+            ImageFilter = SKImageFilter.CreateDropShadowOnly(
+                shadow.OffsetX, shadow.OffsetY, shadow.BlurRadius * 0.5f, shadow.BlurRadius * 0.5f,
+                shadow.Color.ToSKColor())
+        })
+        {
+            canvas.DrawRoundRect(windowRRect, shadowPaint);
+        }
+
+        // Recorta conteúdo interno aos cantos arredondados da janela
+        canvas.Save();
+        canvas.ClipRoundRect(windowRRect, SKClipOperation.Intersect, true);
+
+        // Fundo do corpo da janela interna
+        DrawPageBackground(canvas, outer, child, theme, cornerRadius: 0f, isEmbeddedSurface: true);
+
+        // Barra de título (macOS Mojave ou Windows Vista Aero)
+        DrawEmbeddedTitleBar(canvas, child, theme);
+
+        // Conteúdo interno da janela (se não minimizada)
+        if (child.DisplayMode != WindowDisplayMode.Minimized)
+        {
+            foreach (FormigaView view in child.Views)
+            {
+                if (!view.IsDisposed && view.IsVisible)
+                    DrawView(canvas, view, context);
+            }
+
+            // Suporta janelas filhas aninhadas dentro de janelas filhas
+            foreach (FormigaPage grandChild in child.ChildPages)
+            {
+                if (grandChild.IsEmbeddedChild && !grandChild.IsClosed)
+                    DrawEmbeddedWindow(canvas, child, grandChild, context);
+            }
+        }
+
+        canvas.Restore();
+
+        // Borda nítida ao redor da janela interna
+        FormigaColor borderColor = child.Style?.BorderColor ?? theme.SurfaceBorderColor;
+        using (var borderPaint = new SKPaint
+        {
+            Color = borderColor.ToSKColor(),
+            Style = SKPaintStyle.Stroke,
+            StrokeWidth = child.Style?.BorderWidth ?? 1.2f,
+            IsAntialias = true
+        })
+        {
+            canvas.DrawRoundRect(windowRRect, borderPaint);
+        }
+
+        if (progress < 0.999f)
+            canvas.Restore(); // SaveLayer
+
+        canvas.Restore();
+    }
+
+    private void DrawEmbeddedTitleBar(SKCanvas canvas, FormigaPage child, FormigaTheme theme)
+    {
+        float titleH = theme.TitleBarHeight;
+        RectF bar = child.GetTitleBarRect(titleH);
+        SKRect skBar = ToSKRect(bar);
+
+        using (var barPaint = new SKPaint
+        {
+            IsAntialias = true,
+            Shader = SKShader.CreateLinearGradient(
+                new SKPoint(bar.X, bar.Y),
+                new SKPoint(bar.X, bar.Bottom),
+                new[] { theme.TitleBarStart.ToSKColor(), theme.TitleBarEnd.ToSKColor() },
+                SKShaderTileMode.Clamp)
+        })
+        {
+            canvas.DrawRect(skBar, barPaint);
+        }
+
+        // Reflexo vítreo superior característico do Windows Vista Aero
+        if (theme.ChromeStyle == WindowChromeStyle.WindowsVistaAero && theme.EnableGlossyHighlight)
+        {
+            using var glossPaint = new SKPaint
+            {
+                IsAntialias = true,
+                Shader = SKShader.CreateLinearGradient(
+                    new SKPoint(bar.X, bar.Y),
+                    new SKPoint(bar.X, bar.Y + titleH * 0.55f),
+                    new[] { new SKColor(255, 255, 255, 130), new SKColor(255, 255, 255, 28) },
+                    SKShaderTileMode.Clamp)
+            };
+            canvas.DrawRect(new SKRect(bar.X, bar.Y, bar.Right, bar.Y + titleH * 0.52f), glossPaint);
+        }
+
+        // Linha divisória inferior da barra de título
+        using (var sepPaint = new SKPaint
+        {
+            Color = theme.SurfaceBorderColor.WithAlpha(160).ToSKColor(),
+            StrokeWidth = 1f
+        })
+        {
+            canvas.DrawLine(bar.X, bar.Bottom, bar.Right, bar.Bottom, sepPaint);
+        }
+
+        var (closeRect, minRect, maxRect) = GetChromeButtonRects(child, theme);
+
+        if (theme.ChromeStyle == WindowChromeStyle.MacOsMojave)
+        {
+            DrawTrafficLight(canvas, closeRect, FormigaColor.FromHex("#FF5F56"), FormigaColor.FromHex("#E0443E"));
+            DrawTrafficLight(canvas, minRect, FormigaColor.FromHex("#FFBD2E"), FormigaColor.FromHex("#DEA123"));
+            DrawTrafficLight(canvas, maxRect, FormigaColor.FromHex("#27C93F"), FormigaColor.FromHex("#1AAB29"));
+        }
+        else
+        {
+            DrawVistaChromeButton(canvas, minRect, "−", FormigaColor.FromHex("#D6EAF9"), FormigaColor.FromHex("#9EC7E8"), FormigaColor.FromHex("#1A3B5C"));
+            DrawVistaChromeButton(canvas, maxRect, "□", FormigaColor.FromHex("#D6EAF9"), FormigaColor.FromHex("#9EC7E8"), FormigaColor.FromHex("#1A3B5C"));
+            DrawVistaChromeButton(canvas, closeRect, "×", FormigaColor.FromHex("#F18276"), FormigaColor.FromHex("#C7382A"), FormigaColor.White);
+        }
+
+        // Título da janela
+        using var font = CreateFont(theme.Typography.FontFamily, theme.Typography.WindowTitleFontSize, bold: true);
+        using var textPaint = new SKPaint
+        {
+            Color = theme.TitleBarTextColor.ToSKColor(),
+            IsAntialias = true
+        };
+
+        SKFontMetrics metrics = font.Metrics;
+        float baselineY = bar.CenterY - (metrics.Ascent + metrics.Descent) * 0.5f;
+
+        if (theme.ChromeStyle == WindowChromeStyle.MacOsMojave)
+        {
+            canvas.DrawText(child.Title, bar.CenterX, baselineY, SKTextAlign.Center, font, textPaint);
+        }
+        else
+        {
+            canvas.DrawText(child.Title, bar.X + 12f, baselineY, SKTextAlign.Left, font, textPaint);
+        }
+    }
+
+    private static void DrawTrafficLight(SKCanvas canvas, RectF rect, FormigaColor fill, FormigaColor stroke)
+    {
+        float cx = rect.CenterX;
+        float cy = rect.CenterY;
+        float r = rect.Width * 0.5f;
+
+        using var fillPaint = new SKPaint { Color = fill.ToSKColor(), IsAntialias = true, Style = SKPaintStyle.Fill };
+        using var strokePaint = new SKPaint { Color = stroke.ToSKColor(), IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = 0.8f };
+        canvas.DrawCircle(cx, cy, r, fillPaint);
+        canvas.DrawCircle(cx, cy, r, strokePaint);
+    }
+
+    private void DrawVistaChromeButton(
+        SKCanvas canvas,
+        RectF rect,
+        string glyph,
+        FormigaColor topColor,
+        FormigaColor bottomColor,
+        FormigaColor glyphColor)
+    {
+        SKRect skRect = ToSKRect(rect);
+        using var rrect = new SKRoundRect(skRect, 3.5f, 3.5f);
+
+        using (var bgPaint = new SKPaint
+        {
+            IsAntialias = true,
+            Shader = SKShader.CreateLinearGradient(
+                new SKPoint(rect.X, rect.Y),
+                new SKPoint(rect.X, rect.Bottom),
+                new[] { topColor.ToSKColor(), bottomColor.ToSKColor() },
+                SKShaderTileMode.Clamp)
+        })
+        {
+            canvas.DrawRoundRect(rrect, bgPaint);
+        }
+
+        using (var borderPaint = new SKPaint
+        {
+            Color = new SKColor(60, 100, 140, 175),
+            Style = SKPaintStyle.Stroke,
+            StrokeWidth = 0.9f,
+            IsAntialias = true
+        })
+        {
+            canvas.DrawRoundRect(rrect, borderPaint);
+        }
+
+        using var font = CreateFont("Segoe UI", 12f, bold: true);
+        using var textPaint = new SKPaint { Color = glyphColor.ToSKColor(), IsAntialias = true };
+        SKFontMetrics metrics = font.Metrics;
+        float baselineY = rect.CenterY - (metrics.Ascent + metrics.Descent) * 0.5f;
+        canvas.DrawText(glyph, rect.CenterX, baselineY, SKTextAlign.Center, font, textPaint);
+    }
+
+    private static void DrawPageBackground(
+        SKCanvas canvas,
+        RectF area,
+        FormigaPage page,
+        FormigaTheme theme,
+        float cornerRadius,
+        bool isEmbeddedSurface = false)
+    {
+        SKRect skArea = ToSKRect(area);
+        FormigaColor? customBg = page.BackgroundColor ?? page.Style?.BackgroundColor;
+
+        using var paint = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Fill };
+
+        if (customBg.HasValue)
+        {
+            FormigaColor? endColor = page.Style?.BackgroundGradientEnd;
+            if (endColor.HasValue)
+            {
+                paint.Shader = SKShader.CreateLinearGradient(
+                    new SKPoint(area.X, area.Y),
+                    new SKPoint(area.X, area.Bottom),
+                    new[] { customBg.Value.ToSKColor(), endColor.Value.ToSKColor() },
+                    SKShaderTileMode.Clamp);
+            }
+            else
+            {
+                paint.Color = customBg.Value.ToSKColor();
+            }
+        }
+        else if (isEmbeddedSurface)
+        {
+            paint.Color = theme.SurfaceColor.ToSKColor();
+        }
+        else
+        {
+            paint.Shader = SKShader.CreateLinearGradient(
+                new SKPoint(area.X, area.Y),
+                new SKPoint(area.X, area.Bottom),
+                new[] { theme.WindowBackgroundStart.ToSKColor(), theme.WindowBackgroundEnd.ToSKColor() },
+                SKShaderTileMode.Clamp);
+        }
+
+        if (cornerRadius > 0f)
+        {
+            using var rrect = new SKRoundRect(skArea, cornerRadius, cornerRadius);
+            canvas.DrawRoundRect(rrect, paint);
+        }
+        else
+        {
+            canvas.DrawRect(skArea, paint);
+        }
+    }
+
+    private void DrawView(SKCanvas canvas, FormigaView view, RenderContext context)
+    {
+        switch (view)
+        {
+            case FormigaPanel panel:
+                DrawPanel(canvas, panel, context);
+                break;
+            case FormigaButton button:
+                DrawButton(canvas, button, context);
+                break;
+            case FormigaText text:
+                DrawText(canvas, text, context);
+                break;
+        }
+    }
+
+    private static void DrawPanel(SKCanvas canvas, FormigaPanel panel, RenderContext context)
+    {
+        FormigaTheme theme = context.Theme;
+        ViewStyle? style = context.ThemeManager.GetViewStyle(panel);
+        float radius = panel.CornerRadius ?? style?.CornerRadius ?? theme.WindowCornerRadius;
+        FormigaColor bg = panel.BackgroundColor ?? style?.BackgroundColor ?? theme.SurfaceColor;
+        FormigaColor border = panel.BorderColor ?? style?.BorderColor ?? theme.SurfaceBorderColor;
+
+        SKRect rect = ToSKRect(panel.Bounds);
+        using var rrect = new SKRoundRect(rect, radius, radius);
+
+        ShadowStyle? shadow = style?.Shadow ?? theme.ControlShadow;
+        if (shadow is not null)
+        {
+            using var shadowPaint = new SKPaint
+            {
+                Color = shadow.Color.ToSKColor(),
+                IsAntialias = true,
+                ImageFilter = SKImageFilter.CreateDropShadowOnly(
+                    shadow.OffsetX, shadow.OffsetY, shadow.BlurRadius * 0.5f, shadow.BlurRadius * 0.5f,
+                    shadow.Color.ToSKColor())
+            };
+            canvas.DrawRoundRect(rrect, shadowPaint);
+        }
+
+        using (var fillPaint = new SKPaint { Color = bg.ToSKColor(), IsAntialias = true })
+            canvas.DrawRoundRect(rrect, fillPaint);
+
+        using (var borderPaint = new SKPaint
+        {
+            Color = border.ToSKColor(),
+            Style = SKPaintStyle.Stroke,
+            StrokeWidth = style?.BorderWidth ?? 1f,
+            IsAntialias = true
+        })
+            canvas.DrawRoundRect(rrect, borderPaint);
+    }
+
+    private void DrawButton(SKCanvas canvas, FormigaButton button, RenderContext context)
+    {
+        FormigaTheme theme = context.Theme;
+        ViewStyle? style = context.ThemeManager.GetViewStyle(button);
+
+        float radius = button.CornerRadius ?? style?.CornerRadius ?? theme.ControlCornerRadius;
+        float pressOffset = button.PressProgress * 1.2f;
+
+        RectF bounds = new(
+            button.Bounds.X,
+            button.Bounds.Y + pressOffset,
+            button.Bounds.Width,
+            button.Bounds.Height);
+
+        SKRect skRect = ToSKRect(bounds);
+        using var rrect = new SKRoundRect(skRect, radius, radius);
+
+        // Cores base, hover e pressed interpoladas suavemente
+        FormigaColor baseTop = button.BackgroundColor ?? style?.BackgroundColor ?? theme.ButtonBackgroundStart;
+        FormigaColor baseBottom = button.BackgroundColor.HasValue
+            ? Darken(button.BackgroundColor.Value, 0.14f)
+            : style?.BackgroundGradientEnd ?? theme.ButtonBackgroundEnd;
+
+        FormigaColor hoverTarget = button.HoverColor ?? style?.HoverBackgroundColor
+            ?? (button.BackgroundColor.HasValue ? Lighten(button.BackgroundColor.Value, 0.12f) : theme.ButtonHoverColor);
+        FormigaColor pressTarget = button.PressedColor ?? style?.PressedBackgroundColor
+            ?? (button.BackgroundColor.HasValue ? Darken(button.BackgroundColor.Value, 0.22f) : theme.ButtonPressedColor);
+
+        FormigaColor topColor = FormigaColor.Lerp(baseTop, hoverTarget, button.HoverProgress);
+        FormigaColor bottomColor = FormigaColor.Lerp(baseBottom, hoverTarget, button.HoverProgress * 0.65f);
+
+        topColor = FormigaColor.Lerp(topColor, pressTarget, button.PressProgress);
+        bottomColor = FormigaColor.Lerp(bottomColor, pressTarget, button.PressProgress);
+
+        if (!button.IsEnabled)
+        {
+            topColor = topColor.WithAlpha(120);
+            bottomColor = bottomColor.WithAlpha(120);
+        }
+
+        // Sombra sutil sob o botão
+        ShadowStyle shadow = style?.Shadow ?? theme.ControlShadow;
+        float shadowScale = Math.Max(0.25f, 1f - button.PressProgress * 0.65f);
+        using (var shadowPaint = new SKPaint
+        {
+            Color = shadow.Color.ToSKColor(),
+            IsAntialias = true,
+            ImageFilter = SKImageFilter.CreateDropShadowOnly(
+                shadow.OffsetX,
+                shadow.OffsetY * shadowScale,
+                shadow.BlurRadius * 0.45f * shadowScale,
+                shadow.BlurRadius * 0.45f * shadowScale,
+                shadow.Color.ToSKColor())
+        })
+        {
+            canvas.DrawRoundRect(rrect, shadowPaint);
+        }
+
+        // Preenchimento em gradiente
+        using (var bgPaint = new SKPaint
+        {
+            IsAntialias = true,
+            Shader = SKShader.CreateLinearGradient(
+                new SKPoint(bounds.X, bounds.Y),
+                new SKPoint(bounds.X, bounds.Bottom),
+                new[] { topColor.ToSKColor(), bottomColor.ToSKColor() },
+                SKShaderTileMode.Clamp)
+        })
+        {
+            canvas.DrawRoundRect(rrect, bgPaint);
+        }
+
+        // Brilho vítreo superior (estilo Windows Vista Aero / macOS clássico)
+        bool glossy = style?.GlossyHighlight ?? theme.EnableGlossyHighlight;
+        if (glossy)
+        {
+            canvas.Save();
+            canvas.ClipRoundRect(rrect, SKClipOperation.Intersect, true);
+            using var glossPaint = new SKPaint
+            {
+                IsAntialias = true,
+                Shader = SKShader.CreateLinearGradient(
+                    new SKPoint(bounds.X, bounds.Y),
+                    new SKPoint(bounds.X, bounds.Y + bounds.Height * 0.52f),
+                    new[] { new SKColor(255, 255, 255, 95), new SKColor(255, 255, 255, 14) },
+                    SKShaderTileMode.Clamp)
+            };
+            canvas.DrawRect(new SKRect(bounds.X, bounds.Y, bounds.Right, bounds.Y + bounds.Height * 0.5f), glossPaint);
+            canvas.Restore();
+        }
+
+        // Borda do botão
+        FormigaColor borderColor = button.BorderColor ?? style?.BorderColor ?? theme.ButtonBorderColor;
+        using (var borderPaint = new SKPaint
+        {
+            Color = borderColor.ToSKColor(),
+            Style = SKPaintStyle.Stroke,
+            StrokeWidth = style?.BorderWidth ?? 1.1f,
+            IsAntialias = true
+        })
+        {
+            canvas.DrawRoundRect(rrect, borderPaint);
+        }
+
+        // Anel de foco acessível quando selecionado por teclado/mouse
+        if (button.IsFocused)
+        {
+            FormigaColor focusColor = style?.FocusRingColor ?? theme.FocusRingColor;
+            SKRect focusRect = new(bounds.X - 2.5f, bounds.Y - 2.5f, bounds.Right + 2.5f, bounds.Bottom + 2.5f);
+            using var focusRRect = new SKRoundRect(focusRect, radius + 2f, radius + 2f);
+            using var focusPaint = new SKPaint
+            {
+                Color = focusColor.ToSKColor(),
+                Style = SKPaintStyle.Stroke,
+                StrokeWidth = 2.2f,
+                IsAntialias = true
+            };
+            canvas.DrawRoundRect(focusRRect, focusPaint);
+        }
+
+        // Texto (+ ícone opcional) centralizado
+        string label = string.IsNullOrWhiteSpace(button.Icon)
+            ? button.Text
+            : $"{button.Icon}  {button.Text}";
+
+        float fontSize = button.FontSize ?? style?.FontSize ?? theme.Typography.BodyFontSize;
+        string fontFamily = style?.FontFamily ?? theme.Typography.FontFamily;
+        bool isBold = style?.FontBold ?? true;
+        FormigaColor textColor = button.FontColor ?? style?.ForegroundColor ?? theme.ButtonTextColor;
+        if (!button.IsEnabled)
+            textColor = textColor.WithAlpha(150);
+
+        using var font = CreateFont(fontFamily, fontSize, isBold);
+        using var textPaint = new SKPaint
+        {
+            Color = textColor.ToSKColor(),
+            IsAntialias = true
+        };
+
+        SKFontMetrics metrics = font.Metrics;
+        float baselineY = bounds.CenterY - (metrics.Ascent + metrics.Descent) * 0.5f;
+        canvas.DrawText(label, bounds.CenterX, baselineY, SKTextAlign.Center, font, textPaint);
+    }
+
+    private void DrawText(SKCanvas canvas, FormigaText text, RenderContext context)
+    {
+        if (string.IsNullOrEmpty(text.Text))
+            return;
+
+        FormigaTheme theme = context.Theme;
+        ViewStyle? style = context.ThemeManager.GetViewStyle(text);
+
+        float fontSize = text.FontSize ?? style?.FontSize ?? theme.Typography.BodyFontSize;
+        string fontFamily = text.FontFamily ?? style?.FontFamily ?? theme.Typography.FontFamily;
+        bool bold = text.Bold || (style?.FontBold ?? false);
+        FormigaColor color = text.FontColor ?? style?.ForegroundColor ?? theme.TextColor;
+
+        using var font = CreateFont(fontFamily, fontSize, bold);
+        using var paint = new SKPaint
+        {
+            Color = color.ToSKColor(),
+            IsAntialias = true
+        };
+
+        SKTextAlign align = text.TextAlignment switch
+        {
+            TextAlignment.Center => SKTextAlign.Center,
+            TextAlignment.Right => SKTextAlign.Right,
+            _ => SKTextAlign.Left
+        };
+
+        float x = text.TextAlignment switch
+        {
+            TextAlignment.Center => text.Bounds.CenterX,
+            TextAlignment.Right => text.Bounds.Right,
+            _ => text.Bounds.X
+        };
+
+        string[] lines = text.Text.Replace("\r\n", "\n").Split('\n');
+        SKFontMetrics metrics = font.Metrics;
+        float lineHeight = (metrics.Descent - metrics.Ascent) * 1.25f;
+        float totalHeight = lineHeight * lines.Length;
+        float startY = text.Bounds.CenterY - (totalHeight * 0.5f) - metrics.Ascent;
+
+        for (int i = 0; i < lines.Length; i++)
+        {
+            canvas.DrawText(lines[i], x, startY + (i * lineHeight), align, font, paint);
+        }
+    }
+
+    private SKFont CreateFont(string family, float size, bool bold)
+    {
+        var key = (family, bold);
+        if (!_typefaceCache.TryGetValue(key, out SKTypeface? typeface))
+        {
+            SKFontStyle fontStyle = bold ? SKFontStyle.Bold : SKFontStyle.Normal;
+            typeface = SKTypeface.FromFamilyName(family, fontStyle) ?? SKTypeface.Default;
+            _typefaceCache[key] = typeface;
+        }
+
+        return new SKFont(typeface, size)
+        {
+            Edging = SKFontEdging.SubpixelAntialias,
+            Subpixel = true
+        };
+    }
+
+    private static SKRect ToSKRect(RectF rect) =>
+        new(rect.X, rect.Y, rect.Right, rect.Bottom);
+
+    private static FormigaColor Darken(FormigaColor c, float amount) =>
+        new(
+            (byte)Math.Clamp(c.R * (1f - amount), 0, 255),
+            (byte)Math.Clamp(c.G * (1f - amount), 0, 255),
+            (byte)Math.Clamp(c.B * (1f - amount), 0, 255),
+            c.A);
+
+    private static FormigaColor Lighten(FormigaColor c, float amount) =>
+        new(
+            (byte)Math.Clamp(c.R + (255 - c.R) * amount, 0, 255),
+            (byte)Math.Clamp(c.G + (255 - c.G) * amount, 0, 255),
+            (byte)Math.Clamp(c.B + (255 - c.B) * amount, 0, 255),
+            c.A);
+
+    public void Dispose()
+    {
+        foreach (SKTypeface tf in _typefaceCache.Values)
+            tf.Dispose();
+        _typefaceCache.Clear();
+    }
+}

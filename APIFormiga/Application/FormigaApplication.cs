@@ -1,0 +1,357 @@
+using System.Diagnostics;
+using FormigaPresentationView.APIFormiga.Components;
+using FormigaPresentationView.APIFormiga.Events;
+using FormigaPresentationView.APIFormiga.Layout;
+using FormigaPresentationView.APIFormiga.Platform;
+using FormigaPresentationView.APIFormiga.Rendering;
+using FormigaPresentationView.APIFormiga.ThemeManager;
+using FormigaPresentationView.APIFormiga.WindowManager;
+using SDL3;
+
+namespace FormigaPresentationView.APIFormiga.Application;
+
+/// <summary>
+/// Núcleo de execução da aplicação Formiga.
+/// Orquestra inicialização SDL3, ciclo de vida de janelas nativas e internas,
+/// despacho de eventos, animações, renderização SkiaSharp e limpeza em segundo plano.
+/// </summary>
+public sealed class FormigaApplication : IDisposable
+{
+    private readonly Dictionary<Guid, NativeWindowHost> _nativeHosts = new();
+    private readonly Dictionary<uint, NativeWindowHost> _hostsBySdlId = new();
+    private bool _sdlInitialized;
+    private bool _isRunning;
+    private bool _isDisposed;
+    private bool _autoHidConsole;
+
+    public IPlatformAdapter Platform { get; }
+    public LayoutEngine LayoutEngine { get; }
+    public EventManager EventManager { get; }
+    public ThemeManager.ThemeManager ThemeManager { get; }
+    public WindowManager.WindowManager WindowManager { get; }
+    public AnimationEngine AnimationEngine { get; }
+    public SkiaRenderer Renderer { get; }
+    public InputManager.InputManager InputManager { get; }
+    public LifecycleCleanupService CleanupService { get; }
+
+    /// <summary>
+    /// Define se o console será ocultado automaticamente ao iniciar a aplicação.
+    /// Por padrão é <c>true</c>, exibindo apenas a interface gráfica criada.
+    /// </summary>
+    public bool HideConsoleOnStart { get; set; } = true;
+
+    public bool IsRunning => _isRunning;
+
+    public FormigaApplication(IPlatformAdapter? platform = null)
+    {
+        Platform = platform ?? PlatformFactory.CreateCurrent();
+        LayoutEngine = new LayoutEngine();
+        EventManager = new EventManager();
+        ThemeManager = new ThemeManager.ThemeManager(
+            FormigaTheme.FromPreset(ThemePreset.MacOsMojaveLight, Platform.DefaultFontFamily));
+        WindowManager = new WindowManager.WindowManager(LayoutEngine, EventManager, ThemeManager);
+        AnimationEngine = new AnimationEngine();
+        Renderer = new SkiaRenderer();
+        InputManager = new InputManager.InputManager(WindowManager, EventManager, ThemeManager);
+        CleanupService = new LifecycleCleanupService(EventManager, WindowManager, AnimationEngine, InputManager);
+
+        ThemeManager.ThemeChanged += OnThemeChanged;
+        WindowManager.PageCreated += OnPageCreated;
+        WindowManager.PageClosed += OnPageClosed;
+        WindowManager.MainPageClosed += OnMainPageClosed;
+    }
+
+    /// <summary>Inicia a aplicação, abre todas as janelas criadas e entra no loop principal.</summary>
+    public void StartApp()
+    {
+        if (_isDisposed)
+            throw new ObjectDisposedException(nameof(FormigaApplication));
+
+        if (_isRunning)
+            return;
+
+        if (WindowManager.MainPage is null)
+            throw new InvalidOperationException("Crie ao menos uma janela principal com CreatePage antes de chamar StartApp().");
+
+        // Por padrão, oculta o console visualmente para exibir apenas a aplicação criada
+        if (HideConsoleOnStart)
+        {
+            Platform.HideConsole();
+            _autoHidConsole = true;
+        }
+
+        if (!SDL.Init(SDL.InitFlags.Video))
+            throw new InvalidOperationException($"Não foi possível inicializar o subsistema de vídeo SDL3: {SDL.GetError()}");
+
+        _sdlInitialized = true;
+        _isRunning = true;
+
+        try
+        {
+            // Cria hosts nativos SDL3 para todas as páginas nativas já registradas antes do StartApp()
+            foreach (FormigaPage page in WindowManager.OpenPages.ToArray())
+            {
+                if (page.IsNativeWindow)
+                    AttachNativeHost(page);
+            }
+
+            WindowManager.InvalidateAllPages();
+            CleanupService.Start();
+
+            RunMainLoop();
+        }
+        finally
+        {
+            ShutdownInternal();
+        }
+    }
+
+    /// <summary>Solicita o encerramento limpo da aplicação e de todas as janelas abertas.</summary>
+    public void StopApp()
+    {
+        _isRunning = false;
+        WindowManager.CloseAllPages();
+    }
+
+    /// <summary>Força recálculo de layout e redesenho imediato em todas as janelas abertas.</summary>
+    public void UpdateView()
+    {
+        WindowManager.InvalidateAllPages();
+        if (_isRunning && _sdlInitialized)
+        {
+            foreach (NativeWindowHost host in _nativeHosts.Values.ToArray())
+            {
+                if (!host.Page.IsClosed)
+                    host.RenderFrame(Renderer, ThemeManager);
+            }
+        }
+    }
+
+    /// <summary>Oculta a janela do console (quando suportado pelo sistema operacional).</summary>
+    public void HideConsole()
+    {
+        HideConsoleOnStart = true;
+        Platform.HideConsole();
+    }
+
+    /// <summary>Exibe novamente a janela do console (e desativa o ocultamento automático ao iniciar).</summary>
+    public void ShowConsole()
+    {
+        HideConsoleOnStart = false;
+        _autoHidConsole = false;
+        Platform.ShowConsole();
+    }
+
+    private void RunMainLoop()
+    {
+        var stopwatch = Stopwatch.StartNew();
+        double lastTime = stopwatch.Elapsed.TotalSeconds;
+
+        while (_isRunning && WindowManager.MainPage is not null && !WindowManager.MainPage.IsClosed)
+        {
+            ProcessSdlEvents();
+
+            if (!_isRunning)
+                break;
+
+            double now = stopwatch.Elapsed.TotalSeconds;
+            float dt = (float)(now - lastTime);
+            lastTime = now;
+
+            bool animated = AnimationEngine.Update(
+                dt,
+                WindowManager.OpenPages,
+                ThemeManager.CurrentTheme.AnimationDurationSeconds);
+
+            bool renderedAny = false;
+            foreach (NativeWindowHost host in _nativeHosts.Values.ToArray())
+            {
+                if (host.Page.IsClosed)
+                    continue;
+
+                if (host.Page.NeedsLayout)
+                    WindowManager.RecalculateLayout(host.Page);
+
+                if (host.Page.IsDirty || animated)
+                {
+                    host.RenderFrame(Renderer, ThemeManager);
+                    renderedAny = true;
+                }
+            }
+
+            // Controla uso de CPU mantendo fluidez de ~60 FPS quando ativo e baixo consumo em repouso
+            SDL.Delay(renderedAny || animated ? 12u : 16u);
+        }
+    }
+
+    private void ProcessSdlEvents()
+    {
+        while (SDL.PollEvent(out SDL.Event e))
+        {
+            SDL.EventType type = (SDL.EventType)e.Type;
+
+            switch (type)
+            {
+                case SDL.EventType.Quit:
+                    StopApp();
+                    return;
+
+                case SDL.EventType.WindowCloseRequested:
+                    if (_hostsBySdlId.TryGetValue(e.Window.WindowID, out NativeWindowHost? closeHost))
+                    {
+                        WindowManager.DeletePage(closeHost.Page);
+                    }
+                    break;
+
+                case SDL.EventType.WindowResized:
+                case SDL.EventType.WindowPixelSizeChanged:
+                case SDL.EventType.WindowExposed:
+                    if (_hostsBySdlId.TryGetValue(e.Window.WindowID, out NativeWindowHost? resizeHost))
+                    {
+                        resizeHost.HandleNativeResize();
+                        WindowManager.RecalculateLayout(resizeHost.Page);
+                    }
+                    break;
+
+                case SDL.EventType.WindowMouseLeave:
+                    InputManager.HandleWindowMouseLeave();
+                    break;
+
+                case SDL.EventType.MouseMotion:
+                    if (_hostsBySdlId.TryGetValue(e.Motion.WindowID, out NativeWindowHost? motionHost))
+                    {
+                        InputManager.HandlePointerMove(motionHost.Page, e.Motion.X, e.Motion.Y);
+                    }
+                    break;
+
+                case SDL.EventType.MouseButtonDown:
+                    if (e.Button.Button == 1 && _hostsBySdlId.TryGetValue(e.Button.WindowID, out NativeWindowHost? downHost))
+                    {
+                        InputManager.HandlePointerDown(downHost.Page, e.Button.X, e.Button.Y);
+                    }
+                    break;
+
+                case SDL.EventType.MouseButtonUp:
+                    if (e.Button.Button == 1 && _hostsBySdlId.TryGetValue(e.Button.WindowID, out NativeWindowHost? upHost))
+                    {
+                        InputManager.HandlePointerUp(upHost.Page, e.Button.X, e.Button.Y);
+                    }
+                    break;
+
+                case SDL.EventType.KeyDown:
+                    if (_hostsBySdlId.TryGetValue(e.Key.WindowID, out NativeWindowHost? keyHost))
+                    {
+                        InputManager.HandleKeyDown(keyHost.Page, (uint)e.Key.Key);
+                    }
+                    break;
+
+                case SDL.EventType.FingerDown:
+                    if (_hostsBySdlId.TryGetValue(e.TFinger.WindowID, out NativeWindowHost? fdHost))
+                    {
+                        InputManager.HandlePointerDown(
+                            fdHost.Page,
+                            e.TFinger.X * fdHost.Page.Width,
+                            e.TFinger.Y * fdHost.Page.Height);
+                    }
+                    break;
+
+                case SDL.EventType.FingerMotion:
+                    if (_hostsBySdlId.TryGetValue(e.TFinger.WindowID, out NativeWindowHost? fmHost))
+                    {
+                        InputManager.HandlePointerMove(
+                            fmHost.Page,
+                            e.TFinger.X * fmHost.Page.Width,
+                            e.TFinger.Y * fmHost.Page.Height);
+                    }
+                    break;
+
+                case SDL.EventType.FingerUp:
+                    if (_hostsBySdlId.TryGetValue(e.TFinger.WindowID, out NativeWindowHost? fuHost))
+                    {
+                        InputManager.HandlePointerUp(
+                            fuHost.Page,
+                            e.TFinger.X * fuHost.Page.Width,
+                            e.TFinger.Y * fuHost.Page.Height);
+                    }
+                    break;
+            }
+        }
+    }
+
+    private void OnThemeChanged()
+    {
+        WindowManager.InvalidateAllPages();
+    }
+
+    private void OnPageCreated(FormigaPage page)
+    {
+        if (_sdlInitialized && _isRunning && page.IsNativeWindow)
+            AttachNativeHost(page);
+    }
+
+    private void OnPageClosed(FormigaPage page)
+    {
+        DetachNativeHost(page.Id);
+        InputManager.SanitizeState();
+    }
+
+    private void OnMainPageClosed()
+    {
+        _isRunning = false;
+    }
+
+    private void AttachNativeHost(FormigaPage page)
+    {
+        if (_nativeHosts.ContainsKey(page.Id))
+            return;
+
+        var host = new NativeWindowHost(page);
+        _nativeHosts[page.Id] = host;
+        _hostsBySdlId[host.SdlWindowId] = host;
+    }
+
+    private void DetachNativeHost(Guid pageId)
+    {
+        if (_nativeHosts.Remove(pageId, out NativeWindowHost? host))
+        {
+            _hostsBySdlId.Remove(host.SdlWindowId);
+            host.Dispose();
+        }
+    }
+
+    private void ShutdownInternal()
+    {
+        _isRunning = false;
+        CleanupService.Stop();
+        WindowManager.CloseAllPages();
+
+        foreach (NativeWindowHost host in _nativeHosts.Values.ToArray())
+            host.Dispose();
+
+        _nativeHosts.Clear();
+        _hostsBySdlId.Clear();
+
+        if (_sdlInitialized)
+        {
+            SDL.Quit();
+            _sdlInitialized = false;
+        }
+
+        if (_autoHidConsole && Platform is WinPlatform winPlatform)
+        {
+            winPlatform.RestoreSharedConsoleIfNeeded();
+            _autoHidConsole = false;
+        }
+    }
+
+    public void Dispose()
+    {
+        if (_isDisposed)
+            return;
+
+        _isDisposed = true;
+        ShutdownInternal();
+        CleanupService.Dispose();
+        Renderer.Dispose();
+    }
+}

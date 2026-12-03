@@ -1,0 +1,334 @@
+using FormigaPresentationView.APIFormiga.Components;
+using FormigaPresentationView.APIFormiga.Layout;
+using FormigaPresentationView.APIFormiga.ThemeManager;
+
+namespace FormigaPresentationView.APIFormiga.WindowManager;
+
+/// <summary>
+/// Representa uma janela (principal ou secundária) no framework Formiga.
+/// Suporta atualização reativa em tempo de execução, hierarquia pai/filho e
+/// operação tanto embarcada dentro da janela pai (padrão) quanto independente (Outside = true).
+/// </summary>
+public sealed class FormigaPage : IDisposable
+{
+    private readonly List<FormigaView> _views = new();
+    private readonly List<FormigaPage> _childPages = new();
+    private string _title;
+    private float _x;
+    private float _y;
+    private int _width;
+    private int _height;
+    private WindowDisplayMode _displayMode;
+    private FormigaColor? _backgroundColor;
+    private ViewStyle? _style;
+
+    // Retângulo salvo antes de maximizar (para restauração em janelas internas)
+    internal RectF? RestoreBounds { get; set; }
+
+    /// <summary>Identificador único da página.</summary>
+    public Guid Id { get; } = Guid.NewGuid();
+
+    /// <summary>Indica se esta é a janela principal da aplicação.</summary>
+    public bool IsMainWindow { get; internal set; }
+
+    /// <summary>Quando verdadeiro, janelas secundárias rodam como janela nativa independente fora da janela pai.</summary>
+    public bool Outside { get; }
+
+    /// <summary>Indica se a janela pode ser redimensionada.</summary>
+    public bool Resizable { get; }
+
+    /// <summary>Escurece levemente o fundo da janela pai quando aberta como janela interna.</summary>
+    public bool DimParentBackdrop { get; set; }
+
+    /// <summary>Janela pai (nula para a janela principal).</summary>
+    public FormigaPage? Parent { get; internal set; }
+
+    /// <summary>Indica se esta página é renderizada dentro da janela pai (child page com Outside = false).</summary>
+    public bool IsEmbeddedChild => !IsMainWindow && !Outside && Parent is not null;
+
+    /// <summary>Indica se esta página possui sua própria janela nativa SDL3.</summary>
+    public bool IsNativeWindow => IsMainWindow || Outside;
+
+    /// <summary>Título da janela (atualiza imediatamente em tempo de execução).</summary>
+    public string Title
+    {
+        get => _title;
+        set
+        {
+            if (_title == value) return;
+            _title = value ?? string.Empty;
+            TitleChanged?.Invoke(this);
+            MarkDirty();
+        }
+    }
+
+    /// <summary>Posição X (para janelas internas, em coordenadas relativas à janela pai).</summary>
+    public float X
+    {
+        get => _x;
+        set
+        {
+            if (MathF.Abs(_x - value) < 0.01f) return;
+            _x = value;
+            MarkDirty();
+        }
+    }
+
+    /// <summary>Posição Y (para janelas internas, em coordenadas relativas à janela pai).</summary>
+    public float Y
+    {
+        get => _y;
+        set
+        {
+            if (MathF.Abs(_y - value) < 0.01f) return;
+            _y = value;
+            MarkDirty();
+        }
+    }
+
+    /// <summary>Largura atual da janela em pixels lógicos.</summary>
+    public int Width
+    {
+        get => _width;
+        set
+        {
+            int clamped = Math.Max(180, value);
+            if (_width == clamped) return;
+            _width = clamped;
+            NeedsLayout = true;
+            SizeChanged?.Invoke(this);
+            MarkDirty();
+        }
+    }
+
+    /// <summary>Altura atual da janela em pixels lógicos.</summary>
+    public int Height
+    {
+        get => _height;
+        set
+        {
+            int clamped = Math.Max(90, value);
+            if (_height == clamped) return;
+            _height = clamped;
+            NeedsLayout = true;
+            SizeChanged?.Invoke(this);
+            MarkDirty();
+        }
+    }
+
+    /// <summary>Modo de exibição atual (Normal, Maximized ou Minimized).</summary>
+    public WindowDisplayMode DisplayMode
+    {
+        get => _displayMode;
+        set
+        {
+            if (_displayMode == value) return;
+            _displayMode = value;
+            NeedsLayout = true;
+            DisplayModeChanged?.Invoke(this);
+            MarkDirty();
+        }
+    }
+
+    /// <summary>Cor de fundo personalizada (nula = usa cor do tema).</summary>
+    public FormigaColor? BackgroundColor
+    {
+        get => _backgroundColor;
+        set
+        {
+            _backgroundColor = value;
+            MarkDirty();
+        }
+    }
+
+    /// <summary>Sobrescrita de estilo aplicada à página.</summary>
+    public ViewStyle? Style
+    {
+        get => _style;
+        set
+        {
+            _style = value;
+            MarkDirty();
+        }
+    }
+
+    /// <summary>Progresso da animação de abertura/transição da janela (0..1).</summary>
+    public float TransitionProgress { get; internal set; } = 1f;
+
+    /// <summary>Indica se a janela foi encerrada.</summary>
+    public bool IsClosed { get; private set; }
+
+    /// <summary>Indica se precisa redesenhar o quadro atual.</summary>
+    public bool IsDirty { get; internal set; } = true;
+
+    /// <summary>Indica se os componentes precisam ter o layout recalculado.</summary>
+    public bool NeedsLayout { get; internal set; } = true;
+
+    /// <summary>Lista somente leitura dos componentes visuais desta janela.</summary>
+    public IReadOnlyList<FormigaView> Views => _views;
+
+    /// <summary>Lista somente leitura das janelas filhas criadas a partir desta janela.</summary>
+    public IReadOnlyList<FormigaPage> ChildPages => _childPages;
+
+    /// <summary>Evento disparado quando a janela é fechada.</summary>
+    public event Action<FormigaPage>? Closed;
+
+    internal event Action<FormigaPage>? TitleChanged;
+    internal event Action<FormigaPage>? SizeChanged;
+    internal event Action<FormigaPage>? DisplayModeChanged;
+    internal event Action<FormigaPage>? Invalidated;
+
+    public FormigaPage(PageOptions options, bool isMainWindow)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+
+        IsMainWindow = isMainWindow;
+        Outside = options.Outside;
+        Resizable = options.Resizable;
+        DimParentBackdrop = options.DimParentBackdrop;
+        Parent = isMainWindow ? null : options.Parent;
+        _title = options.Title;
+        _width = Math.Max(180, options.Width);
+        _height = Math.Max(90, options.Height);
+        _displayMode = options.DisplayMode;
+        _backgroundColor = options.BackgroundColor;
+        _style = options.Style;
+        _x = options.X ?? 0f;
+        _y = options.Y ?? 0f;
+
+        // Janelas secundárias internas iniciam em 0 para animação suave de entrada
+        TransitionProgress = IsEmbeddedChild ? 0f : 1f;
+    }
+
+    /// <summary>Retângulo externo da janela interna em coordenadas do pai.</summary>
+    public RectF GetOuterBounds(float titleBarHeight)
+    {
+        float effectiveHeight = DisplayMode == WindowDisplayMode.Minimized ? titleBarHeight : Height;
+        return new RectF(X, Y, Width, effectiveHeight);
+    }
+
+    /// <summary>Retângulo da barra de título da janela interna em coordenadas do pai.</summary>
+    public RectF GetTitleBarRect(float titleBarHeight) =>
+        new(X, Y, Width, titleBarHeight);
+
+    /// <summary>Área útil onde os componentes são posicionados.</summary>
+    public RectF GetClientRect(float titleBarHeight)
+    {
+        if (IsEmbeddedChild)
+        {
+            if (DisplayMode == WindowDisplayMode.Minimized)
+                return new RectF(X, Y + titleBarHeight, Width, 0);
+
+            return new RectF(X, Y + titleBarHeight, Width, Math.Max(0f, Height - titleBarHeight));
+        }
+
+        return new RectF(0f, 0f, Width, Height);
+    }
+
+    /// <summary>Adiciona um componente à página e agenda recálculo de layout e renderização.</summary>
+    public void AddView(FormigaView view)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        if (IsClosed || view.IsDisposed)
+            return;
+
+        if (!_views.Contains(view))
+        {
+            view.OwnerPage = this;
+            _views.Add(view);
+            NeedsLayout = true;
+            MarkDirty();
+        }
+    }
+
+    /// <summary>Remove um componente da página.</summary>
+    public bool RemoveView(FormigaView view)
+    {
+        if (_views.Remove(view))
+        {
+            NeedsLayout = true;
+            MarkDirty();
+            return true;
+        }
+
+        return false;
+    }
+
+    internal void RegisterChild(FormigaPage child)
+    {
+        if (!_childPages.Contains(child))
+        {
+            _childPages.Add(child);
+            MarkDirty();
+        }
+    }
+
+    internal void UnregisterChild(FormigaPage child)
+    {
+        if (_childPages.Remove(child))
+            MarkDirty();
+    }
+
+    /// <summary>Move uma janela interna para a frente (topo do Z-order) dentro do pai.</summary>
+    internal void BringChildToFront(FormigaPage child)
+    {
+        if (_childPages.Remove(child))
+        {
+            _childPages.Add(child);
+            MarkDirty();
+        }
+    }
+
+    /// <summary>Atualiza dimensões vindas do sistema operacional sem disparar loop de redimensionamento.</summary>
+    internal void SyncNativeSize(int width, int height)
+    {
+        int w = Math.Max(180, width);
+        int h = Math.Max(90, height);
+        if (_width == w && _height == h) return;
+
+        _width = w;
+        _height = h;
+        NeedsLayout = true;
+        MarkDirty();
+    }
+
+    /// <summary>Marca a janela (e seu ancestral nativo, se interna) para redesenho imediato.</summary>
+    public void MarkDirty()
+    {
+        if (IsClosed) return;
+        IsDirty = true;
+        Invalidated?.Invoke(this);
+        if (IsEmbeddedChild)
+            Parent?.MarkDirty();
+    }
+
+    /// <summary>Obtém a janela nativa raiz que hospeda esta página.</summary>
+    public FormigaPage GetRootNativePage()
+    {
+        FormigaPage current = this;
+        while (current.IsEmbeddedChild && current.Parent is not null)
+            current = current.Parent;
+        return current;
+    }
+
+    /// <summary>Marca a página como fechada e libera seus componentes.</summary>
+    public void Dispose()
+    {
+        if (IsClosed)
+            return;
+
+        IsClosed = true;
+
+        foreach (FormigaView view in _views.ToArray())
+            view.Dispose();
+        _views.Clear();
+
+        Closed?.Invoke(this);
+        Closed = null;
+        TitleChanged = null;
+        SizeChanged = null;
+        DisplayModeChanged = null;
+        Invalidated = null;
+        GC.SuppressFinalize(this);
+    }
+}
