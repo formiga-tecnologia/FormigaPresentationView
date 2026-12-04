@@ -51,9 +51,7 @@ public sealed class FormigaImage : FormigaView
     private SKImage? _skImage;
     private string? _sourcePath;
     private ImageScaleMode _scaleMode = ImageScaleMode.Contain;
-    private float _opacity = 1f;
     private float _cornerRadius = 6f;
-    private float _rotationDegrees;
     private FormigaColor? _backgroundColor;
     private FormigaColor? _borderColor;
     private float _borderWidth = 1f;
@@ -93,22 +91,10 @@ public sealed class FormigaImage : FormigaView
         set { if (_scaleMode == value) return; _scaleMode = value; Invalidate(); }
     }
 
-    public float Opacity
-    {
-        get => _opacity;
-        set { _opacity = Math.Clamp(value, 0f, 1f); Invalidate(); }
-    }
-
     public float CornerRadius
     {
         get => _cornerRadius;
         set { _cornerRadius = Math.Max(0f, value); Invalidate(); }
-    }
-
-    public float RotationDegrees
-    {
-        get => _rotationDegrees;
-        set { _rotationDegrees = value; Invalidate(); }
     }
 
     public FormigaColor? BackgroundColor
@@ -143,9 +129,9 @@ public sealed class FormigaImage : FormigaView
         Layout.Margin = options.Margin;
 
         _scaleMode = options.ScaleMode;
-        _opacity = Math.Clamp(options.Opacity, 0f, 1f);
+        Opacity = options.Opacity;
         _cornerRadius = Math.Max(0f, options.CornerRadius);
-        _rotationDegrees = options.RotationDegrees;
+        RotationDegrees = options.RotationDegrees;
         _backgroundColor = options.BackgroundColor;
         _borderColor = options.BorderColor;
         _borderWidth = Math.Max(0f, options.BorderWidth);

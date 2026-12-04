@@ -217,7 +217,120 @@ Cria e vincula um menu de contexto flutuante exibido ao clicar com o botão dire
 ```csharp
 Guid subId = api.OnEvent(button, ViewEventType.OnHover, args => { /* ação */ });
 ```
-Registra eventos (`OnClick`, `OnHover`, `OnHoverExit`, `OnFocus`, `OnBlur`, `OnKeyDown`) em um componente existente com limpeza automática no descarte.
+Registra eventos (`OnClick`, `OnRightClick`, `OnHover`, `OnHoverExit`, `OnFocus`, `OnBlur`, `OnKeyDown`, `OnDragStart`, `OnDragOver`, `OnDrop`, `OnDragEnd`, `OnFileDrop`, `OnFileDragOver`) em um componente existente com limpeza automática no descarte.
+
+## Opacidade por Configuração (`FormigaView.Opacity` / `FormigaAPI.SetOpacity` / `Options.Opacity`)
+```csharp
+// Na criação do componente via Options:
+FormigaPanel panel = api.CreatePanel(page, new PanelOptions { Width = 300, Height = 160, Opacity = 0.75f });
+
+// Ou em tempo de execução:
+api.SetOpacity(panel, 0.5f);
+panel.Opacity = 0.9f;
+// Também pode ser combinada via ViewStyle { Opacity = 0.8f }.
+```
+Permite configurar a transparência/opacidade (de `0.0` a `1.0`) de qualquer componente visual (botões, textos, painéis, inputs, cards, imagens, etc.) tanto na criação por configuração quanto dinamicamente em tempo de execução.
+
+## Sistema de Animação Básica "From → To" (`FormigaAPI.Animate` / `FormigaAPI.AnimateOnEvent`)
+```csharp
+// Animação contínua (loop vai-e-volta de opacidade)
+FormigaAnimation pulse = api.Animate(badge, new FromToAnimationOptions
+{
+    Property = AnimationProperty.Opacity, // X, Y, Width, Height, Opacity, Scale, Rotation, OffsetX, OffsetY, Custom
+    From = 0.35f,
+    To = 1.0f,
+    DurationSeconds = 1.1f,
+    Easing = AnimationEasing.EaseInOutSine,
+    Continuous = true,
+    AutoReverse = true
+});
+
+// Animação disparada automaticamente quando ocorre um evento (ex.: OnHover, OnClick)
+api.AnimateOnEvent(button, ViewEventType.OnHover, new FromToAnimationOptions
+{
+    Property = AnimationProperty.Scale,
+    From = 1.0f,
+    To = 1.08f,
+    DurationSeconds = 0.18f,
+    Easing = AnimationEasing.EaseOutQuad
+});
+
+// Controle em tempo de execução:
+pulse.Pause();
+pulse.Resume();
+api.StopAnimation(pulse);
+```
+Sistema de interpolação "from → to" com suporte a animações únicas, disparadas por evento (`AnimateOnEvent`) ou contínuas (`Continuous = true`, `AutoReverse = true`), com diversas curvas de suavização (`Linear`, `EaseOutCubic`, `EaseInOutSine`, `BounceOut`, etc.).
+
+## CreateCardList — Drag and Drop Alimentando Lista (`FormigaAPI.CreateCardList`)
+```csharp
+FormigaCardList listaOrigem = api.CreateCardList(page, new CardListOptions
+{
+    Title = "Ideias",
+    X = 16, Y = 80, Width = 280, Height = 240,
+    Cards = [ new CardItem("Card 1", "Arraste para outra lista", "Tag") ]
+});
+
+FormigaCardList listaDestino = api.CreateCardList(page, new CardListOptions
+{
+    Title = "Roteiro",
+    X = 312, Y = 80, Width = 280, Height = 240,
+    OnCardDropped = args => { /* card recebido de outra lista ou reordenado */ }
+});
+```
+Cria listas interativas de cards com Drag and Drop nativo: reordena cards na mesma lista, transfere cards entre listas diferentes alimentando a lista destino, exibe card fantasma flutuante e linha de inserção, além de aceitar componentes externos com `IsDraggable = true`.
+
+## Drag and Drop de Arquivos do PC (`FormigaAPI.OnFileDrop`)
+```csharp
+// Em uma página inteira:
+api.OnFileDrop(page, args =>
+{
+    foreach (FormigaFileInfo file in args.Files)
+    {
+        string texto = file.ReadAllText();
+    }
+});
+
+// Ou em um componente específico (com filtro opcional de extensão):
+api.OnFileDrop(richBox, args =>
+{
+    richBox.Text = args.DroppedFiles[0].ReadAllText();
+}, acceptedExtensions: [".txt", ".md"]);
+```
+Identifica automaticamente arquivos arrastados do computador (Windows, Linux e macOS via eventos `DropBegin`/`DropPosition`/`DropFile`/`DropComplete` do SDL3), expondo nome, caminho completo, extensão, tamanho e leitura do conteúdo.
+
+## CreateFilePicker / OpenFileDialog — Receber Arquivos do PC (`FormigaAPI.CreateFilePicker` / `FormigaAPI.OpenFileDialog`)
+```csharp
+FormigaFilePicker picker = api.CreateFilePicker(page, new FilePickerOptions
+{
+    Title = "Abrir arquivo do computador",
+    ButtonText = "Abrir arquivo",
+    AcceptFileDrop = true,
+    Filters = [ new FileDialogFilter("Arquivos de Texto (*.txt)", "txt;md") ],
+    OnFileSelected = file => { editor.Text = file.ReadAllText(); }
+});
+
+// Ou abrir o navegador de arquivos diretamente por código:
+api.OpenFileDialog(page, new OpenFileDialogOptions(), result =>
+{
+    if (result.Success && result.FirstFile is not null) { /* usar result.FirstFile */ }
+});
+```
+Componente visual para receber arquivos do computador abrindo o navegador nativo de arquivos do sistema operacional (também aceita arrastar e soltar arquivos diretamente sobre ele).
+
+## ExportTextFile / SaveFileDialog — Exportar e Salvar Arquivo `.txt` (`FormigaAPI.ExportTextFile` / `FormigaAPI.SaveFileDialog`)
+```csharp
+api.ExportTextFile(page, richBox.Text, new SaveFileDialogOptions
+{
+    DefaultFileName = "meu_texto.txt",
+    DefaultExtension = ".txt",
+    Filters = [ new FileDialogFilter("Arquivo de Texto (*.txt)", "txt") ]
+}, result =>
+{
+    if (result.Success) { /* salvo em result.FilePath */ }
+});
+```
+Abre o navegador nativo de "Salvar arquivo" do sistema operacional para escolher o local e salvar texto (garantindo automaticamente a extensão configurada como `.txt`) ou bytes (`ExportBytesFile`).
 
 ## deletepage (`FormigaAPI.DeletePage`)
 ```csharp

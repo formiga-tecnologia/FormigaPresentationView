@@ -1,6 +1,9 @@
+using System.Text;
 using FormigaPresentationView.APIFormiga.Components;
 using FormigaPresentationView.APIFormiga.Events;
 using FormigaPresentationView.APIFormiga.Layout;
+using FormigaPresentationView.APIFormiga.Platform;
+using FormigaPresentationView.APIFormiga.Rendering;
 using FormigaPresentationView.APIFormiga.ThemeManager;
 using FormigaPresentationView.APIFormiga.WindowManager;
 
@@ -361,6 +364,159 @@ public sealed class FormigaAPI : IDisposable
         AttachView(page, image, parentPanel);
         return image;
     }
+
+    /// <summary>
+    /// Cria e adiciona uma lista de cards interativa com suporte a Drag and Drop
+    /// (reordenar cards na lista ou arrastar cards para alimentar outra lista).
+    /// </summary>
+    public FormigaCardList CreateCardList(FormigaPage page, CardListOptions options, FormigaPanel? parentPanel = null)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(options);
+
+        var cardList = new FormigaCardList(options);
+        AttachView(page, cardList, parentPanel);
+        return cardList;
+    }
+
+    /// <summary>
+    /// Cria e adiciona um componente para receber arquivos do PC abrindo o navegador de arquivos
+    /// do sistema operacional e também aceitando Drag and Drop de arquivos diretamente do computador.
+    /// </summary>
+    public FormigaFilePicker CreateFilePicker(FormigaPage page, FilePickerOptions options, FormigaPanel? parentPanel = null)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(options);
+
+        var picker = new FormigaFilePicker(options);
+        Application.BindFilePicker(picker);
+        AttachView(page, picker, parentPanel);
+        return picker;
+    }
+
+    /// <summary>
+    /// Altera dinamicamente a opacidade de qualquer componente (0.0 = transparente, 1.0 = opaco).
+    /// </summary>
+    public void SetOpacity(FormigaView view, float opacity)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        view.Opacity = opacity;
+    }
+
+    /// <summary>
+    /// Inicia uma animação básica "from → to" sobre um componente (execução única ou contínua).
+    /// </summary>
+    public FormigaAnimation Animate(FormigaView target, FromToAnimationOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        ArgumentNullException.ThrowIfNull(options);
+        return Application.AnimationEngine.StartFromTo(target, options);
+    }
+
+    /// <summary>
+    /// Inicia uma animação básica "from → to" customizada (sem componente alvo obrigatório).
+    /// </summary>
+    public FormigaAnimation Animate(FromToAnimationOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        return Application.AnimationEngine.StartFromTo(null, options);
+    }
+
+    /// <summary>
+    /// Vincula uma animação "from → to" a um evento específico (ex.: OnClick, OnHover, OnHoverExit, OnFocus).
+    /// Sempre que o evento ocorrer em <paramref name="eventSource"/> (ou no próprio <paramref name="target"/>),
+    /// a animação é disparada automaticamente.
+    /// </summary>
+    public Guid AnimateOnEvent(
+        FormigaView target,
+        ViewEventType triggerEvent,
+        FromToAnimationOptions options,
+        FormigaView? eventSource = null)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        ArgumentNullException.ThrowIfNull(options);
+
+        FormigaView source = eventSource ?? target;
+        return OnEvent(source, triggerEvent, _ =>
+        {
+            if (!target.IsDisposed)
+                Application.AnimationEngine.StartFromTo(target, options);
+        });
+    }
+
+    /// <summary>Interrompe uma animação "from → to" ativa.</summary>
+    public bool StopAnimation(FormigaAnimation animation)
+    {
+        ArgumentNullException.ThrowIfNull(animation);
+        return Application.AnimationEngine.StopAnimation(animation.Id);
+    }
+
+    /// <summary>Interrompe todas as animações "from → to" ativas em um componente (opcionalmente filtrando por propriedade).</summary>
+    public int StopAnimations(FormigaView view, AnimationProperty? property = null)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        return Application.AnimationEngine.StopAnimationsForView(view, property);
+    }
+
+    /// <summary>
+    /// Registra um handler de Drag and Drop de arquivos do computador diretamente em uma janela (<see cref="FormigaPage"/>).
+    /// </summary>
+    public void OnFileDrop(FormigaPage page, Action<FileDropEventArgs> handler)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(handler);
+        page.OnFileDrop += handler;
+    }
+
+    /// <summary>
+    /// Habilita e registra recebimento de arquivos arrastados do PC (Drag and Drop) em um componente específico.
+    /// </summary>
+    public Guid OnFileDrop(FormigaView view, Action<ViewEventArgs> handler, IEnumerable<string>? acceptedExtensions = null)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(handler);
+
+        view.AcceptFileDrop = true;
+        if (acceptedExtensions is not null)
+            view.AcceptedFileExtensions = acceptedExtensions.ToList();
+
+        return OnEvent(view, ViewEventType.OnFileDrop, handler);
+    }
+
+    /// <summary>Abre o navegador de arquivos do sistema operacional (Abrir arquivo).</summary>
+    public void OpenFileDialog(FormigaPage? ownerPage, OpenFileDialogOptions? options, Action<FileDialogResult> onResult) =>
+        Application.OpenFileDialog(ownerPage, options, onResult);
+
+    /// <summary>Abre o navegador de arquivos do sistema operacional para salvar arquivo em um local específico.</summary>
+    public void SaveFileDialog(FormigaPage? ownerPage, SaveFileDialogOptions? options, Action<FileDialogResult> onResult) =>
+        Application.SaveFileDialog(ownerPage, options, onResult);
+
+    /// <summary>
+    /// Exporta e salva um conteúdo de texto (padrão extensão <c>.txt</c>) abrindo o navegador de arquivos do sistema (Salvar arquivo).
+    /// </summary>
+    public void ExportTextFile(
+        FormigaPage? ownerPage,
+        string content,
+        SaveFileDialogOptions? options = null,
+        Action<FileExportResult>? onCompleted = null,
+        Encoding? encoding = null) =>
+        Application.ExportTextFile(ownerPage, content, options, onCompleted, encoding);
+
+    /// <summary>
+    /// Exporta e salva bytes em disco abrindo o navegador de arquivos do sistema (Salvar arquivo).
+    /// </summary>
+    public void ExportBytesFile(
+        FormigaPage? ownerPage,
+        byte[] data,
+        SaveFileDialogOptions? options = null,
+        Action<FileExportResult>? onCompleted = null) =>
+        Application.ExportBytesFile(ownerPage, data, options, onCompleted);
+
+    /// <summary>
+    /// Grava diretamente um texto em um caminho específico em disco (garantindo a extensão padrão, ex.: <c>.txt</c>).
+    /// </summary>
+    public FileExportResult WriteTextFile(string filePath, string content, string? defaultExtension = ".txt", Encoding? encoding = null) =>
+        SdlFileDialogService.WriteTextToFile(filePath, content, defaultExtension, encoding);
 
     /// <summary>
     /// Cria e vincula um menu de contexto (botão direito do mouse) a uma janela (<see cref="FormigaPage"/>).

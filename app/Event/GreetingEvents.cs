@@ -22,6 +22,7 @@ public sealed class GreetingEvents
     private readonly FormigaAPI _api;
     private FormigaPage? _activeGreetingDialog;
     private FormigaPage? _activeControlPage;
+    private FormigaPage? _activeTextStudioPage;
     private int _currentPresetIndex;
 
     public GreetingEvents(FormigaAPI api)
@@ -45,6 +46,25 @@ public sealed class GreetingEvents
 
         _activeControlPage = ControlPage.Create(_api, parentPage, outside);
         return _activeControlPage;
+    }
+
+    /// <summary>
+    /// Abre a página de escrita de textos (<see cref="TextStudioPage"/>) com opacidade,
+    /// animações "from → to", cards arrastáveis, abertura/drag-and-drop de arquivos e exportação .txt.
+    /// </summary>
+    public FormigaPage HandleOpenTextStudioPage(FormigaPage parentPage, bool outside = false)
+    {
+        if (_activeTextStudioPage is not null && !_activeTextStudioPage.IsClosed)
+        {
+            if (_activeTextStudioPage.DisplayMode == WindowDisplayMode.Minimized)
+                _activeTextStudioPage.DisplayMode = WindowDisplayMode.Normal;
+
+            _api.UpdateView();
+            return _activeTextStudioPage;
+        }
+
+        _activeTextStudioPage = TextStudioPage.Create(_api, parentPage, outside);
+        return _activeTextStudioPage;
     }
 
     /// <summary>Aplica diretamente um tema escolhido pelo menu.</summary>

@@ -54,6 +54,23 @@ public sealed class InputState
     public PointF DevDragStartLayout { get; internal set; }
     public bool IsDevDraggingView { get; internal set; }
 
+    // Estado de Drag and Drop de cards e componentes interativos
+    public FormigaView? DragCandidateView { get; internal set; }
+    public FormigaCardList? DraggingCardSourceList { get; internal set; }
+    public CardItem? DraggingCard { get; internal set; }
+    public int DraggingCardIndex { get; internal set; } = -1;
+    public FormigaView? ActiveDragSourceView { get; internal set; }
+    public object? ActiveDragData { get; internal set; }
+    public PointF DragStartPointer { get; internal set; }
+    public PointF DragCurrentPointer { get; internal set; }
+    public bool IsDraggingItem { get; internal set; }
+    public FormigaView? CurrentDropTarget { get; internal set; }
+    public FormigaCardList? CurrentCardDropTarget { get; internal set; }
+
+    // Estado de Drag and Drop de arquivos vindos do sistema operacional (PC)
+    public FormigaView? CurrentFileDropHoverView { get; internal set; }
+    public FormigaPage? CurrentFileDropHoverPage { get; internal set; }
+
     /// <summary>Remove referências a componentes ou páginas que já foram encerrados.</summary>
     public void Sanitize()
     {
@@ -101,5 +118,34 @@ public sealed class InputState
             DevDragCandidateView = null;
             IsDevDraggingView = false;
         }
+
+        if (DragCandidateView is not null && DragCandidateView.IsDisposed)
+            DragCandidateView = null;
+
+        if (DraggingCardSourceList is not null && DraggingCardSourceList.IsDisposed)
+        {
+            DraggingCardSourceList = null;
+            DraggingCard = null;
+            DraggingCardIndex = -1;
+        }
+
+        if (ActiveDragSourceView is not null && ActiveDragSourceView.IsDisposed)
+        {
+            ActiveDragSourceView = null;
+            ActiveDragData = null;
+            IsDraggingItem = false;
+        }
+
+        if (CurrentDropTarget is not null && CurrentDropTarget.IsDisposed)
+            CurrentDropTarget = null;
+
+        if (CurrentCardDropTarget is not null && CurrentCardDropTarget.IsDisposed)
+            CurrentCardDropTarget = null;
+
+        if (CurrentFileDropHoverView is not null && CurrentFileDropHoverView.IsDisposed)
+            CurrentFileDropHoverView = null;
+
+        if (CurrentFileDropHoverPage is not null && CurrentFileDropHoverPage.IsClosed)
+            CurrentFileDropHoverPage = null;
     }
 }

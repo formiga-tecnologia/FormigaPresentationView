@@ -59,6 +59,7 @@ public sealed class ToolBarOptions
     public Thickness Margin { get; set; } = Thickness.Zero;
     public FormigaColor? BackgroundColor { get; set; }
     public FormigaColor? BorderColor { get; set; }
+    public float Opacity { get; set; } = 1f;
     public List<ToolBarItem> Items { get; set; } = new();
 }
 
@@ -111,6 +112,7 @@ public sealed class FormigaToolBar : FormigaView
         Spacing = Math.Max(2f, options.Spacing);
         _backgroundColor = options.BackgroundColor;
         _borderColor = options.BorderColor;
+        Opacity = options.Opacity;
 
         if (options.Items is not null)
             _items.AddRange(options.Items);

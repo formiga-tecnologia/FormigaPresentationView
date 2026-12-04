@@ -20,6 +20,7 @@ public sealed class ButtonOptions
     public FormigaColor? BorderColor { get; set; }
     public float? FontSize { get; set; }
     public float? CornerRadius { get; set; }
+    public float Opacity { get; set; } = 1f;
     public string? Icon { get; set; }
     public HorizontalAlignment HorizontalAlignment { get; set; } = HorizontalAlignment.Left;
     public VerticalAlignment VerticalAlignment { get; set; } = VerticalAlignment.Top;
@@ -124,6 +125,7 @@ public sealed class FormigaButton : FormigaView
         _borderColor = options.BorderColor;
         _fontSize = options.FontSize;
         _cornerRadius = options.CornerRadius;
+        Opacity = options.Opacity;
 
         Layout.X = options.X;
         Layout.Y = options.Y;

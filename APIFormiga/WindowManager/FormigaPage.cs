@@ -1,4 +1,5 @@
 using FormigaPresentationView.APIFormiga.Components;
+using FormigaPresentationView.APIFormiga.Events;
 using FormigaPresentationView.APIFormiga.Layout;
 using FormigaPresentationView.APIFormiga.ThemeManager;
 
@@ -203,8 +204,14 @@ public sealed class FormigaPage : IDisposable
     /// <summary>Menu de contexto atualmente aberto sobre esta janela raiz (se houver).</summary>
     public FormigaContextMenu? ActiveContextMenu { get; internal set; }
 
+    /// <summary>Indica se arquivos do sistema operacional estão sendo arrastados sobre esta janela.</summary>
+    public bool IsFileDragHovering { get; internal set; }
+
     /// <summary>Evento disparado quando a janela é fechada.</summary>
     public event Action<FormigaPage>? Closed;
+
+    /// <summary>Evento disparado quando arquivos do computador são soltos (Drag and Drop) sobre esta página.</summary>
+    public event Action<FileDropEventArgs>? OnFileDrop;
 
     internal event Action<FormigaPage>? TitleChanged;
     internal event Action<FormigaPage>? SizeChanged;
@@ -381,6 +388,12 @@ public sealed class FormigaPage : IDisposable
         return current;
     }
 
+    internal void RaiseFileDrop(FileDropEventArgs args)
+    {
+        if (!IsClosed)
+            OnFileDrop?.Invoke(args);
+    }
+
     /// <summary>Marca a página como fechada e libera seus componentes.</summary>
     public void Dispose()
     {
@@ -398,6 +411,7 @@ public sealed class FormigaPage : IDisposable
 
         Closed?.Invoke(this);
         Closed = null;
+        OnFileDrop = null;
         TitleChanged = null;
         SizeChanged = null;
         ResizableChanged = null;

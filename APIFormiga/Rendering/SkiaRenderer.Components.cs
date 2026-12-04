@@ -1147,7 +1147,7 @@ public sealed partial class SkiaRenderer
 
             using var imgPaint = new SKPaint
             {
-                Color = new SKColor(255, 255, 255, (byte)Math.Clamp(image.Opacity * 255f, 0f, 255f)),
+                Color = SKColors.White,
                 IsAntialias = true
             };
 
@@ -1178,6 +1178,383 @@ public sealed partial class SkiaRenderer
             };
             canvas.DrawRoundRect(rrect, borderPaint);
         }
+    }
+
+    private void DrawCardList(SKCanvas canvas, FormigaCardList list, RenderContext context)
+    {
+        list.UpdateScrollBounds();
+        FormigaTheme theme = context.Theme;
+        ViewStyle? style = context.ThemeManager.GetViewStyle(list);
+        float radius = list.CornerRadius ?? style?.CornerRadius ?? theme.WindowCornerRadius;
+        FormigaColor accent = list.AccentColor ?? theme.AccentColor;
+        FormigaColor bg = list.BackgroundColor ?? style?.BackgroundColor
+            ?? (theme.IsDark ? FormigaColor.FromHex("#24272F") : FormigaColor.FromHex("#F5F7FB"));
+        FormigaColor border = list.IsDragOver
+            ? accent
+            : (list.BorderColor ?? style?.BorderColor ?? theme.SurfaceBorderColor);
+
+        SKRect rect = ToSKRect(list.Bounds);
+        using var rrect = new SKRoundRect(rect, radius, radius);
+
+        using (var bgPaint = new SKPaint { Color = bg.ToSKColor(), IsAntialias = true })
+            canvas.DrawRoundRect(rrect, bgPaint);
+
+        if (list.IsDragOver)
+        {
+            using var hlPaint = new SKPaint { Color = accent.WithAlpha(20).ToSKColor(), IsAntialias = true };
+            canvas.DrawRoundRect(rrect, hlPaint);
+        }
+
+        // Cabeçalho opcional com título e contador de cards
+        float headerH = list.GetHeaderHeight();
+        if (headerH > 0f)
+        {
+            using var headerFont = CreateFont(theme.Typography.FontFamily, 13f, bold: true);
+            using var headerTextPaint = new SKPaint { Color = theme.TextColor.ToSKColor(), IsAntialias = true };
+            SKFontMetrics hm = headerFont.Metrics;
+            float baseY = rect.Top + (headerH * 0.5f) - (hm.Ascent + hm.Descent) * 0.5f;
+            canvas.DrawText(list.Title, rect.Left + FormigaCardList.Padding, baseY, SKTextAlign.Left, headerFont, headerTextPaint);
+
+            // Badge com a quantidade de cards
+            string countStr = list.Cards.Count.ToString();
+            using var badgeFont = CreateFont(theme.Typography.FontFamily, 11f, bold: true);
+            float badgeW = Math.Max(22f, badgeFont.MeasureText(countStr) + 12f);
+            var badgeRect = new SKRect(rect.Right - FormigaCardList.Padding - badgeW, rect.Top + 6f, rect.Right - FormigaCardList.Padding, rect.Top + headerH - 6f);
+            using var badgeRRect = new SKRoundRect(badgeRect, 10f, 10f);
+            using var badgeBg = new SKPaint { Color = accent.WithAlpha(35).ToSKColor(), IsAntialias = true };
+            using var badgeFg = new SKPaint { Color = accent.ToSKColor(), IsAntialias = true };
+            canvas.DrawRoundRect(badgeRRect, badgeBg);
+            SKFontMetrics bm = badgeFont.Metrics;
+            canvas.DrawText(countStr, badgeRect.MidX, badgeRect.MidY - (bm.Ascent + bm.Descent) * 0.5f, SKTextAlign.Center, badgeFont, badgeFg);
+
+            using var sepPaint = new SKPaint { Color = theme.SurfaceBorderColor.WithAlpha(130).ToSKColor(), StrokeWidth = 1f };
+            canvas.DrawLine(rect.Left + 8f, rect.Top + headerH, rect.Right - 8f, rect.Top + headerH, sepPaint);
+        }
+
+        RectF contentRect = list.GetContentRect();
+        canvas.Save();
+        canvas.ClipRect(ToSKRect(contentRect), SKClipOperation.Intersect, true);
+
+        if (list.Cards.Count == 0)
+        {
+            using var emptyFont = CreateFont(theme.Typography.FontFamily, 12.5f, bold: false);
+            using var emptyPaint = new SKPaint { Color = theme.MutedTextColor.WithAlpha(180).ToSKColor(), IsAntialias = true };
+            SKFontMetrics em = emptyFont.Metrics;
+            float cy = contentRect.CenterY - (em.Ascent + em.Descent) * 0.5f;
+            canvas.DrawText(list.EmptyText, contentRect.CenterX, cy, SKTextAlign.Center, emptyFont, emptyPaint);
+        }
+        else
+        {
+            using var titleFont = CreateFont(theme.Typography.FontFamily, 13f, bold: true);
+            using var subFont = CreateFont(theme.Typography.FontFamily, 11.5f, bold: false);
+            using var tagFont = CreateFont(theme.Typography.FontFamily, 10.5f, bold: true);
+
+            for (int i = 0; i < list.Cards.Count; i++)
+            {
+                RectF cardRect = list.GetCardRect(i);
+                if (cardRect.Bottom < contentRect.Y - 10f || cardRect.Y > contentRect.Bottom + 10f)
+                    continue;
+
+                bool isDraggingSource = i == list.DraggingCardIndex;
+                bool isSelected = i == list.SelectedIndex;
+                bool isHovered = i == list.HoveredCardIndex;
+
+                DrawSingleCard(canvas, list.Cards[i], cardRect, theme, accent, titleFont, subFont, tagFont,
+                    isSelected, isHovered, isDraggingSource ? 0.35f : 1f);
+            }
+        }
+
+        // Indicador de inserção durante Drag and Drop
+        if (list.DropPreviewIndex >= 0)
+        {
+            float lineY = Math.Clamp(list.GetDropIndicatorY(list.DropPreviewIndex), contentRect.Y + 2f, contentRect.Bottom - 2f);
+            using var indPaint = new SKPaint
+            {
+                Color = accent.ToSKColor(),
+                StrokeWidth = 2.8f,
+                StrokeCap = SKStrokeCap.Round,
+                IsAntialias = true
+            };
+            canvas.DrawLine(contentRect.X + 4f, lineY, contentRect.Right - 4f, lineY, indPaint);
+            using var dotPaint = new SKPaint { Color = accent.ToSKColor(), IsAntialias = true };
+            canvas.DrawCircle(contentRect.X + 4f, lineY, 3.8f, dotPaint);
+            canvas.DrawCircle(contentRect.Right - 4f, lineY, 3.8f, dotPaint);
+        }
+
+        canvas.Restore();
+
+        // Mini barra de rolagem vertical quando houver excesso de cards
+        if (list.HasVerticalScrollbar)
+        {
+            float trackH = Math.Max(20f, contentRect.Height);
+            float totalH = list.MaxScrollY + trackH;
+            float thumbH = Math.Clamp(trackH * (trackH / totalH), 22f, trackH);
+            float travel = Math.Max(1f, trackH - thumbH);
+            float thumbY = contentRect.Y + (list.ScrollY / list.MaxScrollY) * travel;
+            var thumbRect = new SKRect(rect.Right - 7f, thumbY, rect.Right - 3f, thumbY + thumbH);
+            using var thumbRRect = new SKRoundRect(thumbRect, 2f, 2f);
+            using var thumbPaint = new SKPaint { Color = theme.MutedTextColor.WithAlpha(140).ToSKColor(), IsAntialias = true };
+            canvas.DrawRoundRect(thumbRRect, thumbPaint);
+        }
+
+        using (var borderPaint = new SKPaint
+        {
+            Color = border.ToSKColor(),
+            Style = SKPaintStyle.Stroke,
+            StrokeWidth = list.IsDragOver ? 2f : (style?.BorderWidth ?? 1.1f),
+            IsAntialias = true
+        })
+            canvas.DrawRoundRect(rrect, borderPaint);
+    }
+
+    private static void DrawSingleCard(
+        SKCanvas canvas,
+        CardItem card,
+        RectF bounds,
+        FormigaTheme theme,
+        FormigaColor defaultAccent,
+        SKFont titleFont,
+        SKFont subFont,
+        SKFont tagFont,
+        bool isSelected,
+        bool isHovered,
+        float alphaFactor)
+    {
+        bool useLayer = alphaFactor < 0.99f;
+        if (useLayer)
+        {
+            using var lp = new SKPaint { Color = new SKColor(255, 255, 255, (byte)(alphaFactor * 255f)) };
+            canvas.SaveLayer(lp);
+        }
+
+        SKRect skRect = ToSKRect(bounds);
+        using var rrect = new SKRoundRect(skRect, 7f, 7f);
+        FormigaColor cardAccent = card.AccentColor ?? defaultAccent;
+
+        using (var shadowPaint = new SKPaint
+        {
+            Color = new SKColor(0, 0, 0, theme.IsDark ? (byte)75 : (byte)28),
+            IsAntialias = true,
+            ImageFilter = SKImageFilter.CreateDropShadowOnly(0f, 2f, 4f, 4f, new SKColor(0, 0, 0, theme.IsDark ? (byte)85 : (byte)32))
+        })
+            canvas.DrawRoundRect(rrect, shadowPaint);
+
+        FormigaColor cardBg = theme.IsDark
+            ? (isHovered ? FormigaColor.FromHex("#383C47") : FormigaColor.FromHex("#2E323C"))
+            : (isHovered ? FormigaColor.FromHex("#F8FAFF") : FormigaColor.White);
+
+        using (var fillPaint = new SKPaint { Color = cardBg.ToSKColor(), IsAntialias = true })
+            canvas.DrawRoundRect(rrect, fillPaint);
+
+        // Barra lateral colorida de destaque do card
+        var stripeRect = new SKRect(skRect.Left + 1f, skRect.Top + 6f, skRect.Left + 5f, skRect.Bottom - 6f);
+        using (var stripeRRect = new SKRoundRect(stripeRect, 2f, 2f))
+        using (var stripePaint = new SKPaint { Color = cardAccent.ToSKColor(), IsAntialias = true })
+            canvas.DrawRoundRect(stripeRRect, stripePaint);
+
+        // Ícone de alça de arraste (6 pontinhos)
+        using (var gripPaint = new SKPaint { Color = theme.MutedTextColor.WithAlpha(155).ToSKColor(), IsAntialias = true })
+        {
+            float gx = skRect.Left + 13f;
+            float gy = skRect.MidY - 6f;
+            for (int row = 0; row < 3; row++)
+            {
+                canvas.DrawCircle(gx, gy + row * 6f, 1.3f, gripPaint);
+                canvas.DrawCircle(gx + 4.5f, gy + row * 6f, 1.3f, gripPaint);
+            }
+        }
+
+        // Tag opcional à direita
+        float rightReserved = 10f;
+        if (!string.IsNullOrWhiteSpace(card.Tag))
+        {
+            float tagW = Math.Clamp(tagFont.MeasureText(card.Tag) + 14f, 34f, 92f);
+            var tagRect = new SKRect(skRect.Right - tagW - 8f, skRect.Top + 8f, skRect.Right - 8f, skRect.Top + 26f);
+            using var tagRRect = new SKRoundRect(tagRect, 8f, 8f);
+            using var tagBg = new SKPaint { Color = cardAccent.WithAlpha(34).ToSKColor(), IsAntialias = true };
+            using var tagFg = new SKPaint { Color = cardAccent.ToSKColor(), IsAntialias = true };
+            canvas.DrawRoundRect(tagRRect, tagBg);
+            SKFontMetrics tm = tagFont.Metrics;
+            canvas.DrawText(card.Tag, tagRect.MidX, tagRect.MidY - (tm.Ascent + tm.Descent) * 0.5f, SKTextAlign.Center, tagFont, tagFg);
+            rightReserved = tagW + 16f;
+        }
+
+        // Título e subtítulo recortados dentro da largura disponível
+        float textLeft = skRect.Left + 26f;
+        float textRight = Math.Max(textLeft + 10f, skRect.Right - rightReserved);
+        canvas.Save();
+        canvas.ClipRect(new SKRect(textLeft, skRect.Top + 4f, textRight, skRect.Bottom - 4f));
+
+        using var titlePaint = new SKPaint { Color = theme.TextColor.ToSKColor(), IsAntialias = true };
+        SKFontMetrics titleM = titleFont.Metrics;
+        if (string.IsNullOrWhiteSpace(card.Subtitle))
+        {
+            float ty = skRect.MidY - (titleM.Ascent + titleM.Descent) * 0.5f;
+            canvas.DrawText(card.Title, textLeft, ty, SKTextAlign.Left, titleFont, titlePaint);
+        }
+        else
+        {
+            float ty = skRect.Top + 14f - (titleM.Ascent + titleM.Descent) * 0.5f;
+            canvas.DrawText(card.Title, textLeft, ty, SKTextAlign.Left, titleFont, titlePaint);
+
+            using var subPaint = new SKPaint { Color = theme.MutedTextColor.ToSKColor(), IsAntialias = true };
+            SKFontMetrics subM = subFont.Metrics;
+            float sy = skRect.Bottom - 15f - (subM.Ascent + subM.Descent) * 0.5f;
+            canvas.DrawText(card.Subtitle, textLeft, sy, SKTextAlign.Left, subFont, subPaint);
+        }
+
+        canvas.Restore();
+
+        FormigaColor borderCol = isSelected ? cardAccent : (isHovered ? cardAccent.WithAlpha(160) : theme.SurfaceBorderColor);
+        using (var borderPaint = new SKPaint
+        {
+            Color = borderCol.ToSKColor(),
+            Style = SKPaintStyle.Stroke,
+            StrokeWidth = isSelected ? 1.7f : 1f,
+            IsAntialias = true
+        })
+            canvas.DrawRoundRect(rrect, borderPaint);
+
+        if (useLayer)
+            canvas.Restore();
+    }
+
+    private void DrawFilePicker(SKCanvas canvas, FormigaFilePicker picker, RenderContext context)
+    {
+        FormigaTheme theme = context.Theme;
+        ViewStyle? style = context.ThemeManager.GetViewStyle(picker);
+        float radius = picker.CornerRadius ?? style?.CornerRadius ?? 10f;
+        FormigaColor accent = picker.AccentColor ?? theme.AccentColor;
+        bool activeDrop = picker.IsFileDragOver;
+
+        FormigaColor bg = picker.BackgroundColor ?? style?.BackgroundColor
+            ?? (activeDrop
+                ? accent.WithAlpha(theme.IsDark ? (byte)45 : (byte)28)
+                : (theme.IsDark ? FormigaColor.FromHex("#242831") : FormigaColor.FromHex("#F7FAFF")));
+        FormigaColor border = activeDrop
+            ? accent
+            : (picker.IsHovered || picker.IsFocused
+                ? accent.WithAlpha(195)
+                : (picker.BorderColor ?? style?.BorderColor ?? theme.SurfaceBorderColor));
+
+        SKRect rect = ToSKRect(picker.Bounds);
+        using var rrect = new SKRoundRect(rect, radius, radius);
+
+        using (var fillPaint = new SKPaint { Color = bg.ToSKColor(), IsAntialias = true })
+            canvas.DrawRoundRect(rrect, fillPaint);
+
+        // Borda tracejada característica de área de recebimento/upload de arquivos
+        using (var dashEffect = SKPathEffect.CreateDash(activeDrop ? [8f, 4f] : [6f, 5f], 0f))
+        using (var borderPaint = new SKPaint
+        {
+            Color = border.ToSKColor(),
+            Style = SKPaintStyle.Stroke,
+            StrokeWidth = activeDrop ? 2.2f : 1.5f,
+            PathEffect = dashEffect,
+            IsAntialias = true
+        })
+            canvas.DrawRoundRect(rrect, borderPaint);
+
+        // Ícone vetorial à esquerda
+        float iconBox = 36f;
+        float iconX = rect.Left + 14f;
+        float iconY = rect.MidY - iconBox * 0.5f;
+        using (var iconBg = new SKPaint { Color = accent.WithAlpha(28).ToSKColor(), IsAntialias = true })
+        using (var iconRRect = new SKRoundRect(new SKRect(iconX, iconY, iconX + iconBox, iconY + iconBox), 8f, 8f))
+            canvas.DrawRoundRect(iconRRect, iconBg);
+
+        DrawVectorIcon(
+            canvas,
+            picker.SelectedFile is not null ? "file" : "upload",
+            new RectF(iconX + 7f, iconY + 7f, iconBox - 14f, iconBox - 14f),
+            accent.ToSKColor());
+
+        // Botão interno "Abrir arquivo" à direita
+        RectF btnRect = picker.GetOpenButtonRect();
+        SKRect skBtn = ToSKRect(btnRect);
+        using (var btnRRect = new SKRoundRect(skBtn, 6f, 6f))
+        using (var btnPaint = new SKPaint
+        {
+            Color = (picker.IsPressed ? Darken(accent, 0.16f) : (picker.IsHovered ? Lighten(accent, 0.08f) : accent)).ToSKColor(),
+            IsAntialias = true
+        })
+            canvas.DrawRoundRect(btnRRect, btnPaint);
+
+        using (var btnFont = CreateFont(theme.Typography.FontFamily, 12.5f, bold: true))
+        using (var btnTextPaint = new SKPaint { Color = SKColors.White, IsAntialias = true })
+        {
+            SKFontMetrics bm = btnFont.Metrics;
+            canvas.DrawText(picker.ButtonText, skBtn.MidX, skBtn.MidY - (bm.Ascent + bm.Descent) * 0.5f, SKTextAlign.Center, btnFont, btnTextPaint);
+        }
+
+        // Textos centrais (título + arquivo selecionado ou placeholder)
+        float textLeft = iconX + iconBox + 12f;
+        float textRight = Math.Max(textLeft + 10f, skBtn.Left - 10f);
+        canvas.Save();
+        canvas.ClipRect(new SKRect(textLeft, rect.Top + 6f, textRight, rect.Bottom - 6f));
+
+        using var titleFont = CreateFont(theme.Typography.FontFamily, 13f, bold: true);
+        using var subFont = CreateFont(theme.Typography.FontFamily, 11.5f, bold: false);
+        using var titlePaint = new SKPaint { Color = theme.TextColor.ToSKColor(), IsAntialias = true };
+        using var subPaint = new SKPaint
+        {
+            Color = (activeDrop || picker.SelectedFile is not null ? accent : theme.MutedTextColor).ToSKColor(),
+            IsAntialias = true
+        };
+
+        string topLine = activeDrop ? "Solte o arquivo aqui!" : picker.Title;
+        string bottomLine = !string.IsNullOrWhiteSpace(picker.StatusMessage)
+            ? picker.StatusMessage
+            : picker.Placeholder;
+
+        SKFontMetrics tm = titleFont.Metrics;
+        SKFontMetrics sm = subFont.Metrics;
+        canvas.DrawText(topLine, textLeft, rect.MidY - 10f - (tm.Ascent + tm.Descent) * 0.5f, SKTextAlign.Left, titleFont, titlePaint);
+        canvas.DrawText(bottomLine, textLeft, rect.MidY + 11f - (sm.Ascent + sm.Descent) * 0.5f, SKTextAlign.Left, subFont, subPaint);
+        canvas.Restore();
+    }
+
+    private void DrawDragGhost(SKCanvas canvas, RenderContext context)
+    {
+        FormigaTheme theme = context.Theme;
+        float w = Math.Clamp(context.DragGhostWidth, 140f, 320f);
+        float h = Math.Clamp(context.DragGhostHeight, 40f, 84f);
+        var ghostBounds = new RectF(
+            context.DragPointer.X - w * 0.5f,
+            context.DragPointer.Y - h * 0.5f,
+            w,
+            h);
+
+        using var titleFont = CreateFont(theme.Typography.FontFamily, 13f, bold: true);
+        using var subFont = CreateFont(theme.Typography.FontFamily, 11.5f, bold: false);
+        using var tagFont = CreateFont(theme.Typography.FontFamily, 10.5f, bold: true);
+
+        CardItem ghostCard = context.DraggingCard ?? new CardItem(
+            context.DraggingItemView is FormigaButton b ? b.Text
+            : context.DraggingItemView is FormigaText t ? t.Text
+            : context.DraggingItemView?.Name ?? "Item",
+            "Solte sobre uma lista",
+            "Arrastando");
+
+        DrawSingleCard(canvas, ghostCard, ghostBounds, theme, theme.AccentColor, titleFont, subFont, tagFont,
+            isSelected: true, isHovered: true, alphaFactor: 0.88f);
+    }
+
+    private static void DrawPageFileDropHighlight(SKCanvas canvas, RectF bounds, FormigaTheme theme)
+    {
+        using var rrect = new SKRoundRect(ToSKRect(bounds), 10f, 10f);
+        using var fill = new SKPaint { Color = theme.AccentColor.WithAlpha(18).ToSKColor(), IsAntialias = true };
+        using var dash = SKPathEffect.CreateDash([10f, 6f], 0f);
+        using var stroke = new SKPaint
+        {
+            Color = theme.AccentColor.WithAlpha(210).ToSKColor(),
+            Style = SKPaintStyle.Stroke,
+            StrokeWidth = 2.5f,
+            PathEffect = dash,
+            IsAntialias = true
+        };
+        canvas.DrawRoundRect(rrect, fill);
+        canvas.DrawRoundRect(rrect, stroke);
     }
 
     private static SKRect ComputeImageDestRect(SKRect container, int imgW, int imgH, ImageScaleMode mode)
@@ -1364,6 +1741,30 @@ public sealed partial class SkiaRenderer
                 canvas.DrawLine(x + w * 0.14f, y + h * 0.44f, x + w * 0.86f, y + h * 0.44f, stroke);
                 canvas.DrawLine(x + w * 0.34f, y + h * 0.14f, x + w * 0.34f, y + h * 0.30f, stroke);
                 canvas.DrawLine(x + w * 0.66f, y + h * 0.14f, x + w * 0.66f, y + h * 0.30f, stroke);
+                break;
+
+            case "upload":
+                canvas.DrawLine(cx, y + h * 0.68f, cx, y + h * 0.18f, stroke);
+                canvas.DrawLine(cx - w * 0.22f, y + h * 0.38f, cx, y + h * 0.16f, stroke);
+                canvas.DrawLine(cx + w * 0.22f, y + h * 0.38f, cx, y + h * 0.16f, stroke);
+                canvas.DrawLine(x + w * 0.16f, y + h * 0.82f, x + w * 0.84f, y + h * 0.82f, stroke);
+                canvas.DrawLine(x + w * 0.16f, y + h * 0.68f, x + w * 0.16f, y + h * 0.82f, stroke);
+                canvas.DrawLine(x + w * 0.84f, y + h * 0.68f, x + w * 0.84f, y + h * 0.82f, stroke);
+                break;
+
+            case "file":
+                using (var fp = new SKPath())
+                {
+                    fp.MoveTo(x + w * 0.20f, y + h * 0.14f);
+                    fp.LineTo(x + w * 0.58f, y + h * 0.14f);
+                    fp.LineTo(x + w * 0.80f, y + h * 0.36f);
+                    fp.LineTo(x + w * 0.80f, y + h * 0.86f);
+                    fp.LineTo(x + w * 0.20f, y + h * 0.86f);
+                    fp.Close();
+                    canvas.DrawPath(fp, stroke);
+                }
+                canvas.DrawLine(x + w * 0.32f, y + h * 0.52f, x + w * 0.68f, y + h * 0.52f, stroke);
+                canvas.DrawLine(x + w * 0.32f, y + h * 0.68f, x + w * 0.62f, y + h * 0.68f, stroke);
                 break;
 
             default:

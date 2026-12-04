@@ -16,6 +16,13 @@ public abstract class FormigaView : IDisposable
     private bool _isHovered;
     private bool _isFocused;
     private bool _isPressed;
+    private float _opacity = 1f;
+    private float _scale = 1f;
+    private float _rotationDegrees;
+    private float _renderOffsetX;
+    private float _renderOffsetY;
+    private bool _isDragOver;
+    private bool _isFileDragOver;
     private ViewStyle? _style;
 
     /// <summary>Identificador único do componente.</summary>
@@ -119,6 +126,117 @@ public abstract class FormigaView : IDisposable
     /// <summary>Progresso suave da animação de clique/pressão (0..1).</summary>
     public float PressProgress { get; internal set; }
 
+    /// <summary>
+    /// Opacidade do componente (0.0 = totalmente transparente, 1.0 = totalmente opaco).
+    /// Pode ser configurada via opções do componente, diretamente por esta propriedade ou via <see cref="ViewStyle.Opacity"/>.
+    /// </summary>
+    public float Opacity
+    {
+        get => _opacity;
+        set
+        {
+            float clamped = Math.Clamp(value, 0f, 1f);
+            if (MathF.Abs(_opacity - clamped) < 0.0001f) return;
+            _opacity = clamped;
+            Invalidate();
+        }
+    }
+
+    /// <summary>Fator de escala visual ao redor do centro do componente (1.0 = tamanho normal). Usado por animações.</summary>
+    public float Scale
+    {
+        get => _scale;
+        set
+        {
+            float clamped = Math.Clamp(value, 0.05f, 10f);
+            if (MathF.Abs(_scale - clamped) < 0.0001f) return;
+            _scale = clamped;
+            Invalidate();
+        }
+    }
+
+    /// <summary>Ângulo de rotação visual em graus ao redor do centro do componente.</summary>
+    public float RotationDegrees
+    {
+        get => _rotationDegrees;
+        set
+        {
+            if (MathF.Abs(_rotationDegrees - value) < 0.0001f) return;
+            _rotationDegrees = value;
+            Invalidate();
+        }
+    }
+
+    /// <summary>Deslocamento visual horizontal em pixels lógicos (não altera <see cref="LayoutConfig.X"/>). Ideal para animações.</summary>
+    public float RenderOffsetX
+    {
+        get => _renderOffsetX;
+        set
+        {
+            if (MathF.Abs(_renderOffsetX - value) < 0.0001f) return;
+            _renderOffsetX = value;
+            Invalidate();
+        }
+    }
+
+    /// <summary>Deslocamento visual vertical em pixels lógicos (não altera <see cref="LayoutConfig.Y"/>). Ideal para animações.</summary>
+    public float RenderOffsetY
+    {
+        get => _renderOffsetY;
+        set
+        {
+            if (MathF.Abs(_renderOffsetY - value) < 0.0001f) return;
+            _renderOffsetY = value;
+            Invalidate();
+        }
+    }
+
+    /// <summary>Permite que este componente seja arrastado em interações de Drag and Drop.</summary>
+    public bool IsDraggable { get; set; }
+
+    /// <summary>Dados opcionais transportados quando este componente é arrastado.</summary>
+    public object? DragData { get; set; }
+
+    /// <summary>Indica se este componente aceita soltar (Drop) outros componentes ou cards arrastados.</summary>
+    public bool AllowDrop { get; set; }
+
+    /// <summary>Indica se um item arrastado está atualmente sobre este componente.</summary>
+    public bool IsDragOver
+    {
+        get => _isDragOver;
+        internal set
+        {
+            if (_isDragOver == value) return;
+            _isDragOver = value;
+            Invalidate();
+        }
+    }
+
+    /// <summary>Indica se este componente aceita arquivos arrastados do sistema operacional (PC).</summary>
+    public bool AcceptFileDrop { get; set; }
+
+    /// <summary>Extensões permitidas para Drag and Drop de arquivos (ex.: <c>[".txt", ".md"]</c>). Nulo/vazio aceita qualquer arquivo.</summary>
+    public IReadOnlyList<string>? AcceptedFileExtensions { get; set; }
+
+    /// <summary>Indica se arquivos do sistema operacional estão sendo arrastados sobre este componente.</summary>
+    public bool IsFileDragOver
+    {
+        get => _isFileDragOver;
+        internal set
+        {
+            if (_isFileDragOver == value) return;
+            _isFileDragOver = value;
+            Invalidate();
+        }
+    }
+
+    /// <summary>Calcula a opacidade efetiva combinando <see cref="Opacity"/> e <see cref="ViewStyle.Opacity"/>.</summary>
+    public float GetEffectiveOpacity(ViewStyle? resolvedStyle = null)
+    {
+        float styleOpacity = resolvedStyle?.Opacity ?? Style?.Opacity ?? 1f;
+        return Math.Clamp(_opacity * Math.Clamp(styleOpacity, 0f, 1f), 0f, 1f);
+    }
+
     /// <summary>Indica se o componente já foi removido/descartado.</summary>
     public bool IsDisposed { get; private set; }
 
@@ -130,6 +248,12 @@ public abstract class FormigaView : IDisposable
     public event Action<ViewEventArgs>? OnFocus;
     public event Action<ViewEventArgs>? OnBlur;
     public event Action<ViewEventArgs>? OnValueChanged;
+    public event Action<ViewEventArgs>? OnDragStart;
+    public event Action<ViewEventArgs>? OnDragOver;
+    public event Action<ViewEventArgs>? OnDrop;
+    public event Action<ViewEventArgs>? OnDragEnd;
+    public event Action<ViewEventArgs>? OnFileDrop;
+    public event Action<ViewEventArgs>? OnFileDragOver;
 
     /// <summary>Permite que o componente informe um tamanho natural quando AutoSize estiver ativo.</summary>
     public virtual SizeF? MeasureContent(FormigaTheme theme) => null;
@@ -173,6 +297,24 @@ public abstract class FormigaView : IDisposable
             case ViewEventType.OnValueChanged:
                 OnValueChanged?.Invoke(args);
                 break;
+            case ViewEventType.OnDragStart:
+                OnDragStart?.Invoke(args);
+                break;
+            case ViewEventType.OnDragOver:
+                OnDragOver?.Invoke(args);
+                break;
+            case ViewEventType.OnDrop:
+                OnDrop?.Invoke(args);
+                break;
+            case ViewEventType.OnDragEnd:
+                OnDragEnd?.Invoke(args);
+                break;
+            case ViewEventType.OnFileDrop:
+                OnFileDrop?.Invoke(args);
+                break;
+            case ViewEventType.OnFileDragOver:
+                OnFileDragOver?.Invoke(args);
+                break;
         }
     }
 
@@ -190,6 +332,12 @@ public abstract class FormigaView : IDisposable
         OnFocus = null;
         OnBlur = null;
         OnValueChanged = null;
+        OnDragStart = null;
+        OnDragOver = null;
+        OnDrop = null;
+        OnDragEnd = null;
+        OnFileDrop = null;
+        OnFileDragOver = null;
         ContextMenu = null;
         ParentPanel = null;
         OwnerPage = null;

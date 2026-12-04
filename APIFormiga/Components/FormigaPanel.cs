@@ -30,6 +30,7 @@ public sealed class PanelOptions
     public FormigaColor? BackgroundColor { get; set; }
     public FormigaColor? BorderColor { get; set; }
     public float? CornerRadius { get; set; }
+    public float Opacity { get; set; } = 1f;
     public OverflowMode OverflowX { get; set; } = OverflowMode.Visible;
     public OverflowMode OverflowY { get; set; } = OverflowMode.Visible;
     public float? ContentWidth { get; set; }
@@ -188,6 +189,7 @@ public sealed class FormigaPanel : FormigaView
         _backgroundColor = options.BackgroundColor;
         _borderColor = options.BorderColor;
         _cornerRadius = options.CornerRadius;
+        Opacity = options.Opacity;
         _overflowX = options.OverflowX;
         _overflowY = options.OverflowY;
         _explicitContentWidth = options.ContentWidth;

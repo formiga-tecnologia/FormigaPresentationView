@@ -59,6 +59,18 @@ public sealed partial class SkiaRenderer : IDisposable
             DrawContextMenu(canvas, activeMenu, context);
         }
 
+        // 5. Fantasma flutuante de Drag and Drop (card ou componente sendo arrastado)
+        if (context.DraggingCard is not null || context.DraggingItemView is not null)
+        {
+            DrawDragGhost(canvas, context);
+        }
+
+        // 6. Indicador visual suave quando arquivos do PC estão sendo arrastados sobre a janela
+        if (rootPage.IsFileDragHovering)
+        {
+            DrawPageFileDropHighlight(canvas, new RectF(4f, 4f, rootPage.Width - 8f, rootPage.Height - 8f), theme);
+        }
+
         canvas.Restore();
     }
 
@@ -414,6 +426,44 @@ public sealed partial class SkiaRenderer : IDisposable
 
     private void DrawView(SKCanvas canvas, FormigaView view, RenderContext context)
     {
+        ViewStyle? resolvedStyle = context.ThemeManager.GetViewStyle(view);
+        float effectiveOpacity = view.GetEffectiveOpacity(resolvedStyle);
+        if (effectiveOpacity <= 0.001f)
+            return;
+
+        bool applyRotation = view is not FormigaImage && MathF.Abs(view.RotationDegrees) > 0.01f;
+        bool hasTransform = MathF.Abs(view.RenderOffsetX) > 0.01f
+            || MathF.Abs(view.RenderOffsetY) > 0.01f
+            || MathF.Abs(view.Scale - 1f) > 0.001f
+            || applyRotation;
+        bool useOpacityLayer = effectiveOpacity < 0.999f;
+
+        if (hasTransform)
+        {
+            canvas.Save();
+            if (MathF.Abs(view.RenderOffsetX) > 0.01f || MathF.Abs(view.RenderOffsetY) > 0.01f)
+                canvas.Translate(view.RenderOffsetX, view.RenderOffsetY);
+
+            if (MathF.Abs(view.Scale - 1f) > 0.001f || applyRotation)
+            {
+                float cx = view.Bounds.CenterX;
+                float cy = view.Bounds.CenterY;
+                canvas.Translate(cx, cy);
+                if (applyRotation)
+                    canvas.RotateDegrees(view.RotationDegrees);
+                if (MathF.Abs(view.Scale - 1f) > 0.001f)
+                    canvas.Scale(view.Scale);
+                canvas.Translate(-cx, -cy);
+            }
+        }
+
+        if (useOpacityLayer)
+        {
+            byte alpha = (byte)Math.Clamp(MathF.Round(effectiveOpacity * 255f), 0f, 255f);
+            using var layerPaint = new SKPaint { Color = new SKColor(255, 255, 255, alpha) };
+            canvas.SaveLayer(layerPaint);
+        }
+
         switch (view)
         {
             case FormigaPanel panel:
@@ -452,7 +502,19 @@ public sealed partial class SkiaRenderer : IDisposable
             case FormigaImage image:
                 DrawImage(canvas, image, context);
                 break;
+            case FormigaCardList cardList:
+                DrawCardList(canvas, cardList, context);
+                break;
+            case FormigaFilePicker filePicker:
+                DrawFilePicker(canvas, filePicker, context);
+                break;
         }
+
+        if (useOpacityLayer)
+            canvas.Restore();
+
+        if (hasTransform)
+            canvas.Restore();
     }
 
     /// <summary>

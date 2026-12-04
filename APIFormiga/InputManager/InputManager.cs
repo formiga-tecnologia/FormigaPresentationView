@@ -2,6 +2,7 @@ using FormigaPresentationView.APIFormiga.Components;
 using FormigaPresentationView.APIFormiga.DevTools;
 using FormigaPresentationView.APIFormiga.Events;
 using FormigaPresentationView.APIFormiga.Layout;
+using FormigaPresentationView.APIFormiga.Platform;
 using FormigaPresentationView.APIFormiga.Rendering;
 using FormigaPresentationView.APIFormiga.ThemeManager;
 using FormigaPresentationView.APIFormiga.WindowManager;
@@ -18,6 +19,7 @@ namespace FormigaPresentationView.APIFormiga.InputManager;
 public sealed class InputManager
 {
     private const float DevDragThresholdPx = 4f;
+    private const float ItemDragThresholdPx = 5f;
     private const float ResizeBorderThickness = 7f;
     private const float ResizeCornerThickness = 15f;
     private static readonly TimeSpan DoubleClickThreshold = TimeSpan.FromMilliseconds(420);
@@ -143,6 +145,44 @@ public sealed class InputManager
                     State.DevDragStartLayout.X + dx,
                     State.DevDragStartLayout.Y + dy);
                 _devModeManager.NotifyLayoutChanged(State.DevDragCandidateView);
+                return;
+            }
+        }
+
+        // 8.5. Arraste (Drag and Drop) de cards em listas ou componentes arrastáveis
+        if (State.IsPrimaryButtonDown
+            && State.DragCandidateView is not null
+            && !State.DragCandidateView.IsDisposed)
+        {
+            float dx = x - State.DragStartPointer.X;
+            float dy = y - State.DragStartPointer.Y;
+
+            if (!State.IsDraggingItem && (MathF.Abs(dx) >= ItemDragThresholdPx || MathF.Abs(dy) >= ItemDragThresholdPx))
+            {
+                State.IsDraggingItem = true;
+                State.ActiveDragSourceView = State.DragCandidateView;
+                State.ActiveDragData = State.DraggingCard ?? State.DragCandidateView.DragData;
+                State.DragCurrentPointer = State.PointerPosition;
+
+                if (State.DraggingCardSourceList is not null)
+                {
+                    State.DraggingCardSourceList.DraggingCardIndex = State.DraggingCardIndex;
+                    State.DraggingCardSourceList.Invalidate();
+                }
+
+                DispatchDragEvent(
+                    State.ActiveDragSourceView,
+                    ViewEventType.OnDragStart,
+                    State.PointerPosition,
+                    State.ActiveDragSourceView,
+                    State.ActiveDragData);
+            }
+
+            if (State.IsDraggingItem)
+            {
+                State.DragCurrentPointer = State.PointerPosition;
+                UpdateActiveDragTarget(rootPage, x, y);
+                rootPage.MarkDirty();
                 return;
             }
         }
@@ -354,6 +394,17 @@ public sealed class InputManager
         if (_devModeManager is not null)
             _devModeManager.ActiveDragView = null;
 
+        if (State.IsDraggingItem)
+        {
+            CompleteActiveItemDrag(rootPage, x, y);
+            State.PressedView = null;
+            State.Sanitize();
+            UpdateHover(HitTestView(rootPage, x, y), State.PointerPosition);
+            return;
+        }
+
+        ClearDragCandidate();
+
         FormigaView? pressed = State.PressedView;
         State.PressedView = null;
 
@@ -488,6 +539,12 @@ public sealed class InputManager
         if (hovered is FormigaRichBox richBox && richBox.HasVerticalScrollbar)
         {
             richBox.ScrollBy(-deltaY * 26f);
+            return;
+        }
+
+        if (hovered is FormigaCardList cardList && cardList.HasVerticalScrollbar)
+        {
+            cardList.ScrollBy(-deltaY * 32f);
             return;
         }
 
@@ -634,6 +691,148 @@ public sealed class InputManager
     {
         State.Sanitize();
         UpdateHover(null, State.PointerPosition);
+    }
+
+    /// <summary>
+    /// Atualiza o destaque visual enquanto o usuário arrasta arquivos do computador sobre a janela.
+    /// </summary>
+    public void HandleExternalFileDragOver(FormigaPage rootPage, float x, float y)
+    {
+        State.Sanitize();
+        State.PointerPosition = new PointF(x, y);
+
+        FormigaPage targetPage = FindTargetPageAt(rootPage, x, y);
+        FormigaView? hitView = HitTestOwnViews(targetPage, x, y);
+        FormigaView? dropView = FindNearestFileDropView(hitView);
+
+        if (!ReferenceEquals(State.CurrentFileDropHoverView, dropView))
+        {
+            if (State.CurrentFileDropHoverView is not null && !State.CurrentFileDropHoverView.IsDisposed)
+                State.CurrentFileDropHoverView.IsFileDragOver = false;
+
+            State.CurrentFileDropHoverView = dropView;
+
+            if (dropView is not null)
+                dropView.IsFileDragOver = true;
+        }
+
+        if (!ReferenceEquals(State.CurrentFileDropHoverPage, targetPage))
+        {
+            if (State.CurrentFileDropHoverPage is not null && !State.CurrentFileDropHoverPage.IsClosed)
+            {
+                State.CurrentFileDropHoverPage.IsFileDragHovering = false;
+                State.CurrentFileDropHoverPage.MarkDirty();
+            }
+
+            State.CurrentFileDropHoverPage = targetPage;
+            targetPage.IsFileDragHovering = true;
+            targetPage.MarkDirty();
+        }
+
+        if (dropView is not null)
+        {
+            DispatchViewEvent(dropView, ViewEventType.OnFileDragOver, State.PointerPosition);
+        }
+    }
+
+    /// <summary>Limpa o estado visual de arraste de arquivos externos.</summary>
+    public void HandleExternalFileDragLeave()
+    {
+        if (State.CurrentFileDropHoverView is not null && !State.CurrentFileDropHoverView.IsDisposed)
+            State.CurrentFileDropHoverView.IsFileDragOver = false;
+        State.CurrentFileDropHoverView = null;
+
+        if (State.CurrentFileDropHoverPage is not null && !State.CurrentFileDropHoverPage.IsClosed)
+        {
+            State.CurrentFileDropHoverPage.IsFileDragHovering = false;
+            State.CurrentFileDropHoverPage.MarkDirty();
+        }
+        State.CurrentFileDropHoverPage = null;
+    }
+
+    /// <summary>
+    /// Processa arquivos soltos do computador (Drag and Drop) sobre uma página ou componente.
+    /// Identifica metadados dos arquivos, entrega ao componente alvo (ex.: <see cref="FormigaFilePicker"/>
+    /// ou view com <see cref="FormigaView.AcceptFileDrop"/>) e propaga para a página se não tratado.
+    /// </summary>
+    public FileDropEventArgs HandleExternalFilesDropped(FormigaPage rootPage, IEnumerable<string> filePaths, float x, float y)
+    {
+        ArgumentNullException.ThrowIfNull(rootPage);
+        ArgumentNullException.ThrowIfNull(filePaths);
+
+        State.Sanitize();
+        HandleExternalFileDragLeave();
+
+        List<FormigaFileInfo> files = filePaths
+            .Where(p => !string.IsNullOrWhiteSpace(p))
+            .Select(p => new FormigaFileInfo(p))
+            .ToList();
+
+        PointF dropPoint = new(x, y);
+        FormigaPage targetPage = FindTargetPageAt(rootPage, x, y);
+        FormigaView? hitView = HitTestOwnViews(targetPage, x, y);
+        FormigaView? dropView = FindNearestFileDropView(hitView);
+
+        List<FormigaFileInfo> acceptedFiles = files;
+        List<FormigaFileInfo> rejectedFiles = new();
+        bool handled = false;
+
+        if (dropView is not null && files.Count > 0)
+        {
+            if (dropView is FormigaFilePicker picker)
+            {
+                acceptedFiles = picker.ApplyReceivedFiles(files, "Drag and Drop").ToList();
+                rejectedFiles = files.Where(f => !acceptedFiles.Contains(f)).ToList();
+            }
+            else if (dropView.AcceptedFileExtensions is { Count: > 0 } allowedExts)
+            {
+                acceptedFiles = new List<FormigaFileInfo>();
+                foreach (FormigaFileInfo file in files)
+                {
+                    if (MatchesAnyExtension(file.Extension, allowedExts))
+                        acceptedFiles.Add(file);
+                    else
+                        rejectedFiles.Add(file);
+                }
+            }
+
+            if (acceptedFiles.Count > 0)
+            {
+                var viewArgs = new ViewEventArgs
+                {
+                    EventType = ViewEventType.OnFileDrop,
+                    TargetView = dropView,
+                    PointerPosition = dropPoint,
+                    DroppedFiles = acceptedFiles
+                };
+
+                dropView.RaiseDirectEvent(viewArgs);
+                if (!viewArgs.Handled && !dropView.IsDisposed)
+                    _eventManager.Dispatch(dropView, viewArgs);
+
+                handled = viewArgs.Handled || dropView is FormigaFilePicker;
+            }
+        }
+
+        var pageArgs = new FileDropEventArgs
+        {
+            TargetPage = targetPage,
+            TargetView = dropView,
+            DropPosition = dropPoint,
+            Files = acceptedFiles,
+            RejectedFiles = rejectedFiles,
+            Handled = handled
+        };
+
+        if (!pageArgs.Handled && files.Count > 0)
+        {
+            targetPage.RaiseFileDrop(pageArgs);
+            if (!pageArgs.Handled && !ReferenceEquals(targetPage, rootPage))
+                rootPage.RaiseFileDrop(pageArgs);
+        }
+
+        rootPage.MarkDirty();
+        return pageArgs;
     }
 
     /// <summary>Limpa referências obsoletas no estado de entrada (chamado pelo coletor de ciclo de vida).</summary>
@@ -875,6 +1074,10 @@ public sealed class InputManager
                 else if (input.InputType == InputType.Numeric && input.GetNumericDownRect().Contains(local))
                     input.DecrementNumeric();
                 break;
+
+            case FormigaFilePicker filePicker:
+                filePicker.OpenDialog();
+                break;
         }
     }
 
@@ -1091,12 +1294,41 @@ public sealed class InputManager
             State.PressedView = view;
             view.IsPressed = true;
 
-            if (_devModeManager is { IsEnabled: true } && !ownerPage.IsDevToolWindow)
+            bool isDevDragMode = _devModeManager is { IsEnabled: true } && !ownerPage.IsDevToolWindow;
+            if (isDevDragMode)
             {
                 State.DevDragCandidateView = view;
                 State.DevDragStartPointer = pointer;
                 State.DevDragStartLayout = new PointF(view.Layout.X, view.Layout.Y);
                 State.IsDevDraggingView = false;
+            }
+            else if (view is FormigaCardList cardList)
+            {
+                int cardIdx = cardList.HitTestCard(local.X, local.Y);
+                if (cardIdx >= 0 && cardIdx < cardList.Cards.Count)
+                {
+                    cardList.SelectedIndex = cardIdx;
+                    if (cardList.AllowDragOut)
+                    {
+                        State.DragCandidateView = cardList;
+                        State.DraggingCardSourceList = cardList;
+                        State.DraggingCard = cardList.Cards[cardIdx];
+                        State.DraggingCardIndex = cardIdx;
+                        State.DragStartPointer = pointer;
+                        State.DragCurrentPointer = pointer;
+                        State.IsDraggingItem = false;
+                    }
+                }
+            }
+            else if (view.IsDraggable)
+            {
+                State.DragCandidateView = view;
+                State.DraggingCardSourceList = null;
+                State.DraggingCard = null;
+                State.DraggingCardIndex = -1;
+                State.DragStartPointer = pointer;
+                State.DragCurrentPointer = pointer;
+                State.IsDraggingItem = false;
             }
         }
         else
@@ -1105,6 +1337,7 @@ public sealed class InputManager
             State.PressedView = null;
             State.DevDragCandidateView = null;
             State.IsDevDraggingView = false;
+            ClearDragCandidate();
         }
     }
 
@@ -1276,6 +1509,17 @@ public sealed class InputManager
                     {
                         tb.HoveredItemIndex = nextItem;
                         tb.Invalidate();
+                    }
+                }
+                else if (view is FormigaCardList cardList)
+                {
+                    int nextCard = ReferenceEquals(hitView, cardList)
+                        ? cardList.HitTestCard(ScreenToContent(cardList, x, y).X, ScreenToContent(cardList, x, y).Y)
+                        : -1;
+                    if (cardList.HoveredCardIndex != nextCard)
+                    {
+                        cardList.HoveredCardIndex = nextCard;
+                        cardList.Invalidate();
                     }
                 }
             }
@@ -1515,6 +1759,198 @@ public sealed class InputManager
             _eventManager.Dispatch(view, args);
 
         return args;
+    }
+
+    private ViewEventArgs DispatchDragEvent(
+        FormigaView target,
+        ViewEventType type,
+        PointF pointer,
+        FormigaView? sourceView,
+        object? dragData)
+    {
+        var args = new ViewEventArgs
+        {
+            EventType = type,
+            TargetView = target,
+            PointerPosition = pointer,
+            DragSourceView = sourceView,
+            DragData = dragData
+        };
+
+        target.RaiseDirectEvent(args);
+        if (!args.Handled && !target.IsDisposed)
+            _eventManager.Dispatch(target, args);
+
+        return args;
+    }
+
+    private void UpdateActiveDragTarget(FormigaPage rootPage, float screenX, float screenY)
+    {
+        FormigaView? hitView = HitTestView(rootPage, screenX, screenY);
+        FormigaView? dropTarget = FindNearestDropTarget(hitView);
+
+        if (!ReferenceEquals(State.CurrentDropTarget, dropTarget))
+        {
+            if (State.CurrentDropTarget is not null && !State.CurrentDropTarget.IsDisposed)
+                State.CurrentDropTarget.IsDragOver = false;
+
+            if (State.CurrentCardDropTarget is not null && !State.CurrentCardDropTarget.IsDisposed)
+            {
+                State.CurrentCardDropTarget.DropPreviewIndex = -1;
+                State.CurrentCardDropTarget.Invalidate();
+            }
+
+            State.CurrentDropTarget = dropTarget;
+            State.CurrentCardDropTarget = dropTarget as FormigaCardList;
+
+            if (dropTarget is not null)
+                dropTarget.IsDragOver = true;
+        }
+
+        if (dropTarget is FormigaCardList targetList)
+        {
+            bool canAccept = State.DraggingCardSourceList is not null
+                ? targetList.CanAcceptCardFrom(State.DraggingCardSourceList)
+                : targetList.AllowDropIn && targetList.AcceptExternalViews;
+
+            if (canAccept)
+            {
+                PointF local = ScreenToContent(targetList, screenX, screenY);
+                int previewIdx = targetList.GetDropInsertionIndex(local.Y);
+                if (targetList.DropPreviewIndex != previewIdx)
+                {
+                    targetList.DropPreviewIndex = previewIdx;
+                    targetList.Invalidate();
+                }
+            }
+            else if (targetList.DropPreviewIndex != -1)
+            {
+                targetList.DropPreviewIndex = -1;
+                targetList.Invalidate();
+            }
+        }
+
+        if (dropTarget is not null && !dropTarget.IsDisposed)
+        {
+            DispatchDragEvent(
+                dropTarget,
+                ViewEventType.OnDragOver,
+                State.PointerPosition,
+                State.ActiveDragSourceView,
+                State.ActiveDragData);
+        }
+    }
+
+    private void CompleteActiveItemDrag(FormigaPage rootPage, float screenX, float screenY)
+    {
+        FormigaView? sourceView = State.ActiveDragSourceView;
+        object? dragData = State.ActiveDragData;
+        FormigaCardList? sourceCardList = State.DraggingCardSourceList;
+        CardItem? draggingCard = State.DraggingCard;
+
+        UpdateActiveDragTarget(rootPage, screenX, screenY);
+        FormigaView? dropTarget = State.CurrentDropTarget;
+
+        // Limpa indicadores visuais antes de disparar os handlers finais
+        if (sourceCardList is not null && !sourceCardList.IsDisposed)
+        {
+            sourceCardList.DraggingCardIndex = -1;
+            sourceCardList.Invalidate();
+        }
+
+        if (State.CurrentCardDropTarget is not null && !State.CurrentCardDropTarget.IsDisposed)
+        {
+            State.CurrentCardDropTarget.DropPreviewIndex = -1;
+            State.CurrentCardDropTarget.Invalidate();
+        }
+
+        if (dropTarget is not null && !dropTarget.IsDisposed)
+            dropTarget.IsDragOver = false;
+
+        if (sourceView is not null && !sourceView.IsDisposed)
+            sourceView.IsPressed = false;
+
+        ClearDragCandidate();
+
+        if (dropTarget is not null && !dropTarget.IsDisposed && dropTarget.IsEnabled && dropTarget.IsVisible)
+        {
+            if (dropTarget is FormigaCardList targetList)
+            {
+                PointF local = ScreenToContent(targetList, screenX, screenY);
+                int insertIdx = targetList.GetDropInsertionIndex(local.Y);
+
+                if (draggingCard is not null && sourceCardList is not null)
+                {
+                    targetList.AcceptCardDrop(sourceCardList, draggingCard, insertIdx, State.PointerPosition);
+                }
+                else if (sourceView is not null && !ReferenceEquals(sourceView, targetList))
+                {
+                    targetList.AcceptExternalViewDrop(sourceView, dragData, insertIdx, State.PointerPosition);
+                }
+            }
+
+            DispatchDragEvent(dropTarget, ViewEventType.OnDrop, State.PointerPosition, sourceView, dragData);
+        }
+
+        if (sourceView is not null && !sourceView.IsDisposed)
+        {
+            DispatchDragEvent(sourceView, ViewEventType.OnDragEnd, State.PointerPosition, sourceView, dragData);
+        }
+
+        rootPage.MarkDirty();
+    }
+
+    private void ClearDragCandidate()
+    {
+        State.DragCandidateView = null;
+        State.DraggingCardSourceList = null;
+        State.DraggingCard = null;
+        State.DraggingCardIndex = -1;
+        State.ActiveDragSourceView = null;
+        State.ActiveDragData = null;
+        State.IsDraggingItem = false;
+        State.CurrentDropTarget = null;
+        State.CurrentCardDropTarget = null;
+    }
+
+    private static FormigaView? FindNearestDropTarget(FormigaView? hitView)
+    {
+        FormigaView? current = hitView;
+        while (current is not null)
+        {
+            if (!current.IsDisposed && current.IsVisible && current.IsEnabled && (current is FormigaCardList || current.AllowDrop))
+                return current;
+            current = current.ParentPanel;
+        }
+        return null;
+    }
+
+    private static FormigaView? FindNearestFileDropView(FormigaView? hitView)
+    {
+        FormigaView? current = hitView;
+        while (current is not null)
+        {
+            if (!current.IsDisposed && current.IsVisible && current.IsEnabled && current.AcceptFileDrop)
+                return current;
+            current = current.ParentPanel;
+        }
+        return null;
+    }
+
+    private static bool MatchesAnyExtension(string extension, IReadOnlyList<string> allowed)
+    {
+        string normalized = string.IsNullOrEmpty(extension) ? string.Empty : extension.ToLowerInvariant();
+        foreach (string item in allowed)
+        {
+            string trimmed = item.Trim().ToLowerInvariant();
+            if (trimmed is "*" or ".*")
+                return true;
+            if (!trimmed.StartsWith('.'))
+                trimmed = "." + trimmed;
+            if (string.Equals(trimmed, normalized, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+        return false;
     }
 
     private static RectF ExpandHitRect(RectF r, float pad) =>

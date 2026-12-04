@@ -84,6 +84,15 @@ public static class MainPage
                 },
                 new ToolBarItem
                 {
+                    Id = "openTextStudio",
+                    Icon = "file",
+                    Text = "Text Studio",
+                    ShowLabel = true,
+                    Tooltip = "Abrir Editor de Textos (.txt), Animações, Opacidade e Cards",
+                    OnClick = () => events.HandleOpenTextStudioPage(mainPage, outside: false)
+                },
+                new ToolBarItem
+                {
                     Id = "sayHi",
                     Icon = "new",
                     Tooltip = "Abrir janela de saudação (Hello User)",
@@ -133,6 +142,12 @@ public static class MainPage
                         },
                         new MenuOption
                         {
+                            Text = "Abrir Text Studio (Escrever Textos .txt)",
+                            Icon = "file",
+                            OnClick = () => events.HandleOpenTextStudioPage(mainPage, outside: false)
+                        },
+                        new MenuOption
+                        {
                             Text = "Abrir Saudação (Say HI)",
                             Icon = "new",
                             OnClick = () => events.HandleSayHiClick(mainPage)
@@ -162,6 +177,13 @@ public static class MainPage
                             Text = "ControlPage em Janela Externa",
                             Icon = "open",
                             OnClick = () => events.HandleOpenControlPage(mainPage, outside: true)
+                        },
+                        MenuOption.Separator(),
+                        new MenuOption
+                        {
+                            Text = "Abrir Text Studio (Opacidade, Animações, Cards e .txt)",
+                            Icon = "file",
+                            OnClick = () => events.HandleOpenTextStudioPage(mainPage, outside: false)
                         }
                     ]
                 },
@@ -203,6 +225,12 @@ public static class MainPage
                     Text = "Abrir ControlPage",
                     Icon = "controls",
                     OnClick = () => events.HandleOpenControlPage(mainPage, outside: false)
+                },
+                new MenuOption
+                {
+                    Text = "Abrir Text Studio (Escrever Textos)",
+                    Icon = "file",
+                    OnClick = () => events.HandleOpenTextStudioPage(mainPage, outside: false)
                 },
                 new MenuOption
                 {

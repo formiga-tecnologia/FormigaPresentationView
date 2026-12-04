@@ -17,6 +17,7 @@ public sealed class TextOptions
     public FormigaColor? FontColor { get; set; }
     public string? FontFamily { get; set; }
     public bool Bold { get; set; }
+    public float Opacity { get; set; } = 1f;
     public TextAlignment TextAlignment { get; set; } = TextAlignment.Left;
     public HorizontalAlignment HorizontalAlignment { get; set; } = HorizontalAlignment.Left;
     public VerticalAlignment VerticalAlignment { get; set; } = VerticalAlignment.Top;
@@ -88,6 +89,7 @@ public sealed class FormigaText : FormigaView
         _fontFamily = options.FontFamily;
         _bold = options.Bold;
         _textAlignment = options.TextAlignment;
+        Opacity = options.Opacity;
 
         Layout.X = options.X;
         Layout.Y = options.Y;

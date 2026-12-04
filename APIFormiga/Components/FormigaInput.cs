@@ -41,6 +41,7 @@ public sealed class InputOptions
     public FormigaColor? BackgroundColor { get; set; }
     public FormigaColor? BorderColor { get; set; }
     public FormigaColor? FontColor { get; set; }
+    public float Opacity { get; set; } = 1f;
     public HorizontalAlignment HorizontalAlignment { get; set; } = HorizontalAlignment.Left;
     public VerticalAlignment VerticalAlignment { get; set; } = VerticalAlignment.Top;
     public Thickness Margin { get; set; } = Thickness.Zero;
@@ -202,6 +203,7 @@ public class FormigaInput : FormigaView
         _backgroundColor = options.BackgroundColor;
         _borderColor = options.BorderColor;
         _fontColor = options.FontColor;
+        Opacity = options.Opacity;
 
         Layout.X = options.X;
         Layout.Y = options.Y;

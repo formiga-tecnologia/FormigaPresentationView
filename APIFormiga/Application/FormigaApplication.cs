@@ -1,5 +1,7 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Text;
 using FormigaPresentationView.APIFormiga.Components;
 using FormigaPresentationView.APIFormiga.DevTools;
 using FormigaPresentationView.APIFormiga.Events;
@@ -21,12 +23,15 @@ public sealed class FormigaApplication : IDisposable
 {
     private readonly Dictionary<Guid, NativeWindowHost> _nativeHosts = new();
     private readonly Dictionary<uint, NativeWindowHost> _hostsBySdlId = new();
+    private readonly ConcurrentQueue<Action> _mainThreadQueue = new();
+    private readonly Dictionary<uint, (List<string> Files, float X, float Y)> _pendingFileDrops = new();
     private bool _sdlInitialized;
     private bool _isRunning;
     private bool _isDisposed;
     private bool _autoHidConsole;
 
     public IPlatformAdapter Platform { get; }
+    public IFileDialogService FileDialogService { get; }
     public LayoutEngine LayoutEngine { get; }
     public EventManager EventManager { get; }
     public ThemeManager.ThemeManager ThemeManager { get; }
@@ -55,9 +60,14 @@ public sealed class FormigaApplication : IDisposable
 
     public bool IsRunning => _isRunning;
 
-    public FormigaApplication(IPlatformAdapter? platform = null, FormigaAppConfig? config = null, IClipboardService? clipboard = null)
+    public FormigaApplication(
+        IPlatformAdapter? platform = null,
+        FormigaAppConfig? config = null,
+        IClipboardService? clipboard = null,
+        IFileDialogService? fileDialogService = null)
     {
         Platform = platform ?? PlatformFactory.CreateCurrent();
+        FileDialogService = fileDialogService ?? new SdlFileDialogService(EnqueueMainThreadAction);
         LayoutEngine = new LayoutEngine();
         EventManager = new EventManager();
         ThemeManager = new ThemeManager.ThemeManager(
@@ -145,9 +155,160 @@ public sealed class FormigaApplication : IDisposable
             foreach (NativeWindowHost host in _nativeHosts.Values.ToArray())
             {
                 if (!host.Page.IsClosed)
-                    host.RenderFrame(Renderer, ThemeManager, DevModeManager);
+                    host.RenderFrame(Renderer, ThemeManager, DevModeManager, InputManager.State);
             }
         }
+    }
+
+    /// <summary>Agenda uma ação para execução segura na thread principal da interface.</summary>
+    public void EnqueueMainThreadAction(Action action)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        if (_isRunning)
+            _mainThreadQueue.Enqueue(action);
+        else
+            action();
+    }
+
+    /// <summary>Executa todas as ações pendentes da fila da thread principal (ex.: callbacks de diálogos de arquivo).</summary>
+    public int ProcessPendingMainThreadActions()
+    {
+        int count = 0;
+        while (_mainThreadQueue.TryDequeue(out Action? action))
+        {
+            action();
+            count++;
+        }
+        return count;
+    }
+
+    /// <summary>Abre o navegador nativo do sistema operacional para seleção de arquivos.</summary>
+    public void OpenFileDialog(
+        FormigaPage? ownerPage,
+        OpenFileDialogOptions? options,
+        Action<FileDialogResult> onResult)
+    {
+        ArgumentNullException.ThrowIfNull(onResult);
+        OpenFileDialogOptions opts = options ?? new OpenFileDialogOptions();
+        IntPtr handle = ResolveNativeWindowHandle(ownerPage);
+        FileDialogService.ShowOpenFileDialog(handle, opts, onResult);
+    }
+
+    /// <summary>Abre o navegador nativo do sistema operacional para escolher o local de salvamento de um arquivo.</summary>
+    public void SaveFileDialog(
+        FormigaPage? ownerPage,
+        SaveFileDialogOptions? options,
+        Action<FileDialogResult> onResult)
+    {
+        ArgumentNullException.ThrowIfNull(onResult);
+        SaveFileDialogOptions opts = options ?? new SaveFileDialogOptions();
+        IntPtr handle = ResolveNativeWindowHandle(ownerPage);
+        FileDialogService.ShowSaveFileDialog(handle, opts, onResult);
+    }
+
+    /// <summary>
+    /// Abre o navegador nativo de "Salvar arquivo" (padrão .txt) e grava o conteúdo textual informado no local escolhido.
+    /// </summary>
+    public void ExportTextFile(
+        FormigaPage? ownerPage,
+        string content,
+        SaveFileDialogOptions? options = null,
+        Action<FileExportResult>? onCompleted = null,
+        Encoding? encoding = null)
+    {
+        SaveFileDialogOptions opts = options ?? new SaveFileDialogOptions();
+        SaveFileDialog(ownerPage, opts, dialogResult =>
+        {
+            if (dialogResult.Cancelled)
+            {
+                onCompleted?.Invoke(new FileExportResult { Cancelled = true });
+                return;
+            }
+
+            if (!dialogResult.Success || string.IsNullOrWhiteSpace(dialogResult.FirstPath))
+            {
+                onCompleted?.Invoke(new FileExportResult
+                {
+                    Success = false,
+                    ErrorMessage = dialogResult.ErrorMessage ?? "Nenhum arquivo selecionado."
+                });
+                return;
+            }
+
+            FileExportResult exportResult = SdlFileDialogService.WriteTextToFile(
+                dialogResult.FirstPath,
+                content,
+                opts.DefaultExtension,
+                encoding);
+
+            onCompleted?.Invoke(exportResult);
+        });
+    }
+
+    /// <summary>
+    /// Abre o navegador nativo de "Salvar arquivo" e grava os bytes informados no local escolhido.
+    /// </summary>
+    public void ExportBytesFile(
+        FormigaPage? ownerPage,
+        byte[] data,
+        SaveFileDialogOptions? options = null,
+        Action<FileExportResult>? onCompleted = null)
+    {
+        SaveFileDialogOptions opts = options ?? new SaveFileDialogOptions();
+        SaveFileDialog(ownerPage, opts, dialogResult =>
+        {
+            if (dialogResult.Cancelled)
+            {
+                onCompleted?.Invoke(new FileExportResult { Cancelled = true });
+                return;
+            }
+
+            if (!dialogResult.Success || string.IsNullOrWhiteSpace(dialogResult.FirstPath))
+            {
+                onCompleted?.Invoke(new FileExportResult
+                {
+                    Success = false,
+                    ErrorMessage = dialogResult.ErrorMessage ?? "Nenhum arquivo selecionado."
+                });
+                return;
+            }
+
+            FileExportResult exportResult = SdlFileDialogService.WriteBytesToFile(
+                dialogResult.FirstPath,
+                data,
+                opts.DefaultExtension);
+
+            onCompleted?.Invoke(exportResult);
+        });
+    }
+
+    internal void BindFilePicker(FormigaFilePicker picker)
+    {
+        picker.RequestOpenDialogHandler = p =>
+        {
+            OpenFileDialog(p.OwnerPage, p.BuildOpenDialogOptions(), result =>
+            {
+                if (p.IsDisposed)
+                    return;
+
+                if (result.Success && result.Files.Count > 0)
+                {
+                    p.ApplyReceivedFiles(result.Files, "Navegador de arquivos");
+                }
+                else if (!result.Cancelled && !string.IsNullOrWhiteSpace(result.ErrorMessage))
+                {
+                    p.StatusMessage = $"Erro: {result.ErrorMessage}";
+                }
+            });
+        };
+    }
+
+    internal IntPtr ResolveNativeWindowHandle(FormigaPage? page)
+    {
+        FormigaPage? root = page?.GetRootNativePage() ?? WindowManager.MainPage;
+        if (root is not null && _nativeHosts.TryGetValue(root.Id, out NativeWindowHost? host))
+            return host.SdlWindowHandle;
+        return IntPtr.Zero;
     }
 
     /// <summary>Oculta a janela do console (quando suportado pelo sistema operacional).</summary>
@@ -173,6 +334,7 @@ public sealed class FormigaApplication : IDisposable
         while (_isRunning && WindowManager.MainPage is not null && !WindowManager.MainPage.IsClosed)
         {
             ProcessSdlEvents();
+            ProcessPendingMainThreadActions();
 
             if (!_isRunning)
                 break;
@@ -197,7 +359,7 @@ public sealed class FormigaApplication : IDisposable
 
                 if (host.Page.IsDirty || animated)
                 {
-                    host.RenderFrame(Renderer, ThemeManager, DevModeManager);
+                    host.RenderFrame(Renderer, ThemeManager, DevModeManager, InputManager.State);
                     renderedAny = true;
                 }
             }
@@ -323,6 +485,61 @@ public sealed class FormigaApplication : IDisposable
                             fuHost.Page,
                             e.TFinger.X * fuHost.Page.Width,
                             e.TFinger.Y * fuHost.Page.Height);
+                    }
+                    break;
+
+                case SDL.EventType.DropBegin:
+                    _pendingFileDrops[e.Drop.WindowID] = (new List<string>(), e.Drop.X, e.Drop.Y);
+                    break;
+
+                case SDL.EventType.DropPosition:
+                    if (_hostsBySdlId.TryGetValue(e.Drop.WindowID, out NativeWindowHost? dropPosHost))
+                    {
+                        if (_pendingFileDrops.TryGetValue(e.Drop.WindowID, out var pendingPos))
+                            _pendingFileDrops[e.Drop.WindowID] = (pendingPos.Files, e.Drop.X, e.Drop.Y);
+
+                        InputManager.HandleExternalFileDragOver(dropPosHost.Page, e.Drop.X, e.Drop.Y);
+                    }
+                    break;
+
+                case SDL.EventType.DropFile:
+                    if (e.Drop.Data != IntPtr.Zero)
+                    {
+                        string? droppedPath = Marshal.PtrToStringUTF8(e.Drop.Data);
+                        if (!string.IsNullOrWhiteSpace(droppedPath))
+                        {
+                            if (!_pendingFileDrops.TryGetValue(e.Drop.WindowID, out var batch))
+                            {
+                                batch = (new List<string>(), e.Drop.X, e.Drop.Y);
+                                _pendingFileDrops[e.Drop.WindowID] = batch;
+                            }
+
+                            batch.Files.Add(droppedPath);
+                            _pendingFileDrops[e.Drop.WindowID] = (batch.Files, e.Drop.X, e.Drop.Y);
+                        }
+                    }
+                    break;
+
+                case SDL.EventType.DropComplete:
+                    if (_hostsBySdlId.TryGetValue(e.Drop.WindowID, out NativeWindowHost? dropDoneHost))
+                    {
+                        if (_pendingFileDrops.Remove(e.Drop.WindowID, out var completedBatch) && completedBatch.Files.Count > 0)
+                        {
+                            InputManager.HandleExternalFilesDropped(
+                                dropDoneHost.Page,
+                                completedBatch.Files,
+                                completedBatch.X,
+                                completedBatch.Y);
+                        }
+                        else
+                        {
+                            InputManager.HandleExternalFileDragLeave();
+                        }
+                    }
+                    else
+                    {
+                        _pendingFileDrops.Remove(e.Drop.WindowID);
+                        InputManager.HandleExternalFileDragLeave();
                     }
                     break;
             }

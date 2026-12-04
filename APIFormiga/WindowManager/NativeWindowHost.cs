@@ -1,4 +1,5 @@
 using FormigaPresentationView.APIFormiga.DevTools;
+using FormigaPresentationView.APIFormiga.InputManager;
 using FormigaPresentationView.APIFormiga.Rendering;
 using SDL3;
 using SkiaSharp;
@@ -21,6 +22,7 @@ internal sealed class NativeWindowHost : IDisposable
 
     public FormigaPage Page { get; }
     public uint SdlWindowId { get; }
+    internal IntPtr SdlWindowHandle => _sdlWindow;
     public float DpiScale { get; private set; } = 1f;
 
     public NativeWindowHost(FormigaPage page)
@@ -134,7 +136,11 @@ internal sealed class NativeWindowHost : IDisposable
     }
 
     /// <summary>Renderiza o conteúdo SkiaSharp da página e apresenta na janela SDL3.</summary>
-    public void RenderFrame(SkiaRenderer renderer, ThemeManager.ThemeManager themeManager, DevModeManager? devModeManager = null)
+    public void RenderFrame(
+        SkiaRenderer renderer,
+        ThemeManager.ThemeManager themeManager,
+        DevModeManager? devModeManager = null,
+        InputState? inputState = null)
     {
         if (_isDisposed || _sdlRenderer == IntPtr.Zero)
             return;
@@ -143,6 +149,7 @@ internal sealed class NativeWindowHost : IDisposable
         if (_skSurface is null || _sdlTexture == IntPtr.Zero)
             return;
 
+        bool hasDragGhost = inputState is { IsDraggingItem: true };
         var ctx = new RenderContext
         {
             Canvas = _skSurface.Canvas,
@@ -153,7 +160,16 @@ internal sealed class NativeWindowHost : IDisposable
             LogicalHeight = Page.Height,
             DevModeEnabled = devModeManager is { IsEnabled: true },
             DevDraggingView = devModeManager?.ActiveDragView,
-            DevSelectedView = devModeManager?.SelectedView
+            DevSelectedView = devModeManager?.SelectedView,
+            DraggingCard = hasDragGhost ? inputState!.DraggingCard : null,
+            DraggingItemView = hasDragGhost ? inputState!.ActiveDragSourceView : null,
+            DragPointer = hasDragGhost ? inputState!.DragCurrentPointer : default,
+            DragGhostWidth = hasDragGhost && inputState!.DraggingCardSourceList is not null
+                ? Math.Clamp(inputState.DraggingCardSourceList.GetContentRect().Width, 140f, 340f)
+                : 200f,
+            DragGhostHeight = hasDragGhost && inputState!.DraggingCardSourceList is not null
+                ? inputState.DraggingCardSourceList.CardHeight
+                : 48f
         };
 
         renderer.RenderRootPage(Page, ctx);

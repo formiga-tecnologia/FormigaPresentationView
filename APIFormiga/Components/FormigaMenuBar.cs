@@ -46,6 +46,7 @@ public sealed class MenuBarOptions
     public FormigaColor? TextColor { get; set; }
     public FormigaColor? HoverColor { get; set; }
     public FormigaColor? DropdownBackgroundColor { get; set; }
+    public float Opacity { get; set; } = 1f;
     public List<MenuBarItem> Items { get; set; } = new();
 }
 
@@ -127,6 +128,7 @@ public sealed class FormigaMenuBar : FormigaView
         _textColor = options.TextColor;
         _hoverColor = options.HoverColor;
         _dropdownBackgroundColor = options.DropdownBackgroundColor;
+        Opacity = options.Opacity;
 
         if (options.Items is not null)
             _items.AddRange(options.Items);

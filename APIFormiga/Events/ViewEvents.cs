@@ -1,5 +1,7 @@
 using FormigaPresentationView.APIFormiga.Components;
 using FormigaPresentationView.APIFormiga.Layout;
+using FormigaPresentationView.APIFormiga.Platform;
+using FormigaPresentationView.APIFormiga.WindowManager;
 
 namespace FormigaPresentationView.APIFormiga.Events;
 
@@ -15,7 +17,13 @@ public enum ViewEventType
     OnKeyDown,
     OnValueChanged,
     OnResize,
-    OnClose
+    OnClose,
+    OnDragStart,
+    OnDragOver,
+    OnDrop,
+    OnDragEnd,
+    OnFileDrop,
+    OnFileDragOver
 }
 
 /// <summary>Dados de contexto entregues aos handlers de eventos de componentes.</summary>
@@ -26,6 +34,15 @@ public sealed class ViewEventArgs
     public PointF PointerPosition { get; init; }
     public uint KeyCode { get; init; }
     public DateTimeOffset Timestamp { get; init; } = DateTimeOffset.UtcNow;
+
+    /// <summary>Componente de origem durante eventos de Drag and Drop (<c>OnDragStart</c>, <c>OnDragOver</c>, <c>OnDrop</c>, <c>OnDragEnd</c>).</summary>
+    public FormigaView? DragSourceView { get; init; }
+
+    /// <summary>Dados carregados durante uma operação de Drag and Drop (ex.: card arrastado ou objeto customizado).</summary>
+    public object? DragData { get; init; }
+
+    /// <summary>Arquivos recebidos do computador em eventos <see cref="ViewEventType.OnFileDrop"/>.</summary>
+    public IReadOnlyList<FormigaFileInfo> DroppedFiles { get; init; } = Array.Empty<FormigaFileInfo>();
 
     /// <summary>Permite ao handler cancelar a propagação do evento.</summary>
     public bool Handled { get; set; }
@@ -56,4 +73,16 @@ public sealed class ViewEventArgs
         ArgumentNullException.ThrowIfNull(items);
         return ShowContextMenu(new ContextMenuOptions { Items = items.ToList() });
     }
+}
+
+/// <summary>Dados entregues quando arquivos do computador são soltos sobre uma página ou componente.</summary>
+public sealed class FileDropEventArgs
+{
+    public required FormigaPage TargetPage { get; init; }
+    public FormigaView? TargetView { get; init; }
+    public PointF DropPosition { get; init; }
+    public required IReadOnlyList<FormigaFileInfo> Files { get; init; }
+    public IReadOnlyList<FormigaFileInfo> RejectedFiles { get; init; } = Array.Empty<FormigaFileInfo>();
+    public bool Handled { get; set; }
+    public DateTimeOffset Timestamp { get; init; } = DateTimeOffset.UtcNow;
 }
