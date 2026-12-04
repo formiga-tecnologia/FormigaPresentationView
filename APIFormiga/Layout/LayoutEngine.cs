@@ -44,20 +44,23 @@ public sealed class LayoutEngine
         if (config.MaxHeight.HasValue)
             height = Math.Min(config.MaxHeight.Value, height);
 
+        float offsetX = config.XPercent.HasValue ? (availW * config.XPercent.Value) + config.X : config.X;
+        float offsetY = config.YPercent.HasValue ? (availH * config.YPercent.Value) + config.Y : config.Y;
+
         float x = config.HorizontalAlignment switch
         {
-            HorizontalAlignment.Center => containerRect.X + config.Margin.Left + ((availW - width) * 0.5f) + config.X,
-            HorizontalAlignment.Right => containerRect.Right - config.Margin.Right - width + config.X,
+            HorizontalAlignment.Center => containerRect.X + config.Margin.Left + ((availW - width) * 0.5f) + offsetX,
+            HorizontalAlignment.Right => containerRect.Right - config.Margin.Right - width + offsetX,
             HorizontalAlignment.Stretch => containerRect.X + config.Margin.Left,
-            _ => containerRect.X + config.Margin.Left + config.X
+            _ => containerRect.X + config.Margin.Left + offsetX
         };
 
         float y = config.VerticalAlignment switch
         {
-            VerticalAlignment.Center => containerRect.Y + config.Margin.Top + ((availH - height) * 0.5f) + config.Y,
-            VerticalAlignment.Bottom => containerRect.Bottom - config.Margin.Bottom - height + config.Y,
+            VerticalAlignment.Center => containerRect.Y + config.Margin.Top + ((availH - height) * 0.5f) + offsetY,
+            VerticalAlignment.Bottom => containerRect.Bottom - config.Margin.Bottom - height + offsetY,
             VerticalAlignment.Stretch => containerRect.Y + config.Margin.Top,
-            _ => containerRect.Y + config.Margin.Top + config.Y
+            _ => containerRect.Y + config.Margin.Top + offsetY
         };
 
         return new RectF(x, y, Math.Max(0f, width), Math.Max(0f, height));

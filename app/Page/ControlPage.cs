@@ -9,10 +9,8 @@ namespace FormigaPresentationView.app.Page;
 
 /// <summary>
 /// Página completa de demonstração (<c>ControlPage</c>) exibindo um exemplo interativo
-/// de cada componente da API Formiga:
-/// Menu superior, Barra de ferramentas, RadioButton, CheckBox, ComboBox, Caixa de Texto,
-/// Inputs (Texto, Numérico, Data, Senha), Controlador (1 a 10), RichBox,
-/// Painel com Overflow X/Y e barras de rolagem, Imagens (.png e .jpeg) e Menu de Contexto.
+/// de cada componente da API Formiga com layout totalmente proporcional/responsivo:
+/// ao aumentar ou reduzir a janela, todo o conteúdo se redistribui mantendo a mesma organização.
 /// </summary>
 public static class ControlPage
 {
@@ -31,7 +29,7 @@ public static class ControlPage
             Parent = parentPage
         });
 
-        // 1. Barra de Menu Superior (com opções suspensas clicáveis)
+        // 1. Barra de Menu Superior (sempre 100% da largura da janela)
         FormigaMenuBar menuBar = api.CreateMenuBar(page, new MenuBarOptions
         {
             Y = 0f,
@@ -83,7 +81,7 @@ public static class ControlPage
         });
         menuBar.Name = "ControlMenuBar";
 
-        // 2. Barra de Ferramentas de Ícones
+        // 2. Barra de Ferramentas de Ícones (sempre 100% da largura)
         FormigaToolBar toolBar = api.CreateToolBar(page, new ToolBarOptions
         {
             Y = 30f,
@@ -103,7 +101,7 @@ public static class ControlPage
         });
         toolBar.Name = "ControlToolBar";
 
-        // 3. Barra de Status no rodapé
+        // 3. Barra de Status no rodapé (sempre 100% da largura)
         FormigaPanel statusPanel = api.CreatePanel(page, new PanelOptions
         {
             Height = 30f,
@@ -117,9 +115,6 @@ public static class ControlPage
         events.StatusText = new FormigaText(new TextOptions
         {
             Text = "Pronto! Interaja com os controles ou clique com o botão direito para abrir o Menu de Contexto.",
-            X = 0f,
-            Y = 0f,
-            Width = 840f,
             Height = 22f,
             FontSize = 12f,
             HorizontalAlignment = HorizontalAlignment.Stretch,
@@ -127,7 +122,7 @@ public static class ControlPage
         });
         api.AddToPanel(statusPanel, events.StatusText);
 
-        // 4. Painel principal rolável (Overflow X e Y) que organiza toda a galeria
+        // 4. Painel principal responsivo (espalha o grid 2x2 em toda a janela e ativa scrollbars quando muito pequena)
         FormigaPanel workspace = api.CreatePanel(page, new PanelOptions
         {
             HorizontalAlignment = HorizontalAlignment.Stretch,
@@ -137,92 +132,84 @@ public static class ControlPage
             CornerRadius = 0f,
             OverflowX = OverflowMode.Auto,
             OverflowY = OverflowMode.Auto,
+            MinContentWidth = 840f,
+            MinContentHeight = 540f,
             BackgroundColor = FormigaColor.Transparent,
             BorderColor = FormigaColor.Transparent
         });
         workspace.Name = "ControlWorkspaceScrollPanel";
 
         // ============================================================
-        // SEÇÃO A: Radio Button, Check Box, Combo Box e Controlador 1..10
+        // SEÇÃO A (Superior Esquerdo): RadioButton, CheckBox, ComboBox & Slider
         // ============================================================
         FormigaPanel selectionCard = api.CreatePanel(page, new PanelOptions
         {
-            X = 0f,
-            Y = 0f,
-            Width = 420f,
-            Height = 300f,
             Padding = new Thickness(14f),
             CornerRadius = 10f
         }, workspace);
         selectionCard.Name = "SelectionCard";
+        SetResponsiveBox(selectionCard, xPct: 0f, yPct: 0f, wPct: 0.49f, hPct: 0.52f);
 
-        AddSectionHeading(api, selectionCard, "Seleção e Controlador (1 a 10)", 0f, 0f, 390f);
+        AddSectionHeading(api, selectionCard, "Seleção e Controlador (1 a 10)", 0f, 0f, 1f);
 
-        AddFieldLabel(api, selectionCard, "Radio Buttons (Grupo único):", 0f, 28f, 200f);
+        AddFieldLabel(api, selectionCard, "Radio Buttons (Grupo único):", 0f, 0.11f, 1f);
         events.RadioSmall = api.CreateRadioButton(page, new RadioButtonOptions
         {
             Text = "Pequeno",
             GroupName = "tamanho",
-            X = 0f,
-            Y = 50f,
-            Width = 120f,
+            Height = 28f,
             OnChanged = isChecked => { if (isChecked) events.SetStatus("Radio selecionado: Pequeno"); }
         }, selectionCard);
+        SetResponsiveBox(events.RadioSmall, xPct: 0f, yPct: 0.19f, wPct: 0.32f, hPct: null);
 
         events.RadioMedium = api.CreateRadioButton(page, new RadioButtonOptions
         {
             Text = "Médio",
             GroupName = "tamanho",
             IsChecked = true,
-            X = 125f,
-            Y = 50f,
-            Width = 115f,
+            Height = 28f,
             OnChanged = isChecked => { if (isChecked) events.SetStatus("Radio selecionado: Médio"); }
         }, selectionCard);
+        SetResponsiveBox(events.RadioMedium, xPct: 0.34f, yPct: 0.19f, wPct: 0.32f, hPct: null);
 
         events.RadioLarge = api.CreateRadioButton(page, new RadioButtonOptions
         {
             Text = "Grande",
             GroupName = "tamanho",
-            X = 245f,
-            Y = 50f,
-            Width = 120f,
+            Height = 28f,
             OnChanged = isChecked => { if (isChecked) events.SetStatus("Radio selecionado: Grande"); }
         }, selectionCard);
+        SetResponsiveBox(events.RadioLarge, xPct: 0.68f, yPct: 0.19f, wPct: 0.32f, hPct: null);
 
-        AddFieldLabel(api, selectionCard, "Check Boxes:", 0f, 86f, 180f);
+        AddFieldLabel(api, selectionCard, "Check Boxes:", 0f, 0.33f, 1f);
         events.NotifyCheckBox = api.CreateCheckBox(page, new CheckBoxOptions
         {
             Text = "Ativar notificações",
             IsChecked = true,
-            X = 0f,
-            Y = 108f,
-            Width = 190f,
+            Height = 28f,
             OnChanged = v => events.SetStatus($"CheckBox Notificações: {(v ? "Marcado" : "Desmarcado")}")
         }, selectionCard);
+        SetResponsiveBox(events.NotifyCheckBox, xPct: 0f, yPct: 0.41f, wPct: 0.50f, hPct: null);
 
         events.AutoThemeCheckBox = api.CreateCheckBox(page, new CheckBoxOptions
         {
             Text = "Modo compacto",
             IsChecked = false,
-            X = 198f,
-            Y = 108f,
-            Width = 180f,
+            Height = 28f,
             OnChanged = v => events.SetStatus($"CheckBox Modo compacto: {(v ? "Marcado" : "Desmarcado")}")
         }, selectionCard);
+        SetResponsiveBox(events.AutoThemeCheckBox, xPct: 0.52f, yPct: 0.41f, wPct: 0.48f, hPct: null);
 
-        AddFieldLabel(api, selectionCard, "Combo Box (Lista suspensa):", 0f, 146f, 240f);
+        AddFieldLabel(api, selectionCard, "Combo Box (Lista suspensa):", 0f, 0.55f, 1f);
         events.ComboBox = api.CreateComboBox(page, new ComboBoxOptions
         {
-            X = 0f,
-            Y = 168f,
-            Width = 380f,
             Height = 34f,
             Placeholder = "Escolha um estilo...",
             Items = ["macOS Mojave Light", "Windows Vista Aero", "macOS Mojave Dark", "Personalizado"],
             SelectedIndex = 0,
             OnSelectionChanged = (idx, item) => events.SetStatus($"ComboBox selecionado [{idx}]: {item}")
         }, selectionCard);
+        SetResponsiveBox(events.ComboBox, xPct: 0f, yPct: 0.63f, wPct: 1f, hPct: null);
 
         events.Slider = api.CreateSlider(page, new SliderOptions
         {
@@ -234,61 +221,49 @@ public static class ControlPage
             ShowTicks = true,
             ShowValue = true,
             ShowStepButtons = true,
-            X = 0f,
-            Y = 216f,
-            Width = 380f,
             Height = 52f,
             OnValueChanged = val => events.SetStatus($"Controlador alterado para: {val:0} / 10")
         }, selectionCard);
+        SetResponsiveBox(events.Slider, xPct: 0f, yPct: 0.80f, wPct: 1f, hPct: null);
 
         // ============================================================
-        // SEÇÃO B: Caixa de Texto, Inputs (Texto, Numérico, Data, Senha) & RichBox
+        // SEÇÃO B (Superior Direito): Caixa de Texto, Inputs & RichBox
         // ============================================================
         FormigaPanel inputsCard = api.CreatePanel(page, new PanelOptions
         {
-            X = 436f,
-            Y = 0f,
-            Width = 440f,
-            Height = 300f,
             Padding = new Thickness(14f),
             CornerRadius = 10f
         }, workspace);
         inputsCard.Name = "InputsCard";
+        SetResponsiveBox(inputsCard, xPct: 0.51f, yPct: 0f, wPct: 0.49f, hPct: 0.52f);
 
-        AddSectionHeading(api, inputsCard, "Caixa de Texto, Inputs e RichBox", 0f, 0f, 410f);
+        AddSectionHeading(api, inputsCard, "Caixa de Texto, Inputs e RichBox", 0f, 0f, 1f);
 
-        AddFieldLabel(api, inputsCard, "Caixa de Texto:", 0f, 26f, 195f);
+        AddFieldLabel(api, inputsCard, "Caixa de Texto:", 0f, 0.10f, 0.48f);
         events.NameTextBox = api.CreateTextBox(page, new InputOptions
         {
-            X = 0f,
-            Y = 44f,
-            Width = 198f,
             Height = 32f,
             Placeholder = "Seu nome...",
             Value = "Usuário Formiga",
             OnValueChanged = v => events.SetStatus($"Caixa de Texto: \"{v}\"")
         }, inputsCard);
+        SetResponsiveBox(events.NameTextBox, xPct: 0f, yPct: 0.17f, wPct: 0.48f, hPct: null);
 
-        AddFieldLabel(api, inputsCard, "Input (Texto):", 210f, 26f, 195f);
+        AddFieldLabel(api, inputsCard, "Input (Texto):", 0.52f, 0.10f, 0.48f);
         events.FreeTextInput = api.CreateInput(page, new InputOptions
         {
             InputType = InputType.Text,
-            X = 210f,
-            Y = 44f,
-            Width = 198f,
             Height = 32f,
             Placeholder = "Texto livre...",
             Value = "Formiga UI",
             OnValueChanged = v => events.SetStatus($"Input Texto: \"{v}\"")
         }, inputsCard);
+        SetResponsiveBox(events.FreeTextInput, xPct: 0.52f, yPct: 0.17f, wPct: 0.48f, hPct: null);
 
-        AddFieldLabel(api, inputsCard, "Input (Numérico):", 0f, 84f, 125f);
+        AddFieldLabel(api, inputsCard, "Input (Numérico):", 0f, 0.32f, 0.31f);
         events.NumericInput = api.CreateInput(page, new InputOptions
         {
             InputType = InputType.Numeric,
-            X = 0f,
-            Y = 102f,
-            Width = 126f,
             Height = 32f,
             Value = "42",
             MinValue = 0,
@@ -296,66 +271,53 @@ public static class ControlPage
             Step = 1,
             OnValueChanged = v => events.SetStatus($"Input Numérico: {v}")
         }, inputsCard);
+        SetResponsiveBox(events.NumericInput, xPct: 0f, yPct: 0.39f, wPct: 0.31f, hPct: null);
 
-        AddFieldLabel(api, inputsCard, "Input (Data):", 138f, 84f, 125f);
+        AddFieldLabel(api, inputsCard, "Input (Data):", 0.345f, 0.32f, 0.31f);
         events.DateInput = api.CreateInput(page, new InputOptions
         {
             InputType = InputType.Date,
-            X = 138f,
-            Y = 102f,
-            Width = 130f,
             Height = 32f,
             Value = "04/12/2026",
             OnValueChanged = v => events.SetStatus($"Input Data: {v}")
         }, inputsCard);
+        SetResponsiveBox(events.DateInput, xPct: 0.345f, yPct: 0.39f, wPct: 0.31f, hPct: null);
 
-        AddFieldLabel(api, inputsCard, "Input (Senha):", 280f, 84f, 128f);
+        AddFieldLabel(api, inputsCard, "Input (Senha):", 0.69f, 0.32f, 0.31f);
         events.PasswordInput = api.CreateInput(page, new InputOptions
         {
             InputType = InputType.Password,
-            X = 280f,
-            Y = 102f,
-            Width = 128f,
             Height = 32f,
             Value = "senha123",
             ShowPasswordToggle = true,
             OnValueChanged = v => events.SetStatus($"Input Senha atualizado ({v.Length} caracteres)")
         }, inputsCard);
+        SetResponsiveBox(events.PasswordInput, xPct: 0.69f, yPct: 0.39f, wPct: 0.31f, hPct: null);
 
-        AddFieldLabel(api, inputsCard, "RichBox (Campo prolongado multilinha):", 0f, 144f, 360f);
+        AddFieldLabel(api, inputsCard, "RichBox (Campo prolongado multilinha):", 0f, 0.54f, 1f);
         events.RichBox = api.CreateRichBox(page, new RichBoxOptions
         {
-            X = 0f,
-            Y = 164f,
-            Width = 408f,
-            Height = 106f,
-            Text = "Este é um RichBox (campo prolongado).\nClique aqui para digitar várias linhas, usar Enter, Backspace ou rolar o texto com o mouse.",
+            Text = "Este é um RichBox (campo prolongado).\nClique aqui para digitar várias linhas, usar Enter, Backspace, selecionar com o mouse ou rolar o texto.",
             OnTextChanged = v => events.SetStatus($"RichBox atualizado ({v.Length} caracteres)")
         }, inputsCard);
+        SetResponsiveBox(events.RichBox, xPct: 0f, yPct: 0.62f, wPct: 1f, hPct: 0.38f, minH: 84f);
 
         // ============================================================
-        // SEÇÃO C: Painel com Overflow X e Y (Barras de Rolagem)
+        // SEÇÃO C (Inferior Esquerdo): Painel com Overflow X e Y
         // ============================================================
         FormigaPanel overflowCard = api.CreatePanel(page, new PanelOptions
         {
-            X = 0f,
-            Y = 316f,
-            Width = 420f,
-            Height = 250f,
             Padding = new Thickness(14f),
             CornerRadius = 10f
         }, workspace);
         overflowCard.Name = "OverflowCard";
+        SetResponsiveBox(overflowCard, xPct: 0f, yPct: 0.55f, wPct: 0.49f, hPct: 0.45f);
 
-        AddSectionHeading(api, overflowCard, "Painel com Overflow X e Y (Scrollbars)", 0f, 0f, 390f);
-        AddFieldLabel(api, overflowCard, "Arraste as barras X/Y ou use a roda do mouse (Shift = horizontal):", 0f, 24f, 390f);
+        AddSectionHeading(api, overflowCard, "Painel com Overflow X e Y (Scrollbars)", 0f, 0f, 1f);
+        AddFieldLabel(api, overflowCard, "Clique e segure nas barras X/Y ou use a roda do mouse:", 0f, 0.11f, 1f);
 
         FormigaPanel scrollDemoPanel = api.CreatePanel(page, new PanelOptions
         {
-            X = 0f,
-            Y = 48f,
-            Width = 390f,
-            Height = 172f,
             CornerRadius = 8f,
             Padding = new Thickness(12f),
             OverflowX = OverflowMode.Auto,
@@ -363,12 +325,13 @@ public static class ControlPage
             BackgroundColor = new FormigaColor(10, 132, 255, 18)
         }, overflowCard);
         scrollDemoPanel.Name = "OverflowDemoPanel";
+        SetResponsiveBox(scrollDemoPanel, xPct: 0f, yPct: 0.22f, wPct: 1f, hPct: 0.78f, minH: 132f);
 
-        // Adiciona uma grade 4x4 maior que a viewport (640 x 300) para ativar Overflow X e Y
+        // Grade 7x5 maior que a viewport (inclusive em janelas grandes/maximizadas) para demonstrar Overflow X e Y
         string[] badgeColors = ["#0A84FF", "#6366F1", "#10B981", "#F59E0B"];
-        for (int row = 0; row < 4; row++)
+        for (int row = 0; row < 5; row++)
         {
-            for (int col = 0; col < 4; col++)
+            for (int col = 0; col < 7; col++)
             {
                 int r = row + 1;
                 int c = col + 1;
@@ -391,98 +354,76 @@ public static class ControlPage
         }
 
         // ============================================================
-        // SEÇÃO D: Imagens .PNG e .JPEG com controle de Largura, Altura e Escala
+        // SEÇÃO D (Inferior Direito): Imagens .PNG e .JPEG Responsivas
         // ============================================================
         FormigaPanel imagesCard = api.CreatePanel(page, new PanelOptions
         {
-            X = 436f,
-            Y = 316f,
-            Width = 440f,
-            Height = 250f,
             Padding = new Thickness(14f),
-            CornerRadius = 10f,
-            OverflowX = OverflowMode.Auto
+            CornerRadius = 10f
         }, workspace);
         imagesCard.Name = "ImagesCard";
+        SetResponsiveBox(imagesCard, xPct: 0.51f, yPct: 0.55f, wPct: 0.49f, hPct: 0.45f);
 
-        AddSectionHeading(api, imagesCard, "Imagens (.PNG e .JPEG) — Largura, Altura e Escala", 0f, 0f, 412f);
+        AddSectionHeading(api, imagesCard, "Imagens (.PNG e .JPEG) — Largura, Altura e Escala", 0f, 0f, 1f);
+
+        FormigaPanel imagesViewport = api.CreatePanel(page, new PanelOptions
+        {
+            Padding = new Thickness(2f),
+            CornerRadius = 6f,
+            OverflowX = OverflowMode.Auto,
+            OverflowY = OverflowMode.Auto,
+            BackgroundColor = FormigaColor.Transparent,
+            BorderColor = FormigaColor.Transparent
+        }, imagesCard);
+        imagesViewport.Name = "ImagesViewportPanel";
+        SetResponsiveBox(imagesViewport, xPct: 0f, yPct: 0.13f, wPct: 1f, hPct: 0.56f, minH: 96f);
 
         events.PngImage = api.CreateImage(page, new ImageOptions
         {
             SourcePath = Path.Combine("app", "Assets", "formiga_badge.png"),
-            X = 0f,
-            Y = 30f,
-            Width = 130f,
-            Height = 130f,
             ScaleMode = ImageScaleMode.Contain,
             CornerRadius = 10f,
             BorderWidth = 1.2f
-        }, imagesCard);
+        }, imagesViewport);
         events.PngImage.Name = "SamplePngImage";
+        SetResponsiveBox(events.PngImage, xPct: 0f, yPct: 0f, wPct: 0.35f, hPct: 1f, minW: 84f, minH: 84f);
 
         events.JpegImage = api.CreateImage(page, new ImageOptions
         {
             SourcePath = Path.Combine("app", "Assets", "formiga_landscape.jpeg"),
-            X = 146f,
-            Y = 30f,
-            Width = 250f,
-            Height = 130f,
             ScaleMode = ImageScaleMode.Cover,
             CornerRadius = 10f,
             BorderWidth = 1.2f
-        }, imagesCard);
+        }, imagesViewport);
         events.JpegImage.Name = "SampleJpegImage";
+        SetResponsiveBox(events.JpegImage, xPct: 0.38f, yPct: 0f, wPct: 0.62f, hPct: 1f, minW: 110f, minH: 84f);
 
         events.ImageSizeLabel = new FormigaText(new TextOptions
         {
-            X = 0f,
-            Y = 166f,
-            Width = 410f,
             Height = 20f,
             FontSize = 11.5f,
             FontColor = api.Application.ThemeManager.CurrentTheme.MutedTextColor
         });
         api.AddToPanel(imagesCard, events.ImageSizeLabel);
-        events.UpdateImageSizeLabel();
+        SetResponsiveBox(events.ImageSizeLabel, xPct: 0f, yPct: 0.72f, wPct: 1f, hPct: null);
 
-        var growBtn = new FormigaButton(new ButtonOptions
-        {
-            Text = "+ Tamanho",
-            X = 0f,
-            Y = 190f,
-            Width = 110f,
-            Height = 30f,
-            FontSize = 12f
-        });
+        var growBtn = new FormigaButton(new ButtonOptions { Text = "+ Tamanho", Height = 30f, FontSize = 12f });
         api.AddToPanel(imagesCard, growBtn);
+        SetResponsiveBox(growBtn, xPct: 0f, yPct: 0.84f, wPct: 0.31f, hPct: null);
         api.OnEvent(growBtn, APIFormiga.Events.ViewEventType.OnClick, _ => events.ResizeImages(20f, 14f));
 
-        var shrinkBtn = new FormigaButton(new ButtonOptions
-        {
-            Text = "− Tamanho",
-            X = 118f,
-            Y = 190f,
-            Width = 110f,
-            Height = 30f,
-            FontSize = 12f
-        });
+        var shrinkBtn = new FormigaButton(new ButtonOptions { Text = "− Tamanho", Height = 30f, FontSize = 12f });
         api.AddToPanel(imagesCard, shrinkBtn);
+        SetResponsiveBox(shrinkBtn, xPct: 0.33f, yPct: 0.84f, wPct: 0.31f, hPct: null);
         api.OnEvent(shrinkBtn, APIFormiga.Events.ViewEventType.OnClick, _ => events.ResizeImages(-20f, -14f));
 
-        var scaleBtn = new FormigaButton(new ButtonOptions
-        {
-            Text = "Alternar Escala",
-            X = 236f,
-            Y = 190f,
-            Width = 140f,
-            Height = 30f,
-            FontSize = 12f
-        });
+        var scaleBtn = new FormigaButton(new ButtonOptions { Text = "Alternar Escala", Height = 30f, FontSize = 12f });
         api.AddToPanel(imagesCard, scaleBtn);
+        SetResponsiveBox(scaleBtn, xPct: 0.66f, yPct: 0.84f, wPct: 0.34f, hPct: null);
         api.OnEvent(scaleBtn, APIFormiga.Events.ViewEventType.OnClick, _ => events.CycleImageScaleMode());
 
         // ============================================================
-        // SEÇÃO E: Menu de Contexto (Botão Direito do Mouse)
+        // SEÇÃO E: Menus de Contexto (Página + Personalizados por Componente)
         // ============================================================
         api.CreateContextMenu(page, new ContextMenuOptions
         {
@@ -499,7 +440,6 @@ public static class ControlPage
             ]
         });
 
-        // Menu de contexto específico ao clicar com o botão direito sobre a imagem JPEG
         api.CreateContextMenu(events.JpegImage, new ContextMenuOptions
         {
             Items =
@@ -513,7 +453,6 @@ public static class ControlPage
             ]
         });
 
-        // Menu de contexto personalizado via evento OnRightClick exclusivo para a Caixa de Texto
         api.OnRightClick(events.NameTextBox, args =>
         {
             args.ShowContextMenu(
@@ -525,7 +464,6 @@ public static class ControlPage
             ]);
         });
 
-        // Menu de contexto personalizado via evento OnRightClick exclusivo para o Controlador (1 a 10)
         api.OnRightClick(events.Slider, args =>
         {
             args.ShowContextMenu(
@@ -536,37 +474,56 @@ public static class ControlPage
             ]);
         });
 
+        // Atualiza automaticamente o rótulo de dimensões das imagens sempre que a janela redimensionar
+        page.LayoutRecalculated += _ => events.UpdateImageSizeLabel();
+
         api.Application.WindowManager.RecalculateLayout(page);
+        events.UpdateImageSizeLabel();
         return page;
     }
 
-    private static void AddSectionHeading(FormigaAPI api, FormigaPanel parent, string title, float x, float y, float width)
+    private static void SetResponsiveBox(
+        FormigaView view,
+        float xPct,
+        float yPct,
+        float? wPct,
+        float? hPct,
+        float minW = 0f,
+        float minH = 0f)
+    {
+        view.Layout.X = 0f;
+        view.Layout.Y = 0f;
+        view.Layout.XPercent = xPct;
+        view.Layout.YPercent = yPct;
+        view.Layout.WidthPercent = wPct;
+        view.Layout.HeightPercent = hPct;
+        if (minW > 0f) view.Layout.MinWidth = minW;
+        if (minH > 0f) view.Layout.MinHeight = minH;
+    }
+
+    private static void AddSectionHeading(FormigaAPI api, FormigaPanel parent, string title, float xPct, float yPct, float wPct)
     {
         var heading = new FormigaText(new TextOptions
         {
             Text = title,
-            X = x,
-            Y = y,
-            Width = width,
             Height = 22f,
             FontSize = 14f,
             Bold = true
         });
         api.AddToPanel(parent, heading);
+        SetResponsiveBox(heading, xPct, yPct, wPct, null);
     }
 
-    private static void AddFieldLabel(FormigaAPI api, FormigaPanel parent, string text, float x, float y, float width)
+    private static void AddFieldLabel(FormigaAPI api, FormigaPanel parent, string text, float xPct, float yPct, float wPct)
     {
         var label = new FormigaText(new TextOptions
         {
             Text = text,
-            X = x,
-            Y = y,
-            Width = width,
             Height = 18f,
             FontSize = 12f,
             FontColor = api.Application.ThemeManager.CurrentTheme.MutedTextColor
         });
         api.AddToPanel(parent, label);
+        SetResponsiveBox(label, xPct, yPct, wPct, null);
     }
 }

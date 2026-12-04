@@ -308,6 +308,7 @@ public sealed class WindowManager
         }
 
         page.NeedsLayout = false;
+        page.RaiseLayoutRecalculated();
 
         foreach (FormigaPage child in page.ChildPages)
         {
@@ -318,11 +319,16 @@ public sealed class WindowManager
 
     private void LayoutPanelChildren(FormigaPanel panel, FormigaTheme theme)
     {
+        float innerW = Math.Max(0f, panel.Bounds.Width - panel.Layout.Padding.Horizontal);
+        float innerH = Math.Max(0f, panel.Bounds.Height - panel.Layout.Padding.Vertical);
+        float layoutW = panel.MinContentWidth.HasValue ? Math.Max(innerW, panel.MinContentWidth.Value) : innerW;
+        float layoutH = panel.MinContentHeight.HasValue ? Math.Max(innerH, panel.MinContentHeight.Value) : innerH;
+
         RectF innerRect = new(
             panel.Bounds.X + panel.Layout.Padding.Left,
             panel.Bounds.Y + panel.Layout.Padding.Top,
-            Math.Max(0f, panel.Bounds.Width - panel.Layout.Padding.Horizontal),
-            Math.Max(0f, panel.Bounds.Height - panel.Layout.Padding.Vertical));
+            layoutW,
+            layoutH);
 
         foreach (FormigaView child in panel.Children)
         {

@@ -35,6 +35,8 @@ public sealed class PanelOptions
     public OverflowMode OverflowY { get; set; } = OverflowMode.Visible;
     public float? ContentWidth { get; set; }
     public float? ContentHeight { get; set; }
+    public float? MinContentWidth { get; set; }
+    public float? MinContentHeight { get; set; }
     public float ScrollbarThickness { get; set; } = 12f;
 }
 
@@ -108,6 +110,12 @@ public sealed class FormigaPanel : FormigaView
         get => _explicitContentHeight;
         set { _explicitContentHeight = value; UpdateScrollMetrics(); Invalidate(); }
     }
+
+    /// <summary>Largura mínima virtual usada ao distribuir filhos percentuais (evita esmagar o layout em janelas pequenas).</summary>
+    public float? MinContentWidth { get; set; }
+
+    /// <summary>Altura mínima virtual usada ao distribuir filhos percentuais (evita esmagar o layout em janelas pequenas).</summary>
+    public float? MinContentHeight { get; set; }
 
     /// <summary>Largura total calculada do conteúdo interno.</summary>
     public float ContentWidth { get; private set; }
@@ -194,6 +202,8 @@ public sealed class FormigaPanel : FormigaView
         _overflowY = options.OverflowY;
         _explicitContentWidth = options.ContentWidth;
         _explicitContentHeight = options.ContentHeight;
+        MinContentWidth = options.MinContentWidth;
+        MinContentHeight = options.MinContentHeight;
         _scrollbarThickness = Math.Clamp(options.ScrollbarThickness, 8f, 24f);
     }
 

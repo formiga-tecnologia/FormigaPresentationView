@@ -8,50 +8,76 @@ namespace FormigaPresentationView.app.View;
 
 /// <summary>
 /// Componentes visuais reutilizáveis do aplicativo de amostra.
-/// Centraliza a criação estilizada de cartões, títulos e botões.
+/// Centraliza a criação estilizada e responsiva de cartões, títulos e botões.
 /// </summary>
 public static class GreetingViews
 {
-    public static FormigaPanel CreateCenterCard(FormigaAPI api, FormigaPage page, float width = 440f, float height = 250f)
+    private static readonly Thickness MainContentMargin = new(28f, 86f, 28f, 62f);
+
+    public static FormigaPanel CreateCenterCard(FormigaAPI api, FormigaPage page, float widthPercent = 0.88f, float heightPercent = 0.84f)
     {
-        return api.CreatePanel(
+        FormigaPanel card = api.CreatePanel(
             page,
-            width: width,
-            height: height,
+            width: 440f,
+            height: 250f,
             horizontalAlignment: HorizontalAlignment.Center,
             verticalAlignment: VerticalAlignment.Center);
+
+        card.Layout.Margin = MainContentMargin;
+        card.Layout.WidthPercent = widthPercent;
+        card.Layout.HeightPercent = heightPercent;
+        card.Layout.MinWidth = 260f;
+        card.Layout.MinHeight = 160f;
+        api.Application.WindowManager.RecalculateLayout(page);
+        return card;
     }
 
-    public static FormigaText CreateTitleText(FormigaAPI api, FormigaPage page, string text, float offsetY = -48f)
+    public static FormigaText CreateTitleText(FormigaAPI api, FormigaPage page, string text, float yPercent = -0.15f)
     {
-        return api.CreateText(page, new TextOptions
+        FormigaText title = api.CreateText(page, new TextOptions
         {
             Text = text,
-            Y = offsetY,
             Width = 380f,
             Height = 46f,
             FontSize = 30f,
             Bold = true,
             TextAlignment = TextAlignment.Center,
             HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = MainContentMargin
         });
+
+        title.Layout.WidthPercent = 0.80f;
+        title.Layout.HeightPercent = 0.16f;
+        title.Layout.YPercent = yPercent;
+        title.Layout.MinWidth = 200f;
+        title.Layout.MinHeight = 36f;
+        api.Application.WindowManager.RecalculateLayout(page);
+        return title;
     }
 
-    public static FormigaText CreateSubtitleText(FormigaAPI api, FormigaPage page, string text, float offsetY = -6f)
+    public static FormigaText CreateSubtitleText(FormigaAPI api, FormigaPage page, string text, float yPercent = 0.0f)
     {
-        return api.CreateText(page, new TextOptions
+        FormigaText subtitle = api.CreateText(page, new TextOptions
         {
             Text = text,
-            Y = offsetY,
             Width = 380f,
             Height = 28f,
             FontSize = 14f,
             FontColor = api.Application.ThemeManager.CurrentTheme.MutedTextColor,
             TextAlignment = TextAlignment.Center,
             HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = MainContentMargin
         });
+
+        subtitle.Layout.WidthPercent = 0.78f;
+        subtitle.Layout.HeightPercent = 0.12f;
+        subtitle.Layout.YPercent = yPercent;
+        subtitle.Layout.MinWidth = 200f;
+        subtitle.Layout.MinHeight = 24f;
+        api.Application.WindowManager.RecalculateLayout(page);
+        return subtitle;
     }
 
     public static FormigaButton CreatePrimaryButton(
@@ -59,21 +85,29 @@ public static class GreetingViews
         FormigaPage page,
         string text,
         Action onClick,
-        float offsetY = 52f,
-        float width = 160f,
-        float height = 42f)
+        float yPercent = 0.16f)
     {
-        return api.CreateButton(page, new ButtonOptions
+        FormigaButton button = api.CreateButton(page, new ButtonOptions
         {
             Text = text,
-            Y = offsetY,
-            Width = width,
-            Height = height,
+            Width = 160f,
+            Height = 42f,
             FontSize = 15f,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
+            Margin = MainContentMargin,
             OnClick = onClick
         });
+
+        button.Layout.WidthPercent = 0.28f;
+        button.Layout.HeightPercent = 0.13f;
+        button.Layout.YPercent = yPercent;
+        button.Layout.MinWidth = 130f;
+        button.Layout.MaxWidth = 360f;
+        button.Layout.MinHeight = 38f;
+        button.Layout.MaxHeight = 68f;
+        api.Application.WindowManager.RecalculateLayout(page);
+        return button;
     }
 
     public static FormigaButton CreateThemeSwitchButton(
@@ -96,6 +130,10 @@ public static class GreetingViews
             OnClick = onClick
         });
 
+        button.Layout.WidthPercent = 0.28f;
+        button.Layout.MinWidth = 190f;
+        button.Layout.MaxWidth = 300f;
+
         api.ThemeView(button, new ViewStyle
         {
             BackgroundColor = new FormigaColor(120, 130, 148, 210),
@@ -106,6 +144,7 @@ public static class GreetingViews
             CornerRadius = 16f
         });
 
+        api.Application.WindowManager.RecalculateLayout(page);
         return button;
     }
 }

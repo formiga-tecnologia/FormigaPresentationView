@@ -620,4 +620,84 @@ public sealed class ComponentsApiTests
         Assert.NotNull(page.ActiveContextMenu);
         Assert.Equal("Menu da Página", page.ActiveContextMenu!.Items[0].Text);
     }
+
+    [Fact]
+    public void ControlPage_SpreadsLayoutProportionallyAcrossSmallAndLargeWindowSizes()
+    {
+        using var api = new FormigaAPI();
+        FormigaPage controlPage = ControlPage.Create(api, parentPage: null, outside: true);
+
+        FormigaPanel selectionCard = controlPage.EnumerateAllViews().OfType<FormigaPanel>().First(p => p.Name == "SelectionCard");
+        FormigaPanel inputsCard = controlPage.EnumerateAllViews().OfType<FormigaPanel>().First(p => p.Name == "InputsCard");
+        FormigaPanel overflowCard = controlPage.EnumerateAllViews().OfType<FormigaPanel>().First(p => p.Name == "OverflowCard");
+        FormigaPanel imagesCard = controlPage.EnumerateAllViews().OfType<FormigaPanel>().First(p => p.Name == "ImagesCard");
+        FormigaPanel workspace = controlPage.EnumerateAllViews().OfType<FormigaPanel>().First(p => p.Name == "ControlWorkspaceScrollPanel");
+
+        float initialSelectionW = selectionCard.Bounds.Width;
+        float initialInputsX = inputsCard.Bounds.X;
+
+        // 1. Aumenta a janela para tamanho grande (ex.: maximizada 1600x920)
+        controlPage.Width = 1600;
+        controlPage.Height = 920;
+        api.Application.WindowManager.RecalculateLayout(controlPage);
+
+        // Todos os 4 cards devem expandir e espalhar por toda a largura/altura da janela sem sobreposição
+        Assert.True(selectionCard.Bounds.Width > initialSelectionW + 250f);
+        Assert.True(inputsCard.Bounds.X > initialInputsX + 250f);
+        Assert.True(inputsCard.Bounds.X > selectionCard.Bounds.Right);
+        Assert.True(overflowCard.Bounds.Y > selectionCard.Bounds.Bottom);
+        Assert.True(imagesCard.Bounds.Right > 1540f);
+        Assert.True(imagesCard.Bounds.Bottom > 840f);
+        Assert.False(workspace.HasHorizontalScrollbar);
+        Assert.False(workspace.HasVerticalScrollbar);
+
+        // 2. Reduz a janela para tamanho pequeno (520x380): mantém estrutura intacta sem sobrepor cards e ativa scrollbars
+        controlPage.Width = 520;
+        controlPage.Height = 380;
+        api.Application.WindowManager.RecalculateLayout(controlPage);
+
+        Assert.True(inputsCard.Bounds.X > selectionCard.Bounds.Right);
+        Assert.True(overflowCard.Bounds.Y > selectionCard.Bounds.Bottom);
+        Assert.True(workspace.HasHorizontalScrollbar);
+        Assert.True(workspace.HasVerticalScrollbar);
+    }
+
+    [Fact]
+    public void TextPages_MainPageAndHelloUserPage_SpreadProportionallyWhenResized()
+    {
+        using var api = new FormigaAPI();
+        var events = new GreetingEvents(api);
+        FormigaPage mainPage = MainPage.Create(api, events);
+
+        FormigaPanel mainCard = mainPage.Views.OfType<FormigaPanel>().First();
+        FormigaText helloWorld = mainPage.Views.OfType<FormigaText>().First(t => t.Text == "Hello World");
+        FormigaButton sayHi = mainPage.Views.OfType<FormigaButton>().First(b => b.Text == "Say HI");
+
+        float smallW = mainCard.Bounds.Width;
+        float smallFont = helloWorld.FontSize ?? 0f;
+
+        // Expande MainPage para 1600x900
+        mainPage.Width = 1600;
+        mainPage.Height = 900;
+        api.Application.WindowManager.RecalculateLayout(mainPage);
+
+        Assert.True(mainCard.Bounds.Width > smallW + 400f);
+        Assert.True(helloWorld.Bounds.Width > 1000f);
+        Assert.True((helloWorld.FontSize ?? 0f) > smallFont);
+        Assert.True(sayHi.Bounds.Y > helloWorld.Bounds.Bottom);
+
+        // Abre HelloUserPage e redimensiona para maior
+        events.HandleSayHiClick(mainPage);
+        FormigaPage helloPage = mainPage.ChildPages[0];
+        FormigaText helloUser = helloPage.Views.OfType<FormigaText>().First(t => t.Text == "Hello User");
+        FormigaButton okBtn = helloPage.Views.OfType<FormigaButton>().First(b => b.Text == "OK");
+
+        float initialOkW = okBtn.Bounds.Width;
+        float initialHelloFont = helloUser.FontSize ?? 0f;
+
+        api.Application.WindowManager.ResizeEmbeddedPage(helloPage, 60f, 60f, 700f, 420f);
+        Assert.True(okBtn.Bounds.Width > initialOkW + 60f);
+        Assert.True((helloUser.FontSize ?? 0f) > initialHelloFont);
+        Assert.True(okBtn.Bounds.Y > helloUser.Bounds.Bottom);
+    }
 }

@@ -210,6 +210,9 @@ public sealed class FormigaPage : IDisposable
     /// <summary>Evento disparado quando a janela é fechada.</summary>
     public event Action<FormigaPage>? Closed;
 
+    /// <summary>Evento disparado após o recálculo responsivo de layout desta janela.</summary>
+    public event Action<FormigaPage>? LayoutRecalculated;
+
     /// <summary>Evento disparado quando arquivos do computador são soltos (Drag and Drop) sobre esta página.</summary>
     public event Action<FileDropEventArgs>? OnFileDrop;
 
@@ -394,6 +397,8 @@ public sealed class FormigaPage : IDisposable
             OnFileDrop?.Invoke(args);
     }
 
+    internal void RaiseLayoutRecalculated() => LayoutRecalculated?.Invoke(this);
+
     /// <summary>Marca a página como fechada e libera seus componentes.</summary>
     public void Dispose()
     {
@@ -411,6 +416,7 @@ public sealed class FormigaPage : IDisposable
 
         Closed?.Invoke(this);
         Closed = null;
+        LayoutRecalculated = null;
         OnFileDrop = null;
         TitleChanged = null;
         SizeChanged = null;

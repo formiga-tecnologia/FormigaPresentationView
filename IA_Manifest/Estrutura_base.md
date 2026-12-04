@@ -411,8 +411,8 @@ O Projeto deve ser escrito em diferentes niveis para evitar que apenas uma class
 O sistema deve ser projetado para ter um plano cartesiano dentro do sistema com X e Y :
 Posição absoluta: X e Y.
 
-- posição configurado po X e Y.
-- Largura e altura.
+- posição configurado po X e Y (absoluto ou proporcional via `XPercent` e `YPercent`).
+- Largura e altura (absoluta ou proporcional via `WidthPercent` e `HeightPercent`, além de `MinContentWidth`/`MinContentHeight` em `FormigaPanel`).
 - Alinhamento horizontal e vertical.
 - Margens e espaçamentos.
 - Redimensionamento automático.

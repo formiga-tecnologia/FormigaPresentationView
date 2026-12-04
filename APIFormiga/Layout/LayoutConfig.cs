@@ -12,6 +12,12 @@ public sealed class LayoutConfig
     /// <summary>Posição Y no plano cartesiano (ou deslocamento quando alinhado).</summary>
     public float Y { get; set; }
 
+    /// <summary>Posição X relativa à largura disponível do contêiner (ex.: 0.5f = 50%).</summary>
+    public float? XPercent { get; set; }
+
+    /// <summary>Posição Y relativa à altura disponível do contêiner (ex.: 0.5f = 50%).</summary>
+    public float? YPercent { get; set; }
+
     /// <summary>Largura desejada em pixels lógicos.</summary>
     public float Width { get; set; } = 120f;
 

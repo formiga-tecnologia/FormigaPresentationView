@@ -214,6 +214,8 @@ public sealed class FormigaImage : FormigaView
     /// <summary>Ajusta dinamicamente a largura e a altura da imagem na tela.</summary>
     public void SetSize(float width, float height)
     {
+        Layout.WidthPercent = null;
+        Layout.HeightPercent = null;
         Layout.Width = Math.Max(16f, width);
         Layout.Height = Math.Max(16f, height);
         if (OwnerPage is not null)

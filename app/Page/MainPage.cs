@@ -26,18 +26,18 @@ public static class MainPage
             Resizable = true
         });
 
-        // Painel central elegante
+        // Painel central elegante e proporcional ao tamanho da janela
         GreetingViews.CreateCenterCard(api, mainPage);
 
         // Texto principal "Hello World"
-        GreetingViews.CreateTitleText(api, mainPage, "Hello World", offsetY: -50f);
+        FormigaText title = GreetingViews.CreateTitleText(api, mainPage, "Hello World", yPercent: -0.15f);
 
         // Subtítulo informativo
         FormigaText subtitle = GreetingViews.CreateSubtitleText(
             api,
             mainPage,
             "Clique no botão abaixo ou abra \"Controles\" no menu superior.",
-            offsetY: -8f);
+            yPercent: 0.0f);
 
         // Botão principal "Say HI"
         FormigaButton sayHiButton = GreetingViews.CreatePrimaryButton(
@@ -45,7 +45,18 @@ public static class MainPage
             mainPage,
             "Say HI",
             onClick: () => events.HandleSayHiClick(mainPage),
-            offsetY: 50f);
+            yPercent: 0.16f);
+
+        // Ajusta a tipografia proporcionalmente quando a janela cresce ou diminui
+        void ApplyResponsiveTypography(FormigaPage p)
+        {
+            title.FontSize = Math.Clamp(MathF.Min(p.Width * 0.042f, p.Height * 0.068f), 22f, 54f);
+            subtitle.FontSize = Math.Clamp(MathF.Min(p.Width * 0.019f, p.Height * 0.030f), 12f, 22f);
+            sayHiButton.FontSize = Math.Clamp(MathF.Min(p.Width * 0.020f, p.Height * 0.032f), 13.5f, 22f);
+        }
+
+        mainPage.LayoutRecalculated += ApplyResponsiveTypography;
+        ApplyResponsiveTypography(mainPage);
 
         // Exemplo de evento OnHover no botão
         api.OnEvent(sayHiButton, ViewEventType.OnHover, _ =>

@@ -116,20 +116,24 @@ public sealed class ControlEvents
     {
         if (PngImage is not null && !PngImage.IsDisposed)
         {
-            float nextW = Math.Clamp(PngImage.Layout.Width + deltaW, 70f, 220f);
-            float nextH = Math.Clamp(PngImage.Layout.Height + deltaH, 70f, 200f);
+            float baseW = PngImage.Bounds.Width > 0f ? PngImage.Bounds.Width : PngImage.Layout.Width;
+            float baseH = PngImage.Bounds.Height > 0f ? PngImage.Bounds.Height : PngImage.Layout.Height;
+            float nextW = Math.Clamp(baseW + deltaW, 70f, 360f);
+            float nextH = Math.Clamp(baseH + deltaH, 70f, 300f);
+            PngImage.Layout.XPercent = null;
+            PngImage.Layout.X = 0f;
             PngImage.SetSize(nextW, nextH);
         }
 
         if (JpegImage is not null && !JpegImage.IsDisposed)
         {
-            float nextW = Math.Clamp(JpegImage.Layout.Width + deltaW, 100f, 300f);
-            float nextH = Math.Clamp(JpegImage.Layout.Height + deltaH, 70f, 134f);
+            float baseW = JpegImage.Bounds.Width > 0f ? JpegImage.Bounds.Width : JpegImage.Layout.Width;
+            float baseH = JpegImage.Bounds.Height > 0f ? JpegImage.Bounds.Height : JpegImage.Layout.Height;
+            float nextW = Math.Clamp(baseW + deltaW, 100f, 520f);
+            float nextH = Math.Clamp(baseH + deltaH, 70f, 300f);
+            JpegImage.Layout.XPercent = null;
             if (PngImage is not null && !PngImage.IsDisposed)
-            {
-                PngImage.SetSize(PngImage.Layout.Width, Math.Min(PngImage.Layout.Height, 134f));
                 JpegImage.Layout.X = PngImage.Layout.Width + 14f;
-            }
             JpegImage.SetSize(nextW, nextH);
         }
 
@@ -137,7 +141,7 @@ public sealed class ControlEvents
             _api.Application.WindowManager.RecalculateLayout(PngImage.OwnerPage);
 
         UpdateImageSizeLabel();
-        SetStatus($"Dimensões das imagens atualizadas: PNG {PngImage?.Layout.Width:0}×{PngImage?.Layout.Height:0} | JPEG {JpegImage?.Layout.Width:0}×{JpegImage?.Layout.Height:0}");
+        SetStatus($"Dimensões das imagens atualizadas: PNG {PngImage?.Bounds.Width:0}×{PngImage?.Bounds.Height:0} | JPEG {JpegImage?.Bounds.Width:0}×{JpegImage?.Bounds.Height:0}");
     }
 
     public void CycleImageScaleMode()
@@ -179,10 +183,15 @@ public sealed class ControlEvents
 
     public void UpdateImageSizeLabel()
     {
-        if (ImageSizeLabel is not null && PngImage is not null && JpegImage is not null)
+        if (ImageSizeLabel is not null && !ImageSizeLabel.IsDisposed && PngImage is not null && JpegImage is not null)
         {
+            float pngW = PngImage.Bounds.Width > 0f ? PngImage.Bounds.Width : PngImage.Layout.Width;
+            float pngH = PngImage.Bounds.Height > 0f ? PngImage.Bounds.Height : PngImage.Layout.Height;
+            float jpgW = JpegImage.Bounds.Width > 0f ? JpegImage.Bounds.Width : JpegImage.Layout.Width;
+            float jpgH = JpegImage.Bounds.Height > 0f ? JpegImage.Bounds.Height : JpegImage.Layout.Height;
+
             ImageSizeLabel.Text =
-                $"PNG: {PngImage.Layout.Width:0}×{PngImage.Layout.Height:0}  |  JPEG: {JpegImage.Layout.Width:0}×{JpegImage.Layout.Height:0}  |  Escala: {JpegImage.ScaleMode}";
+                $"PNG: {pngW:0}×{pngH:0}  |  JPEG: {jpgW:0}×{jpgH:0}  |  Escala: {JpegImage.ScaleMode}";
         }
     }
 }
