@@ -173,6 +173,12 @@ public sealed class FormigaPage : IDisposable
     /// <summary>Lista somente leitura das janelas filhas criadas a partir desta janela.</summary>
     public IReadOnlyList<FormigaPage> ChildPages => _childPages;
 
+    /// <summary>Menu de contexto padrão exibido ao clicar com o botão direito nesta página.</summary>
+    public FormigaContextMenu? ContextMenu { get; set; }
+
+    /// <summary>Menu de contexto atualmente aberto sobre esta janela raiz (se houver).</summary>
+    public FormigaContextMenu? ActiveContextMenu { get; internal set; }
+
     /// <summary>Evento disparado quando a janela é fechada.</summary>
     public event Action<FormigaPage>? Closed;
 
@@ -238,10 +244,43 @@ public sealed class FormigaPage : IDisposable
 
         if (!_views.Contains(view))
         {
-            view.OwnerPage = this;
+            if (view is FormigaPanel panel)
+                panel.SyncOwnerPage(this);
+            else
+                view.OwnerPage = this;
+
             _views.Add(view);
             NeedsLayout = true;
             MarkDirty();
+        }
+    }
+
+    /// <summary>Enumera todos os componentes da página, incluindo filhos dentro de painéis.</summary>
+    public IEnumerable<FormigaView> EnumerateAllViews()
+    {
+        foreach (FormigaView view in _views)
+        {
+            if (view.IsDisposed) continue;
+            yield return view;
+            if (view is FormigaPanel panel)
+            {
+                foreach (FormigaView desc in EnumeratePanelChildren(panel))
+                    yield return desc;
+            }
+        }
+    }
+
+    private static IEnumerable<FormigaView> EnumeratePanelChildren(FormigaPanel panel)
+    {
+        foreach (FormigaView child in panel.Children)
+        {
+            if (child.IsDisposed) continue;
+            yield return child;
+            if (child is FormigaPanel subPanel)
+            {
+                foreach (FormigaView desc in EnumeratePanelChildren(subPanel))
+                    yield return desc;
+            }
         }
     }
 
@@ -322,6 +361,9 @@ public sealed class FormigaPage : IDisposable
             return;
 
         IsClosed = true;
+        ActiveContextMenu?.Hide();
+        ActiveContextMenu = null;
+        ContextMenu = null;
 
         foreach (FormigaView view in _views.ToArray())
             view.Dispose();

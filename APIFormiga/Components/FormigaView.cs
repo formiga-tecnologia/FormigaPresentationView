@@ -27,6 +27,12 @@ public abstract class FormigaView : IDisposable
     /// <summary>Página (janela) proprietária deste componente.</summary>
     public FormigaPage? OwnerPage { get; internal set; }
 
+    /// <summary>Painel pai quando este componente está contido em um <see cref="FormigaPanel"/>.</summary>
+    public FormigaPanel? ParentPanel { get; internal set; }
+
+    /// <summary>Menu de contexto opcional exibido ao clicar com o botão direito sobre este componente.</summary>
+    public FormigaContextMenu? ContextMenu { get; set; }
+
     /// <summary>Configuração de posicionamento cartesiano, alinhamento, margens e responsividade.</summary>
     public LayoutConfig Layout { get; } = new();
 
@@ -118,10 +124,12 @@ public abstract class FormigaView : IDisposable
 
     // Eventos diretos de conveniência além do EventManager
     public event Action<ViewEventArgs>? OnClick;
+    public event Action<ViewEventArgs>? OnRightClick;
     public event Action<ViewEventArgs>? OnHover;
     public event Action<ViewEventArgs>? OnHoverExit;
     public event Action<ViewEventArgs>? OnFocus;
     public event Action<ViewEventArgs>? OnBlur;
+    public event Action<ViewEventArgs>? OnValueChanged;
 
     /// <summary>Permite que o componente informe um tamanho natural quando AutoSize estiver ativo.</summary>
     public virtual SizeF? MeasureContent(FormigaTheme theme) => null;
@@ -147,6 +155,9 @@ public abstract class FormigaView : IDisposable
             case ViewEventType.OnClick:
                 OnClick?.Invoke(args);
                 break;
+            case ViewEventType.OnRightClick:
+                OnRightClick?.Invoke(args);
+                break;
             case ViewEventType.OnHover:
                 OnHover?.Invoke(args);
                 break;
@@ -159,6 +170,9 @@ public abstract class FormigaView : IDisposable
             case ViewEventType.OnBlur:
                 OnBlur?.Invoke(args);
                 break;
+            case ViewEventType.OnValueChanged:
+                OnValueChanged?.Invoke(args);
+                break;
         }
     }
 
@@ -170,10 +184,14 @@ public abstract class FormigaView : IDisposable
 
         IsDisposed = true;
         OnClick = null;
+        OnRightClick = null;
         OnHover = null;
         OnHoverExit = null;
         OnFocus = null;
         OnBlur = null;
+        OnValueChanged = null;
+        ContextMenu = null;
+        ParentPanel = null;
         OwnerPage = null;
         GC.SuppressFinalize(this);
     }

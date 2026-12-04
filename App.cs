@@ -34,7 +34,7 @@ public sealed class App
         using (_api)
         {
             // Também é possível alternar o modo desenvolvimento diretamente pela propriedade:
-             _api.DevMode = true;
+            // _api.DevMode = true;
 
             // O console é ocultado automaticamente por padrão pela API ao iniciar.
             // Caso queira exibir o console para depuração, basta chamar: _api.ShowConsole();

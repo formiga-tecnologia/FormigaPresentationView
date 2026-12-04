@@ -54,6 +54,7 @@ internal sealed class NativeWindowHost : IDisposable
         }
 
         SDL.SetRenderVSync(_sdlRenderer, 1);
+        SDL.StartTextInput(_sdlWindow);
 
         // Sincroniza alterações de propriedades em tempo de execução com a janela nativa
         page.TitleChanged += OnTitleChanged;

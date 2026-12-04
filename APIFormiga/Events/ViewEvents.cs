@@ -7,11 +7,13 @@ namespace FormigaPresentationView.APIFormiga.Events;
 public enum ViewEventType
 {
     OnClick,
+    OnRightClick,
     OnHover,
     OnHoverExit,
     OnFocus,
     OnBlur,
     OnKeyDown,
+    OnValueChanged,
     OnResize,
     OnClose
 }

@@ -10,8 +10,9 @@ using SDL3;
 namespace FormigaPresentationView.APIFormiga.InputManager;
 
 /// <summary>
-/// Gerenciador de entrada responsável por traduzir eventos de mouse, teclado e toque
-/// em interações de componentes (OnHover, OnFocus, OnClick), janelas internas e arraste no DevMode.
+/// Gerenciador de entrada responsável por traduzir eventos de mouse, teclado, texto e toque
+/// em interações de componentes, menus suspensos, barra de ferramentas, scrollbars,
+/// menu de contexto (botão direito), janelas internas e arraste no DevMode.
 /// </summary>
 public sealed class InputManager
 {
@@ -21,6 +22,7 @@ public sealed class InputManager
     private readonly EventManager _eventManager;
     private readonly ThemeManager.ThemeManager _themeManager;
     private readonly DevModeManager? _devModeManager;
+    private readonly IClipboardService _clipboard;
 
     public InputState State { get; } = new();
 
@@ -28,12 +30,14 @@ public sealed class InputManager
         WindowManager.WindowManager windowManager,
         EventManager eventManager,
         ThemeManager.ThemeManager themeManager,
-        DevModeManager? devModeManager = null)
+        DevModeManager? devModeManager = null,
+        IClipboardService? clipboard = null)
     {
         _windowManager = windowManager;
         _eventManager = eventManager;
         _themeManager = themeManager;
         _devModeManager = devModeManager;
+        _clipboard = clipboard ?? new SdlClipboardService();
     }
 
     /// <summary>Processa movimentação do ponteiro em uma janela nativa raiz.</summary>
@@ -42,6 +46,19 @@ public sealed class InputManager
         State.Sanitize();
         State.PointerPosition = new PointF(x, y);
 
+        // 1. Menu de contexto aberto captura hover
+        if (rootPage.ActiveContextMenu is { IsOpen: true } activeContext)
+        {
+            int idx = activeContext.HitTestItem(x, y);
+            if (activeContext.HoveredItemIndex != idx)
+            {
+                activeContext.HoveredItemIndex = idx;
+                rootPage.MarkDirty();
+            }
+            return;
+        }
+
+        // 2. Arraste de janela interna
         if (State.DraggingEmbeddedPage is not null && !State.DraggingEmbeddedPage.IsClosed)
         {
             _windowManager.MoveEmbeddedPage(
@@ -51,7 +68,22 @@ public sealed class InputManager
             return;
         }
 
-        // Arraste de componentes exclusivo quando DevMode = true
+        // 3. Arraste de scrollbar de painel (Overflow X/Y)
+        if (State.DraggingScrollbarPanel is not null && !State.DraggingScrollbarPanel.IsDisposed)
+        {
+            UpdateScrollbarDrag(State.DraggingScrollbarPanel, x, y);
+            return;
+        }
+
+        // 4. Arraste de controlador deslizante (Slider)
+        if (State.DraggingSlider is not null && !State.DraggingSlider.IsDisposed)
+        {
+            PointF local = ScreenToContent(State.DraggingSlider, x, y);
+            State.DraggingSlider.SetValueFromPointerX(local.X);
+            return;
+        }
+
+        // 5. Arraste de componentes exclusivo quando DevMode = true
         if (_devModeManager is { IsEnabled: true }
             && !rootPage.IsDevToolWindow
             && State.IsPrimaryButtonDown
@@ -65,7 +97,6 @@ public sealed class InputManager
             {
                 State.IsDevDraggingView = true;
                 _devModeManager.ActiveDragView = State.DevDragCandidateView;
-                // Ao clicar e arrastar no DevMode, abre automaticamente a janela externa "DevMode"
                 _devModeManager.EnsureInspectorOpen();
             }
 
@@ -80,8 +111,53 @@ public sealed class InputManager
             }
         }
 
+        // 6. Hover em ComboBox aberta
+        if (State.ActiveComboBox is { IsOpen: true } openCombo)
+        {
+            int comboHover = openCombo.HitTestDropdownItem(x, y);
+            if (openCombo.HoveredItemIndex != comboHover)
+            {
+                openCombo.HoveredItemIndex = comboHover;
+                openCombo.Invalidate();
+            }
+            if (comboHover >= 0)
+                return;
+        }
+
+        // 7. Hover em MenuBar expandida (permite alternar entre menus do topo ao mover o mouse)
+        if (State.ActiveMenuBar is { IsExpanded: true } openMenuBar)
+        {
+            FormigaPage menuPage = openMenuBar.OwnerPage ?? rootPage;
+            RectF menuContainer = menuPage.GetClientRect(_themeManager.CurrentTheme.TitleBarHeight);
+            PointF localPt = ScreenToContent(openMenuBar, x, y);
+            int topIdx = openMenuBar.HitTestTopItem(localPt.X, localPt.Y);
+            if (topIdx >= 0 && topIdx != openMenuBar.OpenMenuIndex && openMenuBar.Items[topIdx].IsEnabled)
+            {
+                openMenuBar.HoveredTopIndex = topIdx;
+                if (openMenuBar.Items[topIdx].Options.Count > 0)
+                    openMenuBar.OpenMenu(topIdx);
+                return;
+            }
+
+            int optIdx = openMenuBar.HitTestDropdownOption(localPt.X, localPt.Y, menuContainer);
+            if (openMenuBar.HoveredOptionIndex != optIdx)
+            {
+                openMenuBar.HoveredOptionIndex = optIdx;
+                openMenuBar.Invalidate();
+            }
+
+            if (optIdx >= 0 || topIdx >= 0)
+                return;
+        }
+
+        // Atualiza destaque de scrollbars em todos os painéis visíveis
+        UpdatePanelScrollbarHover(rootPage, x, y);
+
         FormigaView? hitView = HitTestView(rootPage, x, y);
         UpdateHover(hitView, State.PointerPosition);
+
+        // Atualiza sub-hover de MenuBar e ToolBar
+        UpdateSubControlHover(rootPage, hitView, x, y);
     }
 
     /// <summary>Processa pressionamento do botão principal do mouse ou toque.</summary>
@@ -91,13 +167,96 @@ public sealed class InputManager
         State.PointerPosition = new PointF(x, y);
         State.IsPrimaryButtonDown = true;
 
+        // 1. Menu de contexto aberto intercepta o clique
+        if (rootPage.ActiveContextMenu is { IsOpen: true } activeContext)
+        {
+            int idx = activeContext.HitTestItem(x, y);
+            if (idx >= 0 && idx < activeContext.Items.Count)
+            {
+                MenuOption opt = activeContext.Items[idx];
+                activeContext.Hide();
+                if (opt.IsEnabled && !opt.IsSeparator)
+                    opt.OnClick?.Invoke();
+                return;
+            }
+
+            activeContext.Hide();
+            return;
+        }
+
+        // 2. ComboBox aberta intercepta clique no dropdown
+        if (State.ActiveComboBox is { IsOpen: true } openCombo)
+        {
+            int itemIdx = openCombo.HitTestDropdownItem(x, y);
+            if (itemIdx >= 0)
+            {
+                openCombo.SelectIndex(itemIdx);
+                openCombo.IsOpen = false;
+                State.ActiveComboBox = null;
+                return;
+            }
+
+            RectF comboScreen = openCombo.GetScreenBounds();
+            openCombo.IsOpen = false;
+            State.ActiveComboBox = null;
+            if (comboScreen.Contains(x, y))
+                return;
+        }
+
+        // 3. MenuBar expandida intercepta clique nas opções suspensas
+        if (State.ActiveMenuBar is { IsExpanded: true } openMenuBar)
+        {
+            FormigaPage menuPage = openMenuBar.OwnerPage ?? rootPage;
+            RectF menuContainer = menuPage.GetClientRect(_themeManager.CurrentTheme.TitleBarHeight);
+            PointF localPt = ScreenToContent(openMenuBar, x, y);
+            int optIdx = openMenuBar.HitTestDropdownOption(localPt.X, localPt.Y, menuContainer);
+            if (optIdx >= 0)
+            {
+                MenuOption opt = openMenuBar.Items[openMenuBar.OpenMenuIndex].Options[optIdx];
+                openMenuBar.CloseMenu();
+                State.ActiveMenuBar = null;
+                if (opt.IsEnabled && !opt.IsSeparator)
+                    opt.OnClick?.Invoke();
+                return;
+            }
+
+            int topIdx = openMenuBar.HitTestTopItem(localPt.X, localPt.Y);
+            if (topIdx >= 0)
+            {
+                if (topIdx == openMenuBar.OpenMenuIndex)
+                {
+                    openMenuBar.CloseMenu();
+                    State.ActiveMenuBar = null;
+                }
+                else if (openMenuBar.Items[topIdx].IsEnabled)
+                {
+                    if (openMenuBar.Items[topIdx].Options.Count > 0)
+                        openMenuBar.OpenMenu(topIdx);
+                    else
+                    {
+                        openMenuBar.CloseMenu();
+                        State.ActiveMenuBar = null;
+                        openMenuBar.Items[topIdx].OnClick?.Invoke();
+                    }
+                }
+                return;
+            }
+
+            openMenuBar.CloseMenu();
+            State.ActiveMenuBar = null;
+        }
+
         FormigaTheme theme = _themeManager.CurrentTheme;
 
-        // 1. Verifica primeiro janelas internas (do topo para o fundo)
+        // 4. Verifica primeiro janelas internas (do topo para o fundo)
         if (TryHandleEmbeddedWindowPointerDown(rootPage, x, y, theme))
             return;
 
-        // 2. Caso contrário, testa views da janela raiz
+        // 5. Verifica scrollbars de painéis da janela raiz
+        if (TryHandlePanelScrollbarPointerDown(rootPage, x, y))
+            return;
+
+        // 6. Caso contrário, testa views da janela raiz
         FormigaView? hitView = HitTestOwnViews(rootPage, x, y);
         ActivatePointerDownOnView(rootPage, hitView, State.PointerPosition);
     }
@@ -115,6 +274,20 @@ public sealed class InputManager
             return;
         }
 
+        if (State.DraggingScrollbarPanel is not null)
+        {
+            State.DraggingScrollbarPanel = null;
+            return;
+        }
+
+        if (State.DraggingSlider is not null)
+        {
+            State.DraggingSlider.IsPressed = false;
+            State.DraggingSlider = null;
+            State.PressedView = null;
+            return;
+        }
+
         bool wasDevDragging = State.IsDevDraggingView;
         State.DevDragCandidateView = null;
         State.IsDevDraggingView = false;
@@ -128,12 +301,27 @@ public sealed class InputManager
         {
             pressed.IsPressed = false;
 
-            // Se o usuário arrastou o componente no DevMode, não dispara OnClick acidentalmente
-            if (!wasDevDragging)
+            if (pressed is FormigaToolBar pressedTb)
+            {
+                int pressedIdx = pressedTb.PressedItemIndex;
+                pressedTb.PressedItemIndex = -1;
+                pressedTb.Invalidate();
+
+                if (!wasDevDragging && pressedIdx >= 0 && pressedIdx < pressedTb.Items.Count)
+                {
+                    PointF local = ScreenToContent(pressedTb, x, y);
+                    if (pressedTb.HitTestItem(local.X, local.Y) == pressedIdx && pressedTb.Items[pressedIdx].IsEnabled)
+                    {
+                        pressedTb.Items[pressedIdx].OnClick?.Invoke();
+                    }
+                }
+            }
+            else if (!wasDevDragging)
             {
                 FormigaView? releaseHit = HitTestView(rootPage, x, y);
                 if (ReferenceEquals(releaseHit, pressed) && pressed.IsEnabled && pressed.IsVisible)
                 {
+                    HandleComponentClick(pressed, x, y);
                     DispatchViewEvent(pressed, ViewEventType.OnClick, State.PointerPosition);
                 }
             }
@@ -147,22 +335,112 @@ public sealed class InputManager
         UpdateHover(HitTestView(rootPage, x, y), State.PointerPosition);
     }
 
-    /// <summary>Processa rolagem da roda do mouse (ex.: lista de elementos na janela DevMode).</summary>
-    public void HandleMouseWheel(FormigaPage rootPage, float deltaY)
+    /// <summary>Processa clique com o botão direito do mouse para abrir menu de contexto.</summary>
+    public void HandleRightClick(FormigaPage rootPage, float x, float y)
     {
+        State.Sanitize();
+        State.PointerPosition = new PointF(x, y);
+
+        // Fecha overlays anteriores antes de abrir novo menu de contexto
+        CloseAllTransientMenus(rootPage);
+
+        FormigaPage targetPage = FindTargetPageAt(rootPage, x, y);
+        FormigaView? hitView = HitTestOwnViews(targetPage, x, y);
+
+        if (hitView is not null && hitView.IsEnabled && hitView.IsVisible)
+            DispatchViewEvent(hitView, ViewEventType.OnRightClick, State.PointerPosition);
+
+        FormigaContextMenu? menu = ResolveContextMenu(rootPage, targetPage, hitView);
+        menu?.Show(rootPage, x, y, hitView);
+    }
+
+    /// <summary>Processa rolagem vertical da roda do mouse.</summary>
+    public void HandleMouseWheel(FormigaPage rootPage, float deltaY) =>
+        HandleMouseWheel(rootPage, 0f, deltaY);
+
+    /// <summary>Processa rolagem horizontal e vertical da roda do mouse.</summary>
+    public void HandleMouseWheel(FormigaPage rootPage, float deltaX, float deltaY)
+    {
+        State.Sanitize();
+
         if (rootPage.IsDevToolWindow && _devModeManager is { IsEnabled: true })
         {
             _devModeManager.HandleInspectorScroll(deltaY);
+            return;
+        }
+
+        if (State.ActiveComboBox is { IsOpen: true } openCombo
+            && openCombo.GetDropdownScreenRect().Contains(State.PointerPosition))
+        {
+            openCombo.ScrollDropdown(deltaY > 0 ? -1 : 1);
+            return;
+        }
+
+        FormigaView? hovered = HitTestView(rootPage, State.PointerPosition.X, State.PointerPosition.Y);
+        if (hovered is FormigaRichBox richBox)
+        {
+            richBox.ScrollBy(-deltaY * 26f);
+            return;
+        }
+
+        // Busca o painel rolável mais próximo sob o ponteiro
+        FormigaPanel? scrollPanel = FindScrollablePanelAt(rootPage, State.PointerPosition.X, State.PointerPosition.Y);
+        if (scrollPanel is not null)
+        {
+            float sx = -deltaX * 36f;
+            float sy = -deltaY * 36f;
+
+            // Se o painel só tiver rolagem horizontal e o usuário usou a roda vertical, rola no eixo X
+            if (MathF.Abs(sx) < 0.01f && scrollPanel.MaxScrollY <= 0f && scrollPanel.MaxScrollX > 0f)
+                sx = sy;
+
+            scrollPanel.ScrollBy(sx, sy);
         }
     }
 
-    /// <summary>Processa teclas de atalho de acessibilidade e navegação (Tab, Enter, Espaço, Esc).</summary>
-    public void HandleKeyDown(FormigaPage rootPage, uint keyCode)
+    /// <summary>Processa entrada de texto UTF-8 (teclado com suporte a acentuação e Shift).</summary>
+    public void HandleTextInput(FormigaPage rootPage, string? text)
+    {
+        State.Sanitize();
+        if (string.IsNullOrEmpty(text) || State.FocusedView is null || State.FocusedView.IsDisposed)
+            return;
+
+        switch (State.FocusedView)
+        {
+            case FormigaInput input:
+                input.InsertText(text);
+                break;
+            case FormigaRichBox richBox:
+                richBox.InsertText(text);
+                break;
+        }
+    }
+
+    /// <summary>Processa teclas de navegação, edição de texto e atalhos (Tab, Enter, Espaço, Esc, setas).</summary>
+    public void HandleKeyDown(FormigaPage rootPage, uint keyCode, bool ctrlHeld = false)
     {
         State.Sanitize();
 
         if (keyCode == (uint)SDL.Keycode.Escape)
         {
+            if (rootPage.ActiveContextMenu is { IsOpen: true } cm)
+            {
+                cm.Hide();
+                return;
+            }
+            if (State.ActiveComboBox is { IsOpen: true } cb)
+            {
+                cb.IsOpen = false;
+                State.ActiveComboBox = null;
+                return;
+            }
+            if (State.ActiveMenuBar is { IsExpanded: true } mb)
+            {
+                mb.CloseMenu();
+                State.ActiveMenuBar = null;
+                return;
+            }
+
             FormigaPage? topEmbedded = GetTopMostEmbeddedPage(rootPage);
             if (topEmbedded is not null)
                 _windowManager.DeletePage(topEmbedded);
@@ -171,14 +449,70 @@ public sealed class InputManager
 
         if (keyCode == (uint)SDL.Keycode.Tab)
         {
+            CloseAllTransientMenus(rootPage);
             CycleFocus(rootPage);
             return;
+        }
+
+        // Edição em FormigaInput (Texto, Numérico, Data, Senha)
+        if (State.FocusedView is FormigaInput focusedInput && !focusedInput.IsDisposed)
+        {
+            if (HandleInputKeyDown(focusedInput, keyCode, ctrlHeld))
+                return;
+        }
+
+        // Edição em FormigaRichBox (campo prolongado multilinha)
+        if (State.FocusedView is FormigaRichBox focusedRich && !focusedRich.IsDisposed)
+        {
+            if (HandleRichBoxKeyDown(focusedRich, keyCode, ctrlHeld))
+                return;
+        }
+
+        // Controle via teclado em FormigaSlider
+        if (State.FocusedView is FormigaSlider focusedSlider && !focusedSlider.IsDisposed)
+        {
+            if (keyCode == (uint)SDL.Keycode.Left || keyCode == (uint)SDL.Keycode.Down)
+            {
+                focusedSlider.Decrement();
+                return;
+            }
+            if (keyCode == (uint)SDL.Keycode.Right || keyCode == (uint)SDL.Keycode.Up)
+            {
+                focusedSlider.Increment();
+                return;
+            }
+        }
+
+        // Navegação via teclado em FormigaComboBox
+        if (State.FocusedView is FormigaComboBox focusedCombo && !focusedCombo.IsDisposed)
+        {
+            if (keyCode == (uint)SDL.Keycode.Down)
+            {
+                focusedCombo.SelectNext();
+                return;
+            }
+            if (keyCode == (uint)SDL.Keycode.Up)
+            {
+                focusedCombo.SelectPrevious();
+                return;
+            }
+            if (keyCode == (uint)SDL.Keycode.Return || keyCode == (uint)SDL.Keycode.Space)
+            {
+                focusedCombo.IsOpen = !focusedCombo.IsOpen;
+                State.ActiveComboBox = focusedCombo.IsOpen ? focusedCombo : null;
+                return;
+            }
         }
 
         if ((keyCode == (uint)SDL.Keycode.Return || keyCode == (uint)SDL.Keycode.Space)
             && State.FocusedView is not null
             && !State.FocusedView.IsDisposed)
         {
+            if (State.FocusedView is FormigaCheckBox checkBox)
+                checkBox.Toggle();
+            else if (State.FocusedView is FormigaRadioButton radioButton)
+                radioButton.Select();
+
             DispatchViewEvent(State.FocusedView, ViewEventType.OnClick, State.PointerPosition, keyCode);
             return;
         }
@@ -199,6 +533,158 @@ public sealed class InputManager
     /// <summary>Limpa referências obsoletas no estado de entrada (chamado pelo coletor de ciclo de vida).</summary>
     public void SanitizeState() => State.Sanitize();
 
+    private void CloseAllTransientMenus(FormigaPage rootPage)
+    {
+        rootPage.ActiveContextMenu?.Hide();
+
+        if (State.ActiveComboBox is not null)
+        {
+            State.ActiveComboBox.IsOpen = false;
+            State.ActiveComboBox = null;
+        }
+
+        if (State.ActiveMenuBar is not null)
+        {
+            State.ActiveMenuBar.CloseMenu();
+            State.ActiveMenuBar = null;
+        }
+    }
+
+    private bool HandleInputKeyDown(FormigaInput input, uint keyCode, bool ctrlHeld)
+    {
+        if (ctrlHeld && keyCode == (uint)SDL.Keycode.V)
+        {
+            input.InsertText(_clipboard.GetText());
+            return true;
+        }
+        if (ctrlHeld && keyCode == (uint)SDL.Keycode.C && input.InputType != InputType.Password)
+        {
+            _clipboard.SetText(input.Value);
+            return true;
+        }
+
+        switch ((SDL.Keycode)keyCode)
+        {
+            case SDL.Keycode.Backspace:
+                input.Backspace();
+                return true;
+            case SDL.Keycode.Delete:
+                input.Delete();
+                return true;
+            case SDL.Keycode.Left:
+                input.MoveCaretLeft();
+                return true;
+            case SDL.Keycode.Right:
+                input.MoveCaretRight();
+                return true;
+            case SDL.Keycode.Home:
+                input.MoveCaretHome();
+                return true;
+            case SDL.Keycode.End:
+                input.MoveCaretEnd();
+                return true;
+            case SDL.Keycode.Up when input.InputType == InputType.Numeric:
+                input.IncrementNumeric();
+                return true;
+            case SDL.Keycode.Down when input.InputType == InputType.Numeric:
+                input.DecrementNumeric();
+                return true;
+            case SDL.Keycode.Space:
+            case SDL.Keycode.Return:
+                // Evita disparar OnClick em campos de texto ao apertar Espaço/Enter
+                DispatchViewEvent(input, ViewEventType.OnKeyDown, State.PointerPosition, keyCode);
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private bool HandleRichBoxKeyDown(FormigaRichBox richBox, uint keyCode, bool ctrlHeld)
+    {
+        if (ctrlHeld && keyCode == (uint)SDL.Keycode.V)
+        {
+            richBox.InsertText(_clipboard.GetText());
+            return true;
+        }
+        if (ctrlHeld && keyCode == (uint)SDL.Keycode.C)
+        {
+            _clipboard.SetText(richBox.Text);
+            return true;
+        }
+
+        switch ((SDL.Keycode)keyCode)
+        {
+            case SDL.Keycode.Backspace:
+                richBox.Backspace();
+                return true;
+            case SDL.Keycode.Delete:
+                richBox.Delete();
+                return true;
+            case SDL.Keycode.Return:
+            case SDL.Keycode.KpEnter:
+                richBox.InsertNewLine();
+                return true;
+            case SDL.Keycode.Left:
+                richBox.MoveCaretLeft();
+                return true;
+            case SDL.Keycode.Right:
+                richBox.MoveCaretRight();
+                return true;
+            case SDL.Keycode.Up:
+                richBox.MoveCaretUp();
+                return true;
+            case SDL.Keycode.Down:
+                richBox.MoveCaretDown();
+                return true;
+            case SDL.Keycode.Home:
+                richBox.MoveCaretHome();
+                return true;
+            case SDL.Keycode.End:
+                richBox.MoveCaretEnd();
+                return true;
+            case SDL.Keycode.Space:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private void HandleComponentClick(FormigaView view, float screenX, float screenY)
+    {
+        PointF local = ScreenToContent(view, screenX, screenY);
+
+        switch (view)
+        {
+            case FormigaCheckBox checkBox:
+                checkBox.Toggle();
+                break;
+
+            case FormigaRadioButton radioButton:
+                radioButton.Select();
+                break;
+
+            case FormigaComboBox comboBox:
+                comboBox.IsOpen = !comboBox.IsOpen;
+                State.ActiveComboBox = comboBox.IsOpen ? comboBox : null;
+                break;
+
+            case FormigaInput input:
+                if (input.InputType == InputType.Password && input.ShowPasswordToggle && input.GetPasswordToggleRect().Contains(local))
+                    input.TogglePasswordVisibility();
+                else if (input.InputType == InputType.Numeric && input.GetNumericUpRect().Contains(local))
+                    input.IncrementNumeric();
+                else if (input.InputType == InputType.Numeric && input.GetNumericDownRect().Contains(local))
+                    input.DecrementNumeric();
+                else
+                    input.MoveCaretEnd();
+                break;
+
+            case FormigaRichBox richBox:
+                richBox.CaretIndex = richBox.Text.Length;
+                break;
+        }
+    }
+
     private bool TryHandleEmbeddedWindowPointerDown(FormigaPage parentPage, float x, float y, FormigaTheme theme)
     {
         float titleH = theme.TitleBarHeight;
@@ -213,10 +699,8 @@ public sealed class InputManager
             if (!outer.Contains(x, y))
                 continue;
 
-            // Traz janela interna clicada para frente
             parentPage.BringChildToFront(child);
 
-            // Verifica barra de título e botões Fechar/Minimizar/Maximizar
             RectF titleRect = child.GetTitleBarRect(titleH);
             if (titleRect.Contains(x, y))
             {
@@ -240,7 +724,6 @@ public sealed class InputManager
                     return true;
                 }
 
-                // Inicia arraste da janela interna (limitada ao interior da janela pai)
                 State.DraggingEmbeddedPage = child;
                 State.DragOffset = new PointF(x - child.X, y - child.Y);
                 UpdateFocus(null, State.PointerPosition);
@@ -250,11 +733,12 @@ public sealed class InputManager
             if (child.DisplayMode == WindowDisplayMode.Minimized)
                 return true;
 
-            // Verifica filhas aninhadas dentro desta janela interna
             if (TryHandleEmbeddedWindowPointerDown(child, x, y, theme))
                 return true;
 
-            // Verifica componentes dentro desta janela interna
+            if (TryHandlePanelScrollbarPointerDown(child, x, y))
+                return true;
+
             FormigaView? childView = HitTestOwnViews(child, x, y);
             ActivatePointerDownOnView(child, childView, State.PointerPosition);
             return true;
@@ -271,6 +755,70 @@ public sealed class InputManager
                 UpdateFocus(view, pointer);
             else
                 UpdateFocus(null, pointer);
+
+            PointF local = ScreenToContent(view, pointer.X, pointer.Y);
+
+            // MenuBar abre imediatamente no pointer down
+            if (view is FormigaMenuBar menuBar)
+            {
+                int topIdx = menuBar.HitTestTopItem(local.X, local.Y);
+                if (topIdx >= 0 && menuBar.Items[topIdx].IsEnabled)
+                {
+                    MenuBarItem item = menuBar.Items[topIdx];
+                    if (item.Options.Count > 0)
+                    {
+                        if (menuBar.OpenMenuIndex == topIdx)
+                        {
+                            menuBar.CloseMenu();
+                            State.ActiveMenuBar = null;
+                        }
+                        else
+                        {
+                            menuBar.OpenMenu(topIdx);
+                            State.ActiveMenuBar = menuBar;
+                        }
+                    }
+                    else
+                    {
+                        menuBar.CloseMenu();
+                        State.ActiveMenuBar = null;
+                        item.OnClick?.Invoke();
+                    }
+                    return;
+                }
+            }
+
+            // ToolBar registra item pressionado
+            if (view is FormigaToolBar toolBar)
+            {
+                int itemIdx = toolBar.HitTestItem(local.X, local.Y);
+                if (itemIdx >= 0 && toolBar.Items[itemIdx].IsEnabled)
+                {
+                    toolBar.PressedItemIndex = itemIdx;
+                    toolBar.Invalidate();
+                }
+            }
+
+            // Slider responde imediatamente a clique na trilha, nos botões -/+ e inicia arraste
+            if (view is FormigaSlider slider && !(_devModeManager is { IsEnabled: true } && !ownerPage.IsDevToolWindow))
+            {
+                if (slider.ShowStepButtons && slider.GetDecrementButtonRect().Contains(local))
+                {
+                    slider.Decrement();
+                    return;
+                }
+                if (slider.ShowStepButtons && slider.GetIncrementButtonRect().Contains(local))
+                {
+                    slider.Increment();
+                    return;
+                }
+
+                slider.SetValueFromPointerX(local.X);
+                slider.IsPressed = true;
+                State.DraggingSlider = slider;
+                State.PressedView = slider;
+                return;
+            }
 
             State.PressedView = view;
             view.IsPressed = true;
@@ -292,11 +840,167 @@ public sealed class InputManager
         }
     }
 
+    private bool TryHandlePanelScrollbarPointerDown(FormigaPage page, float x, float y)
+    {
+        for (int i = page.Views.Count - 1; i >= 0; i--)
+        {
+            if (page.Views[i] is FormigaPanel panel && TryHandleScrollbarInPanel(panel, x, y))
+                return true;
+        }
+
+        return false;
+    }
+
+    private bool TryHandleScrollbarInPanel(FormigaPanel panel, float x, float y)
+    {
+        if (panel.IsDisposed || !panel.IsVisible || !panel.Bounds.Contains(x, y))
+            return false;
+
+        // Testa primeiro painéis filhos aninhados
+        if (panel.GetViewportRect().Contains(x, y))
+        {
+            float cx = x + panel.ScrollX;
+            float cy = y + panel.ScrollY;
+            for (int i = panel.Children.Count - 1; i >= 0; i--)
+            {
+                if (panel.Children[i] is FormigaPanel childPanel && TryHandleScrollbarInPanel(childPanel, cx, cy))
+                    return true;
+            }
+        }
+
+        if (panel.HasVerticalScrollbar && panel.GetVerticalScrollbarTrackRect().Contains(x, y))
+        {
+            RectF thumb = panel.GetVerticalScrollbarThumbRect();
+            if (thumb.Contains(x, y))
+            {
+                State.DraggingScrollbarPanel = panel;
+                State.DraggingHorizontalScrollbar = false;
+                State.ScrollbarDragStartPointer = y;
+                State.ScrollbarDragStartScroll = panel.ScrollY;
+            }
+            else
+            {
+                float pageJump = panel.GetViewportRect().Height * 0.75f;
+                panel.ScrollBy(0f, y < thumb.Y ? -pageJump : pageJump);
+            }
+            return true;
+        }
+
+        if (panel.HasHorizontalScrollbar && panel.GetHorizontalScrollbarTrackRect().Contains(x, y))
+        {
+            RectF thumb = panel.GetHorizontalScrollbarThumbRect();
+            if (thumb.Contains(x, y))
+            {
+                State.DraggingScrollbarPanel = panel;
+                State.DraggingHorizontalScrollbar = true;
+                State.ScrollbarDragStartPointer = x;
+                State.ScrollbarDragStartScroll = panel.ScrollX;
+            }
+            else
+            {
+                float pageJump = panel.GetViewportRect().Width * 0.75f;
+                panel.ScrollBy(x < thumb.X ? -pageJump : pageJump, 0f);
+            }
+            return true;
+        }
+
+        return false;
+    }
+
+    private void UpdateScrollbarDrag(FormigaPanel panel, float screenX, float screenY)
+    {
+        if (State.DraggingHorizontalScrollbar)
+        {
+            RectF track = panel.GetHorizontalScrollbarTrackRect();
+            RectF thumb = panel.GetHorizontalScrollbarThumbRect();
+            float travel = Math.Max(1f, track.Width - 4f - thumb.Width);
+            float delta = screenX - State.ScrollbarDragStartPointer;
+            panel.ScrollX = State.ScrollbarDragStartScroll + (delta / travel) * panel.MaxScrollX;
+        }
+        else
+        {
+            RectF track = panel.GetVerticalScrollbarTrackRect();
+            RectF thumb = panel.GetVerticalScrollbarThumbRect();
+            float travel = Math.Max(1f, track.Height - 4f - thumb.Height);
+            float delta = screenY - State.ScrollbarDragStartPointer;
+            panel.ScrollY = State.ScrollbarDragStartScroll + (delta / travel) * panel.MaxScrollY;
+        }
+    }
+
+    private static void UpdatePanelScrollbarHover(FormigaPage page, float x, float y)
+    {
+        foreach (FormigaView view in page.EnumerateAllViews())
+        {
+            if (view is FormigaPanel panel)
+            {
+                PointF local = ScreenToContent(panel, x, y);
+                bool vHover = panel.HasVerticalScrollbar && panel.GetVerticalScrollbarTrackRect().Contains(local);
+                bool hHover = panel.HasHorizontalScrollbar && panel.GetHorizontalScrollbarTrackRect().Contains(local);
+                if (panel.IsVerticalScrollbarHovered != vHover || panel.IsHorizontalScrollbarHovered != hHover)
+                {
+                    panel.IsVerticalScrollbarHovered = vHover;
+                    panel.IsHorizontalScrollbarHovered = hHover;
+                    panel.Invalidate();
+                }
+            }
+        }
+
+        foreach (FormigaPage child in page.ChildPages)
+        {
+            if (child.IsEmbeddedChild && !child.IsClosed)
+                UpdatePanelScrollbarHover(child, x, y);
+        }
+    }
+
+    private static void UpdateSubControlHover(FormigaPage rootPage, FormigaView? hitView, float x, float y)
+    {
+        foreach (FormigaPage page in EnumerateVisiblePages(rootPage))
+        {
+            foreach (FormigaView view in page.EnumerateAllViews())
+            {
+                if (view is FormigaMenuBar mb)
+                {
+                    int nextTop = ReferenceEquals(hitView, mb)
+                        ? mb.HitTestTopItem(ScreenToContent(mb, x, y).X, ScreenToContent(mb, x, y).Y)
+                        : -1;
+                    if (mb.HoveredTopIndex != nextTop)
+                    {
+                        mb.HoveredTopIndex = nextTop;
+                        mb.Invalidate();
+                    }
+                }
+                else if (view is FormigaToolBar tb)
+                {
+                    int nextItem = ReferenceEquals(hitView, tb)
+                        ? tb.HitTestItem(ScreenToContent(tb, x, y).X, ScreenToContent(tb, x, y).Y)
+                        : -1;
+                    if (tb.HoveredItemIndex != nextItem)
+                    {
+                        tb.HoveredItemIndex = nextItem;
+                        tb.Invalidate();
+                    }
+                }
+            }
+        }
+    }
+
+    private static IEnumerable<FormigaPage> EnumerateVisiblePages(FormigaPage root)
+    {
+        yield return root;
+        foreach (FormigaPage child in root.ChildPages)
+        {
+            if (child.IsEmbeddedChild && !child.IsClosed)
+            {
+                foreach (FormigaPage sub in EnumerateVisiblePages(child))
+                    yield return sub;
+            }
+        }
+    }
+
     private FormigaView? HitTestView(FormigaPage page, float x, float y)
     {
         float titleH = _themeManager.CurrentTheme.TitleBarHeight;
 
-        // Janelas internas no topo consomem o hit-test antes do conteúdo do pai
         for (int i = page.ChildPages.Count - 1; i >= 0; i--)
         {
             FormigaPage child = page.ChildPages[i];
@@ -321,11 +1025,124 @@ public sealed class InputManager
         for (int i = page.Views.Count - 1; i >= 0; i--)
         {
             FormigaView view = page.Views[i];
-            if (view.HitTest(x, y))
-                return view;
+            FormigaView? hit = HitTestViewRecursive(view, x, y);
+            if (hit is not null)
+                return hit;
         }
 
         return null;
+    }
+
+    private static FormigaView? HitTestViewRecursive(FormigaView view, float x, float y)
+    {
+        if (view.IsDisposed || !view.IsVisible)
+            return null;
+
+        if (view is FormigaPanel panel)
+        {
+            if (!panel.Bounds.Contains(x, y) && panel.ClipsContent)
+                return null;
+
+            bool insideViewport = !panel.ClipsContent || panel.GetViewportRect().Contains(x, y);
+            if (insideViewport && panel.Children.Count > 0)
+            {
+                float cx = x + panel.ScrollX;
+                float cy = y + panel.ScrollY;
+                for (int i = panel.Children.Count - 1; i >= 0; i--)
+                {
+                    FormigaView? childHit = HitTestViewRecursive(panel.Children[i], cx, cy);
+                    if (childHit is not null)
+                        return childHit;
+                }
+            }
+
+            return panel.Bounds.Contains(x, y) ? panel : null;
+        }
+
+        return view.HitTest(x, y) ? view : null;
+    }
+
+    private FormigaPanel? FindScrollablePanelAt(FormigaPage page, float x, float y)
+    {
+        FormigaPage targetPage = FindTargetPageAt(page, x, y);
+        for (int i = targetPage.Views.Count - 1; i >= 0; i--)
+        {
+            if (targetPage.Views[i] is FormigaPanel panel)
+            {
+                FormigaPanel? found = FindScrollablePanelRecursive(panel, x, y);
+                if (found is not null)
+                    return found;
+            }
+        }
+
+        return null;
+    }
+
+    private static FormigaPanel? FindScrollablePanelRecursive(FormigaPanel panel, float x, float y)
+    {
+        if (panel.IsDisposed || !panel.IsVisible || !panel.Bounds.Contains(x, y))
+            return null;
+
+        float cx = x + panel.ScrollX;
+        float cy = y + panel.ScrollY;
+        for (int i = panel.Children.Count - 1; i >= 0; i--)
+        {
+            if (panel.Children[i] is FormigaPanel childPanel)
+            {
+                FormigaPanel? found = FindScrollablePanelRecursive(childPanel, cx, cy);
+                if (found is not null)
+                    return found;
+            }
+        }
+
+        return (panel.MaxScrollX > 0f || panel.MaxScrollY > 0f) ? panel : null;
+    }
+
+    private FormigaPage FindTargetPageAt(FormigaPage page, float x, float y)
+    {
+        float titleH = _themeManager.CurrentTheme.TitleBarHeight;
+        for (int i = page.ChildPages.Count - 1; i >= 0; i--)
+        {
+            FormigaPage child = page.ChildPages[i];
+            if (!child.IsEmbeddedChild || child.IsClosed)
+                continue;
+
+            if (child.GetOuterBounds(titleH).Contains(x, y))
+                return FindTargetPageAt(child, x, y);
+        }
+
+        return page;
+    }
+
+    private static FormigaContextMenu? ResolveContextMenu(FormigaPage rootPage, FormigaPage targetPage, FormigaView? hitView)
+    {
+        if (hitView?.ContextMenu is not null)
+            return hitView.ContextMenu;
+
+        FormigaPanel? panel = hitView?.ParentPanel;
+        while (panel is not null)
+        {
+            if (panel.ContextMenu is not null)
+                return panel.ContextMenu;
+            panel = panel.ParentPanel;
+        }
+
+        return targetPage.ContextMenu ?? rootPage.ContextMenu;
+    }
+
+    private static PointF ScreenToContent(FormigaView view, float screenX, float screenY)
+    {
+        float cx = screenX;
+        float cy = screenY;
+        FormigaPanel? panel = view.ParentPanel;
+        while (panel is not null)
+        {
+            cx += panel.ScrollX;
+            cy += panel.ScrollY;
+            panel = panel.ParentPanel;
+        }
+
+        return new PointF(cx, cy);
     }
 
     private void UpdateHover(FormigaView? newHovered, PointF pointer)
@@ -373,7 +1190,7 @@ public sealed class InputManager
     private void CycleFocus(FormigaPage rootPage)
     {
         FormigaPage activePage = GetTopMostEmbeddedPage(rootPage) ?? rootPage;
-        List<FormigaView> focusables = activePage.Views
+        List<FormigaView> focusables = activePage.EnumerateAllViews()
             .Where(v => !v.IsDisposed && v.IsVisible && v.IsEnabled && v.CanFocus)
             .ToList();
 

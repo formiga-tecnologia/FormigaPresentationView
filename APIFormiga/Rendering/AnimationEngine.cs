@@ -61,7 +61,7 @@ public sealed class AnimationEngine
                 anyChanged = true;
             }
 
-            foreach (FormigaView view in page.Views)
+            foreach (FormigaView view in page.EnumerateAllViews())
             {
                 if (view.IsDisposed)
                     continue;

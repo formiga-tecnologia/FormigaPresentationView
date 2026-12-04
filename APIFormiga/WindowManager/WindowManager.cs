@@ -106,8 +106,8 @@ public sealed class WindowManager
         foreach (FormigaPage child in page.ChildPages.ToArray())
             DeletePage(child);
 
-        // Limpa eventos e estilos de todos os componentes da página
-        foreach (FormigaView view in page.Views.ToArray())
+        // Limpa eventos e estilos de todos os componentes da página (inclusive filhos de painéis)
+        foreach (FormigaView view in page.EnumerateAllViews().ToArray())
         {
             _eventManager.UnsubscribeAllForView(view.Id);
             _themeManager.RemoveStyle(view.Id);
@@ -141,11 +141,27 @@ public sealed class WindowManager
         _eventManager.UnsubscribeAllForView(view.Id);
         _themeManager.RemoveStyle(view.Id);
 
+        if (view is FormigaPanel panelToDelete)
+            CleanupPanelDescendants(panelToDelete);
+
         FormigaPage? owner = view.OwnerPage;
-        bool removed = owner?.RemoveView(view) ?? false;
+        bool removed = view.ParentPanel is not null
+            ? view.ParentPanel.RemoveChild(view)
+            : (owner?.RemoveView(view) ?? false);
         view.Dispose();
         owner?.MarkDirty();
         return removed;
+    }
+
+    private void CleanupPanelDescendants(FormigaPanel panel)
+    {
+        foreach (FormigaView child in panel.Children)
+        {
+            _eventManager.UnsubscribeAllForView(child.Id);
+            _themeManager.RemoveStyle(child.Id);
+            if (child is FormigaPanel subPanel)
+                CleanupPanelDescendants(subPanel);
+        }
     }
 
     /// <summary>Move uma janela interna mantendo-a estritamente dentro dos limites da janela pai.</summary>
@@ -247,6 +263,13 @@ public sealed class WindowManager
             if (view.IsDisposed) continue;
             SizeF? measured = view.Layout.AutoSize ? view.MeasureContent(theme) : null;
             view.Bounds = _layoutEngine.CalculateBounds(clientRect, view.Layout, measured);
+            if (view is FormigaPanel panel)
+                LayoutPanelChildren(panel, theme);
+        }
+
+        if (page.ActiveContextMenu is { IsOpen: true } cm)
+        {
+            cm.Bounds = cm.ComputeBounds(page.Width, page.Height);
         }
 
         page.NeedsLayout = false;
@@ -256,6 +279,27 @@ public sealed class WindowManager
             if (child.IsEmbeddedChild)
                 RecalculateLayout(child);
         }
+    }
+
+    private void LayoutPanelChildren(FormigaPanel panel, FormigaTheme theme)
+    {
+        RectF innerRect = new(
+            panel.Bounds.X + panel.Layout.Padding.Left,
+            panel.Bounds.Y + panel.Layout.Padding.Top,
+            Math.Max(0f, panel.Bounds.Width - panel.Layout.Padding.Horizontal),
+            Math.Max(0f, panel.Bounds.Height - panel.Layout.Padding.Vertical));
+
+        foreach (FormigaView child in panel.Children)
+        {
+            if (child.IsDisposed) continue;
+            child.OwnerPage = panel.OwnerPage;
+            SizeF? measured = child.Layout.AutoSize ? child.MeasureContent(theme) : null;
+            child.Bounds = _layoutEngine.CalculateBounds(innerRect, child.Layout, measured);
+            if (child is FormigaPanel subPanel)
+                LayoutPanelChildren(subPanel, theme);
+        }
+
+        panel.UpdateScrollMetrics();
     }
 
     /// <summary>Força recálculo de layout e marca todas as janelas abertas para redesenho imediato.</summary>

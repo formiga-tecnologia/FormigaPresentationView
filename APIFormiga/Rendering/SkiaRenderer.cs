@@ -11,7 +11,7 @@ namespace FormigaPresentationView.APIFormiga.Rendering;
 /// Desenha janelas principais, janelas internas (MDI) com visual inspirado em macOS Mojave
 /// ou Windows Vista Aero, bordas arredondadas, sombras, transparências, animações e componentes.
 /// </summary>
-public sealed class SkiaRenderer : IDisposable
+public sealed partial class SkiaRenderer : IDisposable
 {
     private readonly Dictionary<(string Family, bool Bold), SKTypeface> _typefaceCache = new();
 
@@ -43,11 +43,20 @@ public sealed class SkiaRenderer : IDisposable
             }
         }
 
+        // 2.5. Sobreposições (dropdowns de MenuBar, ComboBox e tooltips de ToolBar) da janela raiz
+        DrawPageOverlays(canvas, rootPage, context);
+
         // 3. Janelas secundárias internas (Outside = false) em ordem Z
         foreach (FormigaPage child in rootPage.ChildPages)
         {
             if (child.IsEmbeddedChild && !child.IsClosed)
                 DrawEmbeddedWindow(canvas, rootPage, child, context);
+        }
+
+        // 4. Menu de contexto flutuante (botão direito do mouse) sempre no topo
+        if (rootPage.ActiveContextMenu is { IsOpen: true } activeMenu)
+        {
+            DrawContextMenu(canvas, activeMenu, context);
         }
 
         canvas.Restore();
@@ -165,6 +174,9 @@ public sealed class SkiaRenderer : IDisposable
                         DrawDevModeOverlay(canvas, view, context);
                 }
             }
+
+            // Sobreposições da janela interna (dropdowns de MenuBar, ComboBox e tooltips)
+            DrawPageOverlays(canvas, child, context);
 
             // Suporta janelas filhas aninhadas dentro de janelas filhas
             foreach (FormigaPage grandChild in child.ChildPages)
@@ -395,6 +407,33 @@ public sealed class SkiaRenderer : IDisposable
             case FormigaText text:
                 DrawText(canvas, text, context);
                 break;
+            case FormigaMenuBar menuBar:
+                DrawMenuBar(canvas, menuBar, context);
+                break;
+            case FormigaToolBar toolBar:
+                DrawToolBar(canvas, toolBar, context);
+                break;
+            case FormigaCheckBox checkBox:
+                DrawCheckBox(canvas, checkBox, context);
+                break;
+            case FormigaRadioButton radioButton:
+                DrawRadioButton(canvas, radioButton, context);
+                break;
+            case FormigaComboBox comboBox:
+                DrawComboBox(canvas, comboBox, context);
+                break;
+            case FormigaInput input:
+                DrawInput(canvas, input, context);
+                break;
+            case FormigaSlider slider:
+                DrawSlider(canvas, slider, context);
+                break;
+            case FormigaRichBox richBox:
+                DrawRichBox(canvas, richBox, context);
+                break;
+            case FormigaImage image:
+                DrawImage(canvas, image, context);
+                break;
         }
     }
 
@@ -487,7 +526,7 @@ public sealed class SkiaRenderer : IDisposable
         }
     }
 
-    private static void DrawPanel(SKCanvas canvas, FormigaPanel panel, RenderContext context)
+    private void DrawPanel(SKCanvas canvas, FormigaPanel panel, RenderContext context)
     {
         FormigaTheme theme = context.Theme;
         ViewStyle? style = context.ThemeManager.GetViewStyle(panel);
@@ -514,6 +553,48 @@ public sealed class SkiaRenderer : IDisposable
 
         using (var fillPaint = new SKPaint { Color = bg.ToSKColor(), IsAntialias = true })
             canvas.DrawRoundRect(rrect, fillPaint);
+
+        // Renderiza componentes filhos com recorte de viewport e deslocamento de scroll (Overflow X/Y)
+        if (panel.Children.Count > 0)
+        {
+            canvas.Save();
+            if (panel.ClipsContent)
+            {
+                RectF viewport = panel.GetViewportRect();
+                SKRect clipRect = ToSKRect(viewport);
+                if (radius > 0f && !panel.HasHorizontalScrollbar && !panel.HasVerticalScrollbar)
+                {
+                    using var clipRRect = new SKRoundRect(clipRect, radius, radius);
+                    canvas.ClipRoundRect(clipRRect, SKClipOperation.Intersect, true);
+                }
+                else
+                {
+                    canvas.ClipRect(clipRect, SKClipOperation.Intersect, true);
+                }
+            }
+
+            if (panel.ScrollX != 0f || panel.ScrollY != 0f)
+                canvas.Translate(-panel.ScrollX, -panel.ScrollY);
+
+            bool drawDevOverlays = context.DevModeEnabled && !(panel.OwnerPage?.IsDevToolWindow ?? false);
+            foreach (FormigaView child in panel.Children)
+            {
+                if (!child.IsDisposed && child.IsVisible)
+                {
+                    DrawView(canvas, child, context);
+                    if (drawDevOverlays)
+                        DrawDevModeOverlay(canvas, child, context);
+                }
+            }
+
+            canvas.Restore();
+        }
+
+        // Desenha barras de rolagem X e Y quando ativas
+        if (panel.HasVerticalScrollbar || panel.HasHorizontalScrollbar)
+        {
+            DrawPanelScrollbars(canvas, panel, theme);
+        }
 
         using (var borderPaint = new SKPaint
         {

@@ -1,6 +1,7 @@
 using FormigaPresentationView.APIFormiga.Application;
 using FormigaPresentationView.APIFormiga.Components;
 using FormigaPresentationView.APIFormiga.Events;
+using FormigaPresentationView.APIFormiga.ThemeManager;
 using FormigaPresentationView.APIFormiga.WindowManager;
 using FormigaPresentationView.app.Event;
 using FormigaPresentationView.app.View;
@@ -9,7 +10,8 @@ namespace FormigaPresentationView.app.Page;
 
 /// <summary>
 /// Janela principal da aplicação de amostra.
-/// Exibe "Hello World" e o botão "Say HI", além de um seletor de tema em tempo de execução.
+/// Exibe menu superior, barra de ferramentas de ícones, menu de contexto (botão direito),
+/// o cartão "Hello World" com o botão "Say HI" e acesso direto à <see cref="ControlPage"/>.
 /// </summary>
 public static class MainPage
 {
@@ -18,8 +20,8 @@ public static class MainPage
         FormigaPage mainPage = api.CreatePage(new PageOptions
         {
             Title = "Formiga Presentation View — Hello World",
-            Width = 760,
-            Height = 480,
+            Width = 960,
+            Height = 640,
             DisplayMode = WindowDisplayMode.Normal,
             Resizable = true
         });
@@ -34,7 +36,7 @@ public static class MainPage
         FormigaText subtitle = GreetingViews.CreateSubtitleText(
             api,
             mainPage,
-            "Clique no botão abaixo para abrir a janela de saudação.",
+            "Clique no botão abaixo ou abra \"Controles\" no menu superior.",
             offsetY: -8f);
 
         // Botão principal "Say HI"
@@ -53,7 +55,7 @@ public static class MainPage
 
         api.OnEvent(sayHiButton, ViewEventType.OnHoverExit, _ =>
         {
-            subtitle.Text = "Clique no botão abaixo para abrir a janela de saudação.";
+            subtitle.Text = "Clique no botão abaixo ou abra \"Controles\" no menu superior.";
         });
 
         // Botão discreto para testar a troca dinâmica de temas (macOS Mojave / Windows Vista Aero)
@@ -63,6 +65,167 @@ public static class MainPage
             mainPage,
             $"Tema: {api.Application.ThemeManager.CurrentTheme.Name}",
             onClick: () => events.HandleCycleTheme(themeButton!, subtitle));
+
+        // Barra de ferramentas de ícones logo abaixo do menu superior
+        api.CreateToolBar(mainPage, new ToolBarOptions
+        {
+            Y = 30f,
+            Height = 40f,
+            Items =
+            [
+                new ToolBarItem
+                {
+                    Id = "openControls",
+                    Icon = "controls",
+                    Text = "ControlPage",
+                    ShowLabel = true,
+                    Tooltip = "Abrir ControlPage com todos os componentes",
+                    OnClick = () => events.HandleOpenControlPage(mainPage, outside: false)
+                },
+                new ToolBarItem
+                {
+                    Id = "sayHi",
+                    Icon = "new",
+                    Tooltip = "Abrir janela de saudação (Hello User)",
+                    OnClick = () => events.HandleSayHiClick(mainPage)
+                },
+                ToolBarItem.Separator(),
+                new ToolBarItem
+                {
+                    Id = "cycleTheme",
+                    Icon = "theme",
+                    Tooltip = "Alternar tema (Mojave Light / Vista Aero / Mojave Dark)",
+                    OnClick = () => events.HandleCycleTheme(themeButton!, subtitle)
+                },
+                new ToolBarItem
+                {
+                    Id = "info",
+                    Icon = "info",
+                    Tooltip = "Dica: clique com o botão direito para o Menu de Contexto",
+                    OnClick = () => subtitle.Text = "Clique com o botão direito ou abra Controles → ControlPage!"
+                }
+            ]
+        });
+
+        // Menu superior da aplicação (adicionado por último para priorizar sobreposição)
+        api.CreateMenuBar(mainPage, new MenuBarOptions
+        {
+            Y = 0f,
+            Height = 30f,
+            Items =
+            [
+                new MenuBarItem
+                {
+                    Text = "Arquivo",
+                    Options =
+                    [
+                        new MenuOption
+                        {
+                            Text = "Abrir ControlPage (Interna)",
+                            Icon = "controls",
+                            OnClick = () => events.HandleOpenControlPage(mainPage, outside: false)
+                        },
+                        new MenuOption
+                        {
+                            Text = "Abrir ControlPage (Janela Externa)",
+                            Icon = "open",
+                            OnClick = () => events.HandleOpenControlPage(mainPage, outside: true)
+                        },
+                        new MenuOption
+                        {
+                            Text = "Abrir Saudação (Say HI)",
+                            Icon = "new",
+                            OnClick = () => events.HandleSayHiClick(mainPage)
+                        },
+                        MenuOption.Separator(),
+                        new MenuOption
+                        {
+                            Text = "Sair",
+                            Icon = "trash",
+                            OnClick = () => api.StopApp()
+                        }
+                    ]
+                },
+                new MenuBarItem
+                {
+                    Text = "Controles",
+                    Options =
+                    [
+                        new MenuOption
+                        {
+                            Text = "Abrir ControlPage",
+                            Icon = "controls",
+                            OnClick = () => events.HandleOpenControlPage(mainPage, outside: false)
+                        },
+                        new MenuOption
+                        {
+                            Text = "ControlPage em Janela Externa",
+                            Icon = "open",
+                            OnClick = () => events.HandleOpenControlPage(mainPage, outside: true)
+                        }
+                    ]
+                },
+                new MenuBarItem
+                {
+                    Text = "Tema",
+                    Options =
+                    [
+                        new MenuOption
+                        {
+                            Text = "macOS Mojave Light",
+                            Icon = "theme",
+                            OnClick = () => events.HandleSelectTheme(ThemePreset.MacOsMojaveLight, themeButton, subtitle)
+                        },
+                        new MenuOption
+                        {
+                            Text = "Windows Vista Aero",
+                            Icon = "theme",
+                            OnClick = () => events.HandleSelectTheme(ThemePreset.WindowsVistaAero, themeButton, subtitle)
+                        },
+                        new MenuOption
+                        {
+                            Text = "macOS Mojave Dark",
+                            Icon = "theme",
+                            OnClick = () => events.HandleSelectTheme(ThemePreset.MacOsMojaveDark, themeButton, subtitle)
+                        }
+                    ]
+                }
+            ]
+        });
+
+        // Menu de contexto ao clicar com o botão direito do mouse na janela principal
+        api.CreateContextMenu(mainPage, new ContextMenuOptions
+        {
+            Items =
+            [
+                new MenuOption
+                {
+                    Text = "Abrir ControlPage",
+                    Icon = "controls",
+                    OnClick = () => events.HandleOpenControlPage(mainPage, outside: false)
+                },
+                new MenuOption
+                {
+                    Text = "Abrir Saudação (Say HI)",
+                    Icon = "new",
+                    OnClick = () => events.HandleSayHiClick(mainPage)
+                },
+                MenuOption.Separator(),
+                new MenuOption
+                {
+                    Text = "Alternar Tema",
+                    Icon = "theme",
+                    OnClick = () => events.HandleCycleTheme(themeButton!, subtitle)
+                },
+                MenuOption.Separator(),
+                new MenuOption
+                {
+                    Text = "Sair",
+                    Icon = "trash",
+                    OnClick = () => api.StopApp()
+                }
+            ]
+        });
 
         return mainPage;
     }

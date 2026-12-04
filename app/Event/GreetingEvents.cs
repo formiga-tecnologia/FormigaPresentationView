@@ -21,11 +21,44 @@ public sealed class GreetingEvents
 
     private readonly FormigaAPI _api;
     private FormigaPage? _activeGreetingDialog;
+    private FormigaPage? _activeControlPage;
     private int _currentPresetIndex;
 
     public GreetingEvents(FormigaAPI api)
     {
         _api = api;
+    }
+
+    /// <summary>
+    /// Abre a página de demonstração completa de componentes (<see cref="ControlPage"/>).
+    /// </summary>
+    public FormigaPage HandleOpenControlPage(FormigaPage parentPage, bool outside = false)
+    {
+        if (_activeControlPage is not null && !_activeControlPage.IsClosed)
+        {
+            if (_activeControlPage.DisplayMode == WindowDisplayMode.Minimized)
+                _activeControlPage.DisplayMode = WindowDisplayMode.Normal;
+
+            _api.UpdateView();
+            return _activeControlPage;
+        }
+
+        _activeControlPage = ControlPage.Create(_api, parentPage, outside);
+        return _activeControlPage;
+    }
+
+    /// <summary>Aplica diretamente um tema escolhido pelo menu.</summary>
+    public void HandleSelectTheme(ThemePreset preset, FormigaButton? themeButton, FormigaText? subtitleText)
+    {
+        _currentPresetIndex = Array.IndexOf(Presets, preset);
+        if (_currentPresetIndex < 0) _currentPresetIndex = 0;
+
+        _api.ThemeApp(preset);
+        FormigaTheme theme = _api.Application.ThemeManager.CurrentTheme;
+        if (subtitleText is not null && !subtitleText.IsDisposed)
+            subtitleText.FontColor = theme.MutedTextColor;
+        if (themeButton is not null && !themeButton.IsDisposed)
+            themeButton.Text = $"Tema: {theme.Name}";
     }
 
     /// <summary>

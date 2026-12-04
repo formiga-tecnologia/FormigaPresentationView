@@ -338,6 +338,16 @@ public sealed partial class DevModeManager
         {
             FormigaButton b => $"Button \"{Truncate(b.Text, 24)}\"{customName}",
             FormigaText t => $"Text \"{Truncate(t.Text, 24)}\"{customName}",
+            FormigaMenuBar => $"MenuBar{customName}",
+            FormigaToolBar => $"ToolBar{customName}",
+            FormigaCheckBox cb => $"CheckBox \"{Truncate(cb.Text, 22)}\"{customName}",
+            FormigaRadioButton rb => $"RadioButton \"{Truncate(rb.Text, 22)}\"{customName}",
+            FormigaComboBox c => $"ComboBox ({c.Items.Count} itens){customName}",
+            FormigaTextBox tb => $"TextBox \"{Truncate(tb.Value, 20)}\"{customName}",
+            FormigaInput inp => $"Input[{inp.InputType}]{customName}",
+            FormigaSlider sl => $"Slider ({sl.Min:0}..{sl.Max:0}){customName}",
+            FormigaRichBox => $"RichBox{customName}",
+            FormigaImage img => $"Image ({img.NaturalWidth}×{img.NaturalHeight}){customName}",
             FormigaPanel => $"Panel{customName}",
             _ => $"{view.GetType().Name}{customName}"
         };

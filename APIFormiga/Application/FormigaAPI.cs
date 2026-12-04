@@ -201,6 +201,208 @@ public sealed class FormigaAPI : IDisposable
     }
 
     /// <summary>
+    /// Cria e adiciona um painel com opções avançadas, incluindo suporte a Overflow X e Y com barras de rolagem.
+    /// </summary>
+    public FormigaPanel CreatePanel(FormigaPage page, PanelOptions options, FormigaPanel? parentPanel = null)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(options);
+
+        var panel = new FormigaPanel(options);
+        AttachView(page, panel, parentPanel);
+        return panel;
+    }
+
+    /// <summary>Insere (ou move) um componente existente para dentro de um <see cref="FormigaPanel"/>.</summary>
+    public T AddToPanel<T>(FormigaPanel panel, T child) where T : FormigaView
+    {
+        ArgumentNullException.ThrowIfNull(panel);
+        ArgumentNullException.ThrowIfNull(child);
+
+        panel.AddChild(child);
+        if (panel.OwnerPage is not null)
+        {
+            Application.WindowManager.RecalculateLayout(panel.OwnerPage);
+            if (!panel.OwnerPage.IsDevToolWindow)
+                Application.DevModeManager.NotifySceneStructureChanged();
+        }
+
+        return child;
+    }
+
+    /// <summary>
+    /// Cria e adiciona uma barra de menu superior com itens clicáveis que expandem opções individuais abaixo.
+    /// </summary>
+    public FormigaMenuBar CreateMenuBar(FormigaPage page, MenuBarOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(options);
+
+        var menuBar = new FormigaMenuBar(options);
+        AttachView(page, menuBar, parentPanel: null);
+        return menuBar;
+    }
+
+    /// <summary>
+    /// Cria e adiciona uma barra de ferramentas com ícones clicáveis que executam ações.
+    /// </summary>
+    public FormigaToolBar CreateToolBar(FormigaPage page, ToolBarOptions options, FormigaPanel? parentPanel = null)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(options);
+
+        var toolBar = new FormigaToolBar(options);
+        AttachView(page, toolBar, parentPanel);
+        return toolBar;
+    }
+
+    /// <summary>
+    /// Cria e adiciona um botão de opção exclusiva (RadioButton) agrupado por <see cref="RadioButtonOptions.GroupName"/>.
+    /// </summary>
+    public FormigaRadioButton CreateRadioButton(FormigaPage page, RadioButtonOptions options, FormigaPanel? parentPanel = null)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(options);
+
+        var radio = new FormigaRadioButton(options);
+        AttachView(page, radio, parentPanel);
+        return radio;
+    }
+
+    /// <summary>
+    /// Cria e adiciona uma caixa de seleção booleana (CheckBox).
+    /// </summary>
+    public FormigaCheckBox CreateCheckBox(FormigaPage page, CheckBoxOptions options, FormigaPanel? parentPanel = null)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(options);
+
+        var checkBox = new FormigaCheckBox(options);
+        AttachView(page, checkBox, parentPanel);
+        return checkBox;
+    }
+
+    /// <summary>
+    /// Cria e adiciona uma caixa de combinação (ComboBox) com lista suspensa selecionável.
+    /// </summary>
+    public FormigaComboBox CreateComboBox(FormigaPage page, ComboBoxOptions options, FormigaPanel? parentPanel = null)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(options);
+
+        var comboBox = new FormigaComboBox(options);
+        AttachView(page, comboBox, parentPanel);
+        return comboBox;
+    }
+
+    /// <summary>
+    /// Cria e adiciona uma caixa de texto simples de linha única (<see cref="FormigaTextBox"/>).
+    /// </summary>
+    public FormigaTextBox CreateTextBox(FormigaPage page, InputOptions options, FormigaPanel? parentPanel = null)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(options);
+
+        var textBox = new FormigaTextBox(options);
+        AttachView(page, textBox, parentPanel);
+        return textBox;
+    }
+
+    /// <summary>
+    /// Cria e adiciona um campo de entrada (<see cref="FormigaInput"/>) nos modos Texto, Numérico, Data ou Senha.
+    /// </summary>
+    public FormigaInput CreateInput(FormigaPage page, InputOptions options, FormigaPanel? parentPanel = null)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(options);
+
+        var input = new FormigaInput(options);
+        AttachView(page, input, parentPanel);
+        return input;
+    }
+
+    /// <summary>
+    /// Cria e adiciona um controlador deslizante/numérico (padrão 1 a 10).
+    /// </summary>
+    public FormigaSlider CreateSlider(FormigaPage page, SliderOptions options, FormigaPanel? parentPanel = null)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(options);
+
+        var slider = new FormigaSlider(options);
+        AttachView(page, slider, parentPanel);
+        return slider;
+    }
+
+    /// <summary>
+    /// Cria e adiciona um campo de texto prolongado multilinha (<see cref="FormigaRichBox"/>).
+    /// </summary>
+    public FormigaRichBox CreateRichBox(FormigaPage page, RichBoxOptions options, FormigaPanel? parentPanel = null)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(options);
+
+        var richBox = new FormigaRichBox(options);
+        AttachView(page, richBox, parentPanel);
+        return richBox;
+    }
+
+    /// <summary>
+    /// Cria e adiciona um componente de imagem com suporte a .png e .jpg/.jpeg controlando largura, altura, escala e bordas.
+    /// </summary>
+    public FormigaImage CreateImage(FormigaPage page, ImageOptions options, FormigaPanel? parentPanel = null)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(options);
+
+        var image = new FormigaImage(options);
+        AttachView(page, image, parentPanel);
+        return image;
+    }
+
+    /// <summary>
+    /// Cria e vincula um menu de contexto (botão direito do mouse) a uma janela (<see cref="FormigaPage"/>).
+    /// </summary>
+    public FormigaContextMenu CreateContextMenu(FormigaPage page, ContextMenuOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(options);
+
+        var menu = new FormigaContextMenu(options);
+        page.ContextMenu = menu;
+        return menu;
+    }
+
+    /// <summary>
+    /// Cria e vincula um menu de contexto (botão direito do mouse) a um componente específico (<see cref="FormigaView"/>).
+    /// </summary>
+    public FormigaContextMenu CreateContextMenu(FormigaView view, ContextMenuOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(options);
+
+        var menu = new FormigaContextMenu(options);
+        view.ContextMenu = menu;
+        return menu;
+    }
+
+    private void AttachView(FormigaPage page, FormigaView view, FormigaPanel? parentPanel)
+    {
+        if (parentPanel is not null)
+        {
+            parentPanel.AddChild(view);
+        }
+        else
+        {
+            page.AddView(view);
+        }
+
+        Application.WindowManager.RecalculateLayout(page);
+        if (!page.IsDevToolWindow)
+            Application.DevModeManager.NotifySceneStructureChanged();
+    }
+
+    /// <summary>
     /// Registra um evento (OnClick, OnHover, OnFocus, etc.) em uma view existente.
     /// Retorna o ID da assinatura para remoção opcional.
     /// </summary>

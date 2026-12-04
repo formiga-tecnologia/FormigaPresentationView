@@ -67,13 +67,139 @@ FormigaText text = api.CreateText(page, new TextOptions
 ```
 Cria um novo texto estatico em tela, que pode ser modificado com as seguintes configurações: tamanho da fonte, cor da fonte, alinhamento do texto, e posição na tela.
 
-## CreatePanel (`FormigaAPI.CreatePanel`)
+## CreatePanel / AddToPanel (`FormigaAPI.CreatePanel` / `FormigaAPI.AddToPanel`)
 ```csharp
-FormigaPanel panel = api.CreatePanel(page, width: 420, height: 240,
-    horizontalAlignment: HorizontalAlignment.Center,
-    verticalAlignment: VerticalAlignment.Center);
+FormigaPanel panel = api.CreatePanel(page, new PanelOptions
+{
+    X = 16, Y = 80, Width = 400, Height = 200,
+    OverflowX = OverflowMode.Auto,
+    OverflowY = OverflowMode.Auto
+});
+api.AddToPanel(panel, button);
 ```
-Cria um painel/cartão decorativo com suporte a bordas arredondadas, sombra e transparência.
+Cria um painel/cartão decorativo ou contêiner rolável com suporte a bordas arredondadas, sombra, transparência, hospedagem de filhos e Overflow X/Y com barras de rolagem interativas (`Visible`, `Hidden`, `Auto`, `Scroll`).
+
+## CreateMenuBar (`FormigaAPI.CreateMenuBar`)
+```csharp
+FormigaMenuBar menuBar = api.CreateMenuBar(page, new MenuBarOptions
+{
+    Items =
+    [
+        new MenuBarItem
+        {
+            Text = "Controles",
+            Options =
+            [
+                new MenuOption { Text = "Abrir ControlPage", OnClick = () => ControlPage.Create(api, page) }
+            ]
+        }
+    ]
+});
+```
+Cria uma barra de menu superior com textos clicáveis que expandem opções individuais em lista suspensa abaixo.
+
+## CreateToolBar (`FormigaAPI.CreateToolBar`)
+```csharp
+FormigaToolBar toolBar = api.CreateToolBar(page, new ToolBarOptions
+{
+    Y = 30,
+    Items =
+    [
+        new ToolBarItem { Icon = "controls", Tooltip = "Abrir ControlPage", OnClick = () => { /* ação */ } },
+        ToolBarItem.Separator(),
+        new ToolBarItem { Icon = "theme", Tooltip = "Alternar Tema", OnClick = () => { /* ação */ } }
+    ]
+});
+```
+Cria uma barra de ferramentas de ícones vetoriais clicáveis com tooltip e execução imediata de ações.
+
+## CreateRadioButton (`FormigaAPI.CreateRadioButton`)
+```csharp
+FormigaRadioButton rb = api.CreateRadioButton(page, new RadioButtonOptions
+{
+    Text = "Médio", GroupName = "tamanho", IsChecked = true,
+    OnChanged = selected => { /* ação */ }
+});
+```
+Cria um botão de opção exclusiva (RadioButton) agrupado por `GroupName`.
+
+## CreateCheckBox (`FormigaAPI.CreateCheckBox`)
+```csharp
+FormigaCheckBox cb = api.CreateCheckBox(page, new CheckBoxOptions
+{
+    Text = "Ativar notificações", IsChecked = true,
+    OnChanged = isChecked => { /* ação */ }
+});
+```
+Cria uma caixa de seleção booleana (CheckBox) com evento `OnChanged`.
+
+## CreateComboBox (`FormigaAPI.CreateComboBox`)
+```csharp
+FormigaComboBox combo = api.CreateComboBox(page, new ComboBoxOptions
+{
+    Items = ["Opção 1", "Opção 2", "Opção 3"],
+    SelectedIndex = 0,
+    OnSelectionChanged = (index, item) => { /* ação */ }
+});
+```
+Cria uma caixa de combinação (ComboBox) com lista suspensa selecionável.
+
+## CreateTextBox / CreateInput (`FormigaAPI.CreateTextBox` / `FormigaAPI.CreateInput`)
+```csharp
+FormigaTextBox textBox = api.CreateTextBox(page, new InputOptions { Placeholder = "Nome..." });
+FormigaInput numInput = api.CreateInput(page, new InputOptions { InputType = InputType.Numeric, Value = "42" });
+FormigaInput dateInput = api.CreateInput(page, new InputOptions { InputType = InputType.Date, Value = "04/12/2026" });
+FormigaInput passInput = api.CreateInput(page, new InputOptions { InputType = InputType.Password, ShowPasswordToggle = true });
+```
+Cria caixa de texto e campos de entrada nos modos `Text`, `Numeric` (com validação e botões de passo), `Date` (`DD/MM/AAAA`) e `Password` (mascarado com opção de revelar senha).
+
+## CreateSlider (`FormigaAPI.CreateSlider`)
+```csharp
+FormigaSlider slider = api.CreateSlider(page, new SliderOptions
+{
+    Label = "Controlador (1 a 10)", Min = 1, Max = 10, Step = 1, Value = 5,
+    OnValueChanged = value => { /* ação */ }
+});
+```
+Cria um controlador deslizante/numérico configurável (padrão de 1 a 10) com marcas de passo, botões `−`/`+` e arraste pelo mouse.
+
+## CreateRichBox (`FormigaAPI.CreateRichBox`)
+```csharp
+FormigaRichBox richBox = api.CreateRichBox(page, new RichBoxOptions
+{
+    Width = 360, Height = 120,
+    Text = "Campo prolongado multilinha...",
+    OnTextChanged = text => { /* ação */ }
+});
+```
+Cria um campo de texto prolongado multilinha com quebra de linha, edição completa por teclado e rolagem vertical automática.
+
+## CreateImage (`FormigaAPI.CreateImage`)
+```csharp
+FormigaImage img = api.CreateImage(page, new ImageOptions
+{
+    SourcePath = "app/Assets/formiga_badge.png", // suporta .png, .jpg, .jpeg
+    Width = 160, Height = 120,
+    ScaleMode = ImageScaleMode.Contain,
+    CornerRadius = 10f
+});
+img.SetSize(200, 150);
+```
+Insere imagens `.png`, `.jpg` e `.jpeg` com controle dinâmico de largura, altura, modo de escala (`Contain`, `Cover`, `Stretch`, `None`), opacidade, rotação e bordas.
+
+## CreateContextMenu (`FormigaAPI.CreateContextMenu`)
+```csharp
+api.CreateContextMenu(page, new ContextMenuOptions
+{
+    Items =
+    [
+        new MenuOption { Text = "Abrir ControlPage", OnClick = () => { /* ação */ } },
+        MenuOption.Separator(),
+        new MenuOption { Text = "Sair", OnClick = () => api.StopApp() }
+    ]
+});
+```
+Cria e vincula um menu de contexto flutuante exibido ao clicar com o botão direito do mouse sobre uma página (`FormigaPage`) ou componente específico (`FormigaView`).
 
 ## OnEvent (`FormigaAPI.OnEvent`)
 ```csharp
