@@ -746,6 +746,25 @@ public sealed partial class SkiaRenderer
         }
 
         float scrollX = caretOffsetX > textAreaW - 6f ? caretOffsetX - (textAreaW - 6f) : 0f;
+        input.LastRenderScrollX = scrollX;
+
+        // Destaque visual da seleção de texto (mouse ou teclado)
+        if (!isEmpty && input.HasSelection)
+        {
+            int selStart = Math.Clamp(input.SelectionStart, 0, displayText.Length);
+            int selEnd = Math.Clamp(input.SelectionEnd, selStart, displayText.Length);
+            if (selEnd > selStart)
+            {
+                float x1 = textLeft + font.MeasureText(displayText[..selStart]) - scrollX;
+                float x2 = textLeft + font.MeasureText(displayText[..selEnd]) - scrollX;
+                using var selPaint = new SKPaint
+                {
+                    Color = theme.AccentColor.WithAlpha(90).ToSKColor(),
+                    IsAntialias = true
+                };
+                canvas.DrawRect(new SKRect(x1, rect.Top + 5f, x2, rect.Bottom - 5f), selPaint);
+            }
+        }
 
         using (var textPaint = new SKPaint { Color = textColor.ToSKColor(), IsAntialias = true })
             canvas.DrawText(isEmpty ? input.Placeholder : displayText, textLeft - scrollX, baselineY, SKTextAlign.Left, font, textPaint);
@@ -1002,14 +1021,16 @@ public sealed partial class SkiaRenderer
 
         const float padX = 10f;
         const float padY = 8f;
-        float contentW = Math.Max(20f, rect.Width - padX * 2f - 8f);
+        float contentW = Math.Max(20f, rect.Width - padX * 2f - 12f);
         float contentH = Math.Max(20f, rect.Height - padY * 2f);
 
         bool isEmpty = string.IsNullOrEmpty(richBox.Text);
         string source = isEmpty ? richBox.Placeholder : richBox.Text;
-        List<(string Line, int StartIdx, int EndIdx)> wrapped = WrapRichTextLines(source, font, contentW);
+        List<(string Line, int StartIdx, int EndIdx)> wrapped = FormigaRichBox.WrapLines(source, font, contentW);
 
         float totalTextH = Math.Max(lineHeight, wrapped.Count * lineHeight);
+        richBox.LastTotalTextHeight = totalTextH;
+        richBox.LastContentHeight = contentH;
         float maxScroll = Math.Max(0f, totalTextH - contentH);
         float scrollY = Math.Clamp(richBox.ScrollY, 0f, maxScroll);
 
@@ -1018,7 +1039,7 @@ public sealed partial class SkiaRenderer
             : (richBox.FontColor ?? style?.ForegroundColor ?? theme.TextColor);
 
         canvas.Save();
-        canvas.ClipRect(new SKRect(rect.Left + padX - 2f, rect.Top + padY - 2f, rect.Right - padX, rect.Bottom - padY + 2f));
+        canvas.ClipRect(new SKRect(rect.Left + padX - 2f, rect.Top + padY - 2f, rect.Right - padX - 4f, rect.Bottom - padY + 2f));
 
         using var textPaint = new SKPaint { Color = textColor.ToSKColor(), IsAntialias = true };
 
@@ -1027,6 +1048,28 @@ public sealed partial class SkiaRenderer
             float lineTop = rect.Top + padY + (i * lineHeight) - scrollY;
             if (lineTop + lineHeight < rect.Top || lineTop > rect.Bottom)
                 continue;
+
+            // Destaque de seleção multilinha no RichBox
+            if (!isEmpty && richBox.HasSelection)
+            {
+                int lineStart = wrapped[i].StartIdx;
+                int lineEnd = wrapped[i].EndIdx;
+                int ovStart = Math.Max(richBox.SelectionStart, lineStart);
+                int ovEnd = Math.Min(richBox.SelectionEnd, lineEnd);
+                if (ovEnd > ovStart)
+                {
+                    int localS = Math.Clamp(ovStart - lineStart, 0, wrapped[i].Line.Length);
+                    int localE = Math.Clamp(ovEnd - lineStart, localS, wrapped[i].Line.Length);
+                    float x1 = rect.Left + padX + font.MeasureText(wrapped[i].Line[..localS]);
+                    float x2 = rect.Left + padX + font.MeasureText(wrapped[i].Line[..localE]);
+                    using var selPaint = new SKPaint
+                    {
+                        Color = theme.AccentColor.WithAlpha(90).ToSKColor(),
+                        IsAntialias = true
+                    };
+                    canvas.DrawRect(new SKRect(x1, lineTop, Math.Max(x1 + 4f, x2), lineTop + lineHeight - 2f), selPaint);
+                }
+            }
 
             float baselineY = lineTop - m.Ascent;
             canvas.DrawText(wrapped[i].Line, rect.Left + padX, baselineY, SKTextAlign.Left, font, textPaint);
@@ -1052,83 +1095,23 @@ public sealed partial class SkiaRenderer
 
         canvas.Restore();
 
-        // Indicador discreto de rolagem vertical quando o texto ultrapassa a altura da caixa
-        if (maxScroll > 0.5f)
+        // Barra de rolagem vertical arrastável quando o texto ultrapassa a altura da caixa
+        if (richBox.HasVerticalScrollbar)
         {
-            float trackH = rect.Height - 10f;
-            float thumbH = Math.Clamp(trackH * (contentH / totalTextH), 18f, trackH);
-            float thumbY = rect.Top + 5f + ((trackH - thumbH) * (scrollY / maxScroll));
-            var thumbRect = new SKRect(rect.Right - 7f, thumbY, rect.Right - 3f, thumbY + thumbH);
-            using var thumbRRect = new SKRoundRect(thumbRect, 2f, 2f);
-            using var thumbPaint = new SKPaint { Color = theme.MutedTextColor.WithAlpha(150).ToSKColor(), IsAntialias = true };
+            RectF track = richBox.GetVerticalScrollbarTrackRect();
+            RectF thumb = richBox.GetVerticalScrollbarThumbRect();
+            using var trackPaint = new SKPaint
+            {
+                Color = theme.IsDark ? new SKColor(32, 35, 42, 180) : new SKColor(232, 236, 244, 200),
+                IsAntialias = true
+            };
+            using var trackRRect = new SKRoundRect(ToSKRect(track), 4f, 4f);
+            canvas.DrawRoundRect(trackRRect, trackPaint);
+
+            using var thumbRRect = new SKRoundRect(ToSKRect(thumb), 3f, 3f);
+            using var thumbPaint = new SKPaint { Color = theme.MutedTextColor.WithAlpha(180).ToSKColor(), IsAntialias = true };
             canvas.DrawRoundRect(thumbRRect, thumbPaint);
         }
-    }
-
-    private static List<(string Line, int StartIdx, int EndIdx)> WrapRichTextLines(string text, SKFont font, float maxWidth)
-    {
-        var result = new List<(string, int, int)>();
-        if (string.IsNullOrEmpty(text))
-        {
-            result.Add((string.Empty, 0, 0));
-            return result;
-        }
-
-        int pos = 0;
-        while (pos <= text.Length)
-        {
-            int nextNewline = text.IndexOf('\n', pos);
-            int segEnd = nextNewline < 0 ? text.Length : nextNewline;
-            string paragraph = text[pos..segEnd];
-
-            if (paragraph.Length == 0)
-            {
-                result.Add((string.Empty, pos, pos));
-            }
-            else
-            {
-                int localStart = 0;
-                while (localStart < paragraph.Length)
-                {
-                    int localLen = paragraph.Length - localStart;
-                    string slice = paragraph.Substring(localStart, localLen);
-                    if (font.MeasureText(slice) <= maxWidth)
-                    {
-                        result.Add((slice, pos + localStart, pos + localStart + localLen));
-                        break;
-                    }
-
-                    // Encontra maior prefixo que cabe na largura
-                    int fit = 1;
-                    int lastSpace = -1;
-                    for (int k = 1; k <= localLen; k++)
-                    {
-                        if (paragraph[localStart + k - 1] == ' ')
-                            lastSpace = k;
-
-                        if (font.MeasureText(paragraph.Substring(localStart, k)) > maxWidth)
-                        {
-                            fit = Math.Max(1, k - 1);
-                            break;
-                        }
-                        fit = k;
-                    }
-
-                    if (lastSpace > 1 && lastSpace <= fit)
-                        fit = lastSpace;
-
-                    result.Add((paragraph.Substring(localStart, fit), pos + localStart, pos + localStart + fit));
-                    localStart += fit;
-                }
-            }
-
-            if (nextNewline < 0)
-                break;
-
-            pos = nextNewline + 1;
-        }
-
-        return result;
     }
 
     private void DrawImage(SKCanvas canvas, FormigaImage image, RenderContext context)

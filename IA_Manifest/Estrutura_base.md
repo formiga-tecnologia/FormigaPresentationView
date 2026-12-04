@@ -33,6 +33,7 @@ FormigaPage page = api.CreatePage(new PageOptions
     DisplayMode = WindowDisplayMode.Normal,
     BackgroundColor = FormigaColor.FromHex("#F4F6FA"),
     Outside = false,
+    Resize = true, // permite redimensionar pelas bordas e cantos (janelas nativas e internas)
     Parent = mainPage
 });
 ```
@@ -187,8 +188,9 @@ img.SetSize(200, 150);
 ```
 Insere imagens `.png`, `.jpg` e `.jpeg` com controle dinâmico de largura, altura, modo de escala (`Contain`, `Cover`, `Stretch`, `None`), opacidade, rotação e bordas.
 
-## CreateContextMenu (`FormigaAPI.CreateContextMenu`)
+## CreateContextMenu / OnRightClick / OnRightClickMenu (`FormigaAPI.CreateContextMenu` / `FormigaAPI.OnRightClick`)
 ```csharp
+// Menu de contexto da página
 api.CreateContextMenu(page, new ContextMenuOptions
 {
     Items =
@@ -198,8 +200,18 @@ api.CreateContextMenu(page, new ContextMenuOptions
         new MenuOption { Text = "Sair", OnClick = () => api.StopApp() }
     ]
 });
+
+// Menu personalizado exclusivo de um componente via evento OnRightClick
+api.OnRightClick(textBox, args =>
+{
+    args.ShowContextMenu(
+    [
+        new MenuOption { Text = "Selecionar Tudo", OnClick = () => textBox.SelectAll() },
+        new MenuOption { Text = "Limpar", OnClick = () => textBox.Value = "" }
+    ]);
+});
 ```
-Cria e vincula um menu de contexto flutuante exibido ao clicar com o botão direito do mouse sobre uma página (`FormigaPage`) ou componente específico (`FormigaView`).
+Cria e vincula um menu de contexto flutuante exibido ao clicar com o botão direito do mouse sobre uma página (`FormigaPage`) ou componente específico (`FormigaView`). Quando o componente clicado possuir um evento `OnRightClick` que chama `args.ShowContextMenu(...)` (ou um `ContextMenu` próprio), o menu personalizado daquele componente é exibido exclusivamente em vez do menu da página.
 
 ## OnEvent (`FormigaAPI.OnEvent`)
 ```csharp

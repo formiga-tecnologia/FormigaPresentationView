@@ -57,7 +57,8 @@ public sealed class FormigaAPI : IDisposable
         WindowDisplayMode displayMode = WindowDisplayMode.Normal,
         FormigaColor? backgroundColor = null,
         bool outside = false,
-        FormigaPage? parent = null)
+        FormigaPage? parent = null,
+        bool resize = true)
     {
         return CreatePage(new PageOptions
         {
@@ -67,7 +68,8 @@ public sealed class FormigaAPI : IDisposable
             DisplayMode = displayMode,
             BackgroundColor = backgroundColor,
             Outside = outside,
-            Parent = parent
+            Parent = parent,
+            Resize = resize
         });
     }
 
@@ -403,11 +405,32 @@ public sealed class FormigaAPI : IDisposable
     }
 
     /// <summary>
-    /// Registra um evento (OnClick, OnHover, OnFocus, etc.) em uma view existente.
+    /// Registra um evento (OnClick, OnRightClick, OnHover, OnFocus, etc.) em uma view existente.
     /// Retorna o ID da assinatura para remoção opcional.
     /// </summary>
     public Guid OnEvent(FormigaView view, ViewEventType eventType, Action<ViewEventArgs> handler) =>
         Application.EventManager.Subscribe(view, eventType, handler);
+
+    /// <summary>
+    /// Registra um evento de clique com o botão direito em um componente específico.
+    /// Dentro do handler, utilize <c>args.ShowContextMenu(...)</c> para abrir um menu personalizado apenas para este componente.
+    /// </summary>
+    public Guid OnRightClick(FormigaView view, Action<ViewEventArgs> handler) =>
+        OnEvent(view, ViewEventType.OnRightClick, handler);
+
+    /// <summary>
+    /// Registra um menu de contexto dinâmico disparado ao clicar com o botão direito sobre o componente informado.
+    /// </summary>
+    public Guid OnRightClickMenu(FormigaView view, Func<ViewEventArgs, ContextMenuOptions> menuFactory)
+    {
+        ArgumentNullException.ThrowIfNull(menuFactory);
+        return OnEvent(view, ViewEventType.OnRightClick, args =>
+        {
+            ContextMenuOptions opts = menuFactory(args);
+            if (opts is not null)
+                args.ShowContextMenu(opts);
+        });
+    }
 
     /// <summary>
     /// Encerra a janela escolhida e todas as janelas secundárias criadas a partir dela.

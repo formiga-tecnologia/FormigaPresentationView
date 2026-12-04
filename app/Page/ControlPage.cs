@@ -27,7 +27,7 @@ public static class ControlPage
             Height = outside ? 660 : 560,
             DisplayMode = WindowDisplayMode.Normal,
             Outside = outside,
-            Resizable = true,
+            Resize = true,
             Parent = parentPage
         });
 
@@ -511,6 +511,29 @@ public static class ControlPage
                 new MenuOption { Text = "Rotacionar +15°", Icon = "refresh", OnClick = () => events.RotateJpeg(15f) },
                 new MenuOption { Text = "Resetar Rotação (0°)", Icon = "reset", OnClick = () => { events.JpegImage.RotationDegrees = 0f; events.SetStatus("Rotação redefinida para 0°."); } }
             ]
+        });
+
+        // Menu de contexto personalizado via evento OnRightClick exclusivo para a Caixa de Texto
+        api.OnRightClick(events.NameTextBox, args =>
+        {
+            args.ShowContextMenu(
+            [
+                new MenuOption { Text = "Selecionar Tudo", Icon = "check", Shortcut = "Ctrl+A", OnClick = () => { events.NameTextBox.SelectAll(); events.SetStatus("Todo o texto da Caixa de Texto foi selecionado."); } },
+                new MenuOption { Text = "Preencher Nome Padrão", Icon = "new", OnClick = () => { events.NameTextBox.Value = "Usuário Formiga"; events.SetStatus("Nome restaurado via menu do componente."); } },
+                MenuOption.Separator(),
+                new MenuOption { Text = "Limpar Campo", Icon = "trash", OnClick = () => { events.NameTextBox.Value = string.Empty; events.SetStatus("Caixa de Texto limpa via menu exclusivo."); } }
+            ]);
+        });
+
+        // Menu de contexto personalizado via evento OnRightClick exclusivo para o Controlador (1 a 10)
+        api.OnRightClick(events.Slider, args =>
+        {
+            args.ShowContextMenu(
+            [
+                new MenuOption { Text = "Definir Mínimo (1)", Icon = "controls", OnClick = () => { events.Slider.Value = 1f; events.SetStatus("Controlador definido para 1 via menu do componente."); } },
+                new MenuOption { Text = "Definir Centro (5)", Icon = "controls", OnClick = () => { events.Slider.Value = 5f; events.SetStatus("Controlador definido para 5 via menu do componente."); } },
+                new MenuOption { Text = "Definir Máximo (10)", Icon = "controls", OnClick = () => { events.Slider.Value = 10f; events.SetStatus("Controlador definido para 10 via menu do componente."); } }
+            ]);
         });
 
         api.Application.WindowManager.RecalculateLayout(page);

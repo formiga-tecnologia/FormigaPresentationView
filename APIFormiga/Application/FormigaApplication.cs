@@ -265,7 +265,7 @@ public sealed class FormigaApplication : IDisposable
                     if (_hostsBySdlId.TryGetValue(e.Button.WindowID, out NativeWindowHost? downHost))
                     {
                         if (e.Button.Button == 1)
-                            InputManager.HandlePointerDown(downHost.Page, e.Button.X, e.Button.Y);
+                            InputManager.HandlePointerDown(downHost.Page, e.Button.X, e.Button.Y, e.Button.Clicks);
                         else if (e.Button.Button == 3)
                             InputManager.HandleRightClick(downHost.Page, e.Button.X, e.Button.Y);
                     }
@@ -282,7 +282,8 @@ public sealed class FormigaApplication : IDisposable
                     if (_hostsBySdlId.TryGetValue(e.Key.WindowID, out NativeWindowHost? keyHost))
                     {
                         bool ctrlHeld = (e.Key.Mod & SDL.Keymod.Ctrl) != 0;
-                        InputManager.HandleKeyDown(keyHost.Page, (uint)e.Key.Key, ctrlHeld);
+                        bool shiftHeld = (e.Key.Mod & SDL.Keymod.Shift) != 0;
+                        InputManager.HandleKeyDown(keyHost.Page, (uint)e.Key.Key, ctrlHeld, shiftHeld);
                     }
                     break;
 

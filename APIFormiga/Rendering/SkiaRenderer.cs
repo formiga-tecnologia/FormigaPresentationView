@@ -201,6 +201,24 @@ public sealed partial class SkiaRenderer : IDisposable
             canvas.DrawRoundRect(windowRRect, borderPaint);
         }
 
+        // Alça visual discreta no canto inferior direito quando a janela interna pode ser redimensionada (Resize = true)
+        if (child.Resizable && child.DisplayMode == WindowDisplayMode.Normal)
+        {
+            using var gripPaint = new SKPaint
+            {
+                Color = theme.MutedTextColor.WithAlpha(150).ToSKColor(),
+                Style = SKPaintStyle.Stroke,
+                StrokeWidth = 1.3f,
+                StrokeCap = SKStrokeCap.Round,
+                IsAntialias = true
+            };
+            float rx = outer.Right - 4f;
+            float ry = outer.Bottom - 4f;
+            canvas.DrawLine(rx - 9f, ry, rx, ry - 9f, gripPaint);
+            canvas.DrawLine(rx - 5.5f, ry, rx, ry - 5.5f, gripPaint);
+            canvas.DrawLine(rx - 2f, ry, rx, ry - 2f, gripPaint);
+        }
+
         if (progress < 0.999f)
             canvas.Restore(); // SaveLayer
 

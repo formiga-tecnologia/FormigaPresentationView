@@ -397,4 +397,227 @@ public sealed class ComponentsApiTests
         SKColor samplePixel = pixmap.GetPixelColor(controlPage.Width / 2, controlPage.Height / 2);
         Assert.True(samplePixel.Alpha > 0);
     }
+
+    [Fact]
+    public void EmbeddedWindow_ResizesByDraggingBorderAndCorner_OnlyWhenResizeIsTrue()
+    {
+        using var api = new FormigaAPI();
+        FormigaPage main = api.CreatePage("Main", 900, 640);
+        FormigaPage resizableChild = api.CreatePage(new PageOptions
+        {
+            Title = "Redimensionável",
+            X = 60,
+            Y = 60,
+            Width = 360,
+            Height = 240,
+            Outside = false,
+            Resize = true,
+            Parent = main
+        });
+
+        FormigaPage fixedChild = api.CreatePage(new PageOptions
+        {
+            Title = "Fixo",
+            X = 480,
+            Y = 60,
+            Width = 300,
+            Height = 200,
+            Outside = false,
+            Resize = false,
+            Parent = main
+        });
+
+        Assert.True(resizableChild.Resize);
+        Assert.False(fixedChild.Resize);
+
+        // Arrasta o canto inferior direito da janela redimensionável (+120x, +80y)
+        float cornerX = resizableChild.X + resizableChild.Width - 3f;
+        float cornerY = resizableChild.Y + resizableChild.Height - 3f;
+        api.Application.InputManager.HandlePointerDown(main, cornerX, cornerY);
+        api.Application.InputManager.HandlePointerMove(main, cornerX + 120f, cornerY + 80f);
+        api.Application.InputManager.HandlePointerUp(main, cornerX + 120f, cornerY + 80f);
+
+        Assert.Equal(480, resizableChild.Width);
+        Assert.Equal(320, resizableChild.Height);
+
+        // Tenta arrastar a borda da janela com Resize = false -> não deve redimensionar
+        float fixedCornerX = fixedChild.X + fixedChild.Width - 2f;
+        float fixedCornerY = fixedChild.Y + fixedChild.Height - 2f;
+        api.Application.InputManager.HandlePointerDown(main, fixedCornerX, fixedCornerY);
+        api.Application.InputManager.HandlePointerMove(main, fixedCornerX + 100f, fixedCornerY + 90f);
+        api.Application.InputManager.HandlePointerUp(main, fixedCornerX + 100f, fixedCornerY + 90f);
+
+        Assert.Equal(300, fixedChild.Width);
+        Assert.Equal(200, fixedChild.Height);
+    }
+
+    [Fact]
+    public void InputAndRichBox_SupportMouseClickDragSelection_DoubleClickSelectAll_AndReplacement()
+    {
+        using var api = new FormigaAPI();
+        FormigaPage page = api.CreatePage("TextSelectionTest", 700, 500);
+
+        FormigaInput input = api.CreateInput(page, new InputOptions
+        {
+            InputType = InputType.Text,
+            Value = "Formiga UI",
+            X = 30,
+            Y = 30,
+            Width = 260,
+            Height = 34
+        });
+
+        FormigaRichBox richBox = api.CreateRichBox(page, new RichBoxOptions
+        {
+            Text = "Primeira linha\nSegunda linha",
+            X = 30,
+            Y = 90,
+            Width = 300,
+            Height = 120
+        });
+
+        // 1. Arrasta da direita até a esquerda dentro do input para selecionar todo o texto com o mouse
+        api.Application.InputManager.HandlePointerDown(page, input.Bounds.Right - 4f, input.Bounds.CenterY);
+        api.Application.InputManager.HandlePointerMove(page, input.Bounds.X + 2f, input.Bounds.CenterY);
+        api.Application.InputManager.HandlePointerUp(page, input.Bounds.X + 2f, input.Bounds.CenterY);
+
+        Assert.True(input.HasSelection);
+        Assert.Equal("Formiga UI", input.SelectedText);
+
+        // Digitar substitui todo o texto selecionado
+        api.Application.InputManager.HandleTextInput(page, "Novo Valor");
+        Assert.Equal("Novo Valor", input.Value);
+        Assert.False(input.HasSelection);
+
+        // 2. Duplo clique seleciona todo o texto do campo imediatamente
+        api.Application.InputManager.HandlePointerDown(page, input.Bounds.CenterX, input.Bounds.CenterY, clickCount: 2);
+        api.Application.InputManager.HandlePointerUp(page, input.Bounds.CenterX, input.Bounds.CenterY);
+        Assert.Equal("Novo Valor", input.SelectedText);
+
+        // Backspace apaga toda a seleção
+        api.Application.InputManager.HandleKeyDown(page, (uint)SDL.Keycode.Backspace);
+        Assert.Equal(string.Empty, input.Value);
+
+        // 3. Seleção por arraste e Ctrl+A no RichBox
+        api.Application.InputManager.HandlePointerDown(page, richBox.Bounds.X + 12f, richBox.Bounds.Y + 12f);
+        api.Application.InputManager.HandlePointerMove(page, richBox.Bounds.Right - 16f, richBox.Bounds.Y + 50f);
+        api.Application.InputManager.HandlePointerUp(page, richBox.Bounds.Right - 16f, richBox.Bounds.Y + 50f);
+        Assert.True(richBox.HasSelection);
+
+        api.Application.InputManager.HandleKeyDown(page, (uint)SDL.Keycode.A, ctrlHeld: true);
+        Assert.Equal("Primeira linha\nSegunda linha", richBox.SelectedText);
+    }
+
+    [Fact]
+    public void Scrollbar_ClickAndHoldOnTrackOrThumb_DragsSmoothlyIncludingNestedScrolledPanels()
+    {
+        using var api = new FormigaAPI();
+        FormigaPage page = api.CreatePage("NestedScrollTest", 700, 500);
+
+        FormigaPanel outerPanel = api.CreatePanel(page, new PanelOptions
+        {
+            X = 10,
+            Y = 10,
+            Width = 420,
+            Height = 260,
+            OverflowX = OverflowMode.Auto,
+            OverflowY = OverflowMode.Auto
+        });
+
+        // Painel interno posicionado abaixo para obrigar rolagem do painel externo primeiro
+        FormigaPanel innerPanel = api.CreatePanel(page, new PanelOptions
+        {
+            X = 10,
+            Y = 180,
+            Width = 340,
+            Height = 180,
+            OverflowX = OverflowMode.Auto,
+            OverflowY = OverflowMode.Auto
+        }, outerPanel);
+
+        api.AddToPanel(innerPanel, new FormigaButton(new ButtonOptions
+        {
+            Text = "Interno Distante",
+            X = 480,
+            Y = 360,
+            Width = 120,
+            Height = 40
+        }));
+
+        // 1. Clica e segura diretamente na trilha (fora do thumb) do painel externo e arrasta para baixo
+        RectF outerTrack = outerPanel.GetVerticalScrollbarTrackRect();
+        api.Application.InputManager.HandlePointerDown(page, outerTrack.CenterX, outerTrack.Bottom - 20f);
+        Assert.True(outerPanel.ScrollY > 0f);
+        Assert.Same(outerPanel, api.Application.InputManager.State.DraggingScrollbarPanel);
+
+        api.Application.InputManager.HandlePointerMove(page, outerTrack.CenterX, outerTrack.Bottom);
+        api.Application.InputManager.HandlePointerUp(page, outerTrack.CenterX, outerTrack.Bottom);
+        Assert.Equal(outerPanel.MaxScrollY, outerPanel.ScrollY, 1);
+
+        // 2. Com o painel externo já rolado, clica e segura na barra horizontal do painel interno e arrasta sem salto
+        RectF innerHTrack = innerPanel.GetHorizontalScrollbarTrackRect();
+        float innerHTrackScreenX = innerHTrack.X + 10f - outerPanel.ScrollX;
+        float innerHTrackScreenY = innerHTrack.CenterY - outerPanel.ScrollY;
+
+        api.Application.InputManager.HandlePointerDown(page, innerHTrackScreenX, innerHTrackScreenY);
+        Assert.Same(innerPanel, api.Application.InputManager.State.DraggingScrollbarPanel);
+
+        api.Application.InputManager.HandlePointerMove(page, innerHTrackScreenX + 120f, innerHTrackScreenY);
+        api.Application.InputManager.HandlePointerUp(page, innerHTrackScreenX + 120f, innerHTrackScreenY);
+        Assert.True(innerPanel.ScrollX > 50f);
+    }
+
+    [Fact]
+    public void RightClick_OnComponentWithOnRightClickEvent_ShowsPersonalizedComponentMenuExclusively()
+    {
+        using var api = new FormigaAPI();
+        FormigaPage page = api.CreatePage("RightClickEventMenu", 600, 400);
+
+        int pageMenuClicks = 0;
+        int componentMenuClicks = 0;
+
+        // Menu padrão da página
+        api.CreateContextMenu(page, new ContextMenuOptions
+        {
+            Items =
+            [
+                new MenuOption { Text = "Menu da Página", OnClick = () => pageMenuClicks++ }
+            ]
+        });
+
+        // Componente com evento OnRightClick personalizado
+        FormigaTextBox textBox = api.CreateTextBox(page, new InputOptions
+        {
+            X = 40,
+            Y = 40,
+            Width = 220,
+            Height = 34,
+            Value = "Teste"
+        });
+
+        api.OnRightClick(textBox, args =>
+        {
+            args.ShowContextMenu(
+            [
+                new MenuOption { Text = "Menu Exclusivo do Campo", OnClick = () => componentMenuClicks++ }
+            ]);
+        });
+
+        // Clique direito DENTRO do componente -> abre SOMENTE o menu personalizado do componente
+        api.Application.InputManager.HandleRightClick(page, textBox.Bounds.CenterX, textBox.Bounds.CenterY);
+        Assert.NotNull(page.ActiveContextMenu);
+        Assert.Single(page.ActiveContextMenu!.Items);
+        Assert.Equal("Menu Exclusivo do Campo", page.ActiveContextMenu.Items[0].Text);
+
+        RectF compOpt = page.ActiveContextMenu.GetItemRect(0);
+        api.Application.InputManager.HandlePointerDown(page, compOpt.CenterX, compOpt.CenterY);
+        api.Application.InputManager.HandlePointerUp(page, compOpt.CenterX, compOpt.CenterY);
+        Assert.Equal(1, componentMenuClicks);
+        Assert.Equal(0, pageMenuClicks);
+
+        // Clique direito FORA do componente -> abre o menu padrão da página
+        api.Application.InputManager.HandleRightClick(page, 400f, 300f);
+        Assert.NotNull(page.ActiveContextMenu);
+        Assert.Equal("Menu da Página", page.ActiveContextMenu!.Items[0].Text);
+    }
 }

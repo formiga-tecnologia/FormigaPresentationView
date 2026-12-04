@@ -21,7 +21,9 @@ public static class HelloUserPage
             Height = 200,
             Parent = parentPage,
             Outside = false, // Janela secundária interna (movida apenas dentro da janela principal)
-            DimParentBackdrop = true
+            DimParentBackdrop = true,
+            Resize = false
+
         });
 
         //api.CreateText(dialog, new TextOptions

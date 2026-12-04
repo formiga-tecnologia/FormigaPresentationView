@@ -35,8 +35,21 @@ public sealed class PageOptions
     /// </summary>
     public bool Outside { get; set; }
 
-    /// <summary>Permite redimensionar a janela (para janelas nativas).</summary>
+    /// <summary>Permite redimensionar a janela (nativa ou interna). Equivalente à flag <see cref="Resize"/>.</summary>
     public bool Resizable { get; set; } = true;
+
+    /// <summary>Alias para <see cref="Resizable"/>: quando <c>true</c>, permite redimensionar a janela pelas bordas/cantos.</summary>
+    public bool Resize
+    {
+        get => Resizable;
+        set => Resizable = value;
+    }
+
+    /// <summary>Largura mínima permitida ao redimensionar a janela.</summary>
+    public int MinWidth { get; set; } = 220;
+
+    /// <summary>Altura mínima permitida ao redimensionar a janela.</summary>
+    public int MinHeight { get; set; } = 140;
 
     /// <summary>Escurece levemente o fundo da janela pai enquanto esta janela interna estiver aberta.</summary>
     public bool DimParentBackdrop { get; set; } = true;

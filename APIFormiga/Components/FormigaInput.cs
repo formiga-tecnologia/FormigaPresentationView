@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using FormigaPresentationView.APIFormiga.Layout;
 using FormigaPresentationView.APIFormiga.ThemeManager;
+using SkiaSharp;
 
 namespace FormigaPresentationView.APIFormiga.Components;
 
@@ -47,7 +48,8 @@ public sealed class InputOptions
 }
 
 /// <summary>
-/// Campo de entrada de linha única com suporte aos modos Texto, Numérico, Data (DD/MM/AAAA) e Senha.
+/// Campo de entrada de linha única com suporte aos modos Texto, Numérico, Data (DD/MM/AAAA) e Senha,
+/// incluindo seleção de texto por mouse (clique e arraste / duplo clique) e teclado (Shift+Setas, Ctrl+A/C/X/V).
 /// </summary>
 public class FormigaInput : FormigaView
 {
@@ -55,12 +57,15 @@ public class FormigaInput : FormigaView
     private string _value = string.Empty;
     private string _placeholder = string.Empty;
     private int _caretIndex;
+    private int _selectionAnchor;
     private bool _isPasswordVisible;
     private float? _fontSize;
     private float? _cornerRadius;
     private FormigaColor? _backgroundColor;
     private FormigaColor? _borderColor;
     private FormigaColor? _fontColor;
+
+    internal float LastRenderScrollX { get; set; }
 
     public override bool CanFocus => true;
 
@@ -80,6 +85,7 @@ public class FormigaInput : FormigaView
             if (_value == normalized) return;
             _value = normalized;
             _caretIndex = Math.Clamp(_caretIndex, 0, _value.Length);
+            _selectionAnchor = _caretIndex;
             Invalidate();
             OnValueChanged?.Invoke(_value);
         }
@@ -109,8 +115,28 @@ public class FormigaInput : FormigaView
     public int CaretIndex
     {
         get => _caretIndex;
-        set { _caretIndex = Math.Clamp(value, 0, _value.Length); Invalidate(); }
+        set
+        {
+            _caretIndex = Math.Clamp(value, 0, _value.Length);
+            _selectionAnchor = _caretIndex;
+            Invalidate();
+        }
     }
+
+    /// <summary>Âncora de início da seleção de texto.</summary>
+    public int SelectionAnchor => Math.Clamp(_selectionAnchor, 0, _value.Length);
+
+    /// <summary>Índice inicial da seleção (menor entre âncora e cursor).</summary>
+    public int SelectionStart => Math.Min(SelectionAnchor, _caretIndex);
+
+    /// <summary>Índice final da seleção (maior entre âncora e cursor).</summary>
+    public int SelectionEnd => Math.Max(SelectionAnchor, _caretIndex);
+
+    /// <summary>Indica se existe algum trecho de texto selecionado.</summary>
+    public bool HasSelection => SelectionEnd > SelectionStart;
+
+    /// <summary>Trecho de texto atualmente selecionado.</summary>
+    public string SelectedText => HasSelection ? _value[SelectionStart..SelectionEnd] : string.Empty;
 
     /// <summary>Quando verdadeiro no modo Senha, revela os caracteres digitados.</summary>
     public bool IsPasswordVisible
@@ -170,6 +196,7 @@ public class FormigaInput : FormigaView
             : options.Placeholder;
         _value = SanitizeValue(options.Value ?? string.Empty);
         _caretIndex = _value.Length;
+        _selectionAnchor = _caretIndex;
         _fontSize = options.FontSize;
         _cornerRadius = options.CornerRadius;
         _backgroundColor = options.BackgroundColor;
@@ -197,6 +224,86 @@ public class FormigaInput : FormigaView
         return _value;
     }
 
+    /// <summary>Seleciona todo o conteúdo do campo.</summary>
+    public void SelectAll()
+    {
+        _selectionAnchor = 0;
+        _caretIndex = _value.Length;
+        Invalidate();
+    }
+
+    /// <summary>Limpa a seleção mantendo o cursor na posição atual.</summary>
+    public void ClearSelection()
+    {
+        if (_selectionAnchor == _caretIndex)
+            return;
+        _selectionAnchor = _caretIndex;
+        Invalidate();
+    }
+
+    /// <summary>Posiciona o cursor e opcionalmente estende a seleção a partir da âncora atual.</summary>
+    public void SetCaretAndSelection(int index, bool extendSelection)
+    {
+        int clamped = Math.Clamp(index, 0, _value.Length);
+        if (!extendSelection)
+            _selectionAnchor = clamped;
+        _caretIndex = clamped;
+        Invalidate();
+    }
+
+    /// <summary>Remove o texto atualmente selecionado (se houver).</summary>
+    public bool DeleteSelection()
+    {
+        if (IsReadOnly || !HasSelection)
+            return false;
+
+        int start = SelectionStart;
+        int len = SelectionEnd - start;
+
+        if (_inputType == InputType.Date)
+        {
+            string remaining = _value.Remove(start, len);
+            string digits = ExtractDigits(remaining);
+            if (digits.Length > 8) digits = digits[..8];
+            string formatted = FormatDateDigits(digits);
+            SetValueInternal(formatted, Math.Min(start, formatted.Length));
+            return true;
+        }
+
+        string updated = _value.Remove(start, len);
+        SetValueInternal(updated, start);
+        return true;
+    }
+
+    /// <summary>Calcula o índice de caractere correspondente à coordenada horizontal local (em espaço de conteúdo).</summary>
+    public int GetCharIndexAtX(float localX, FormigaTheme theme)
+    {
+        string display = GetDisplayText();
+        if (string.IsNullOrEmpty(display))
+            return 0;
+
+        float textLeft = Bounds.X + 10f - LastRenderScrollX;
+        if (localX <= textLeft)
+            return 0;
+
+        float fontSize = _fontSize ?? Style?.FontSize ?? 13.5f;
+        string family = Style?.FontFamily ?? theme.Typography.FontFamily;
+        using SKTypeface typeface = SKTypeface.FromFamilyName(family, SKFontStyle.Normal) ?? SKTypeface.Default;
+        using var font = new SKFont(typeface, fontSize) { Subpixel = true };
+
+        float prevWidth = 0f;
+        for (int i = 1; i <= display.Length; i++)
+        {
+            float currWidth = font.MeasureText(display[..i]);
+            float midX = textLeft + (prevWidth + currWidth) * 0.5f;
+            if (localX < midX)
+                return i - 1;
+            prevWidth = currWidth;
+        }
+
+        return display.Length;
+    }
+
     /// <summary>Tenta converter o valor atual em número (útil para <see cref="InputType.Numeric"/>).</summary>
     public bool TryGetNumericValue(out double numericValue) =>
         double.TryParse(_value.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out numericValue);
@@ -205,7 +312,7 @@ public class FormigaInput : FormigaView
     public bool TryGetDateValue(out DateTime date) =>
         DateTime.TryParseExact(_value, "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out date);
 
-    /// <summary>Insere texto na posição atual do cursor respeitando o <see cref="InputType"/>.</summary>
+    /// <summary>Insere texto na posição atual do cursor (substituindo a seleção ativa, se houver).</summary>
     public void InsertText(string? text)
     {
         if (IsReadOnly || string.IsNullOrEmpty(text))
@@ -213,12 +320,21 @@ public class FormigaInput : FormigaView
 
         if (_inputType == InputType.Date)
         {
-            string digits = ExtractDigits(_value + text);
+            string baseText = HasSelection ? _value.Remove(SelectionStart, SelectionEnd - SelectionStart) : _value;
+            string digits = ExtractDigits(baseText + text);
             if (digits.Length > 8)
                 digits = digits[..8];
             string formatted = FormatDateDigits(digits);
             SetValueInternal(formatted, formatted.Length);
             return;
+        }
+
+        string workingValue = _value;
+        int insertPos = _caretIndex;
+        if (HasSelection)
+        {
+            insertPos = SelectionStart;
+            workingValue = workingValue.Remove(SelectionStart, SelectionEnd - SelectionStart);
         }
 
         var filtered = new StringBuilder();
@@ -230,8 +346,10 @@ public class FormigaInput : FormigaView
             if (_inputType == InputType.Numeric)
             {
                 bool isDigit = char.IsDigit(ch);
-                bool isMinus = ch == '-' && _caretIndex == 0 && !_value.Contains('-');
-                bool isDecimal = AllowDecimals && (ch == '.' || ch == ',') && !_value.Contains('.') && !_value.Contains(',');
+                bool isMinus = ch == '-' && insertPos == 0 && !workingValue.Contains('-') && filtered.Length == 0;
+                bool isDecimal = AllowDecimals && (ch == '.' || ch == ',')
+                    && !workingValue.Contains('.') && !workingValue.Contains(',')
+                    && !filtered.ToString().Contains('.') && !filtered.ToString().Contains(',');
                 if (!isDigit && !isMinus && !isDecimal)
                     continue;
             }
@@ -242,19 +360,28 @@ public class FormigaInput : FormigaView
         if (filtered.Length == 0)
             return;
 
-        int maxAllowed = Math.Max(0, MaxLength - _value.Length);
+        int maxAllowed = Math.Max(0, MaxLength - workingValue.Length);
         if (maxAllowed == 0)
             return;
 
         string toInsert = filtered.Length > maxAllowed ? filtered.ToString(0, maxAllowed) : filtered.ToString();
-        string updated = _value.Insert(_caretIndex, toInsert);
-        SetValueInternal(updated, _caretIndex + toInsert.Length);
+        string updated = workingValue.Insert(insertPos, toInsert);
+        SetValueInternal(updated, insertPos + toInsert.Length);
     }
 
-    /// <summary>Apaga o caractere imediatamente antes do cursor.</summary>
+    /// <summary>Apaga a seleção ativa ou o caractere imediatamente antes do cursor.</summary>
     public void Backspace()
     {
-        if (IsReadOnly || _caretIndex <= 0 || _value.Length == 0)
+        if (IsReadOnly || _value.Length == 0)
+            return;
+
+        if (HasSelection)
+        {
+            DeleteSelection();
+            return;
+        }
+
+        if (_caretIndex <= 0)
             return;
 
         if (_inputType == InputType.Date)
@@ -273,20 +400,47 @@ public class FormigaInput : FormigaView
         SetValueInternal(updated, _caretIndex - 1);
     }
 
-    /// <summary>Apaga o caractere imediatamente após o cursor.</summary>
+    /// <summary>Apaga a seleção ativa ou o caractere imediatamente após o cursor.</summary>
     public void Delete()
     {
-        if (IsReadOnly || _caretIndex >= _value.Length)
+        if (IsReadOnly)
+            return;
+
+        if (HasSelection)
+        {
+            DeleteSelection();
+            return;
+        }
+
+        if (_caretIndex >= _value.Length)
             return;
 
         string updated = _value.Remove(_caretIndex, 1);
         SetValueInternal(updated, _caretIndex);
     }
 
-    public void MoveCaretLeft() => CaretIndex = Math.Max(0, _caretIndex - 1);
-    public void MoveCaretRight() => CaretIndex = Math.Min(_value.Length, _caretIndex + 1);
-    public void MoveCaretHome() => CaretIndex = 0;
-    public void MoveCaretEnd() => CaretIndex = _value.Length;
+    public void MoveCaretLeft(bool extendSelection = false)
+    {
+        if (!extendSelection && HasSelection)
+        {
+            SetCaretAndSelection(SelectionStart, extendSelection: false);
+            return;
+        }
+        SetCaretAndSelection(Math.Max(0, _caretIndex - 1), extendSelection);
+    }
+
+    public void MoveCaretRight(bool extendSelection = false)
+    {
+        if (!extendSelection && HasSelection)
+        {
+            SetCaretAndSelection(SelectionEnd, extendSelection: false);
+            return;
+        }
+        SetCaretAndSelection(Math.Min(_value.Length, _caretIndex + 1), extendSelection);
+    }
+
+    public void MoveCaretHome(bool extendSelection = false) => SetCaretAndSelection(0, extendSelection);
+    public void MoveCaretEnd(bool extendSelection = false) => SetCaretAndSelection(_value.Length, extendSelection);
 
     /// <summary>Incrementa o valor numérico em <see cref="Step"/>.</summary>
     public void IncrementNumeric()
@@ -360,6 +514,7 @@ public class FormigaInput : FormigaView
         bool changed = _value != next;
         _value = next;
         _caretIndex = Math.Clamp(nextCaret, 0, _value.Length);
+        _selectionAnchor = _caretIndex;
         Invalidate();
         if (changed)
             OnValueChanged?.Invoke(_value);

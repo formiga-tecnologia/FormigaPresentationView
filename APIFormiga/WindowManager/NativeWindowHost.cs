@@ -55,10 +55,12 @@ internal sealed class NativeWindowHost : IDisposable
 
         SDL.SetRenderVSync(_sdlRenderer, 1);
         SDL.StartTextInput(_sdlWindow);
+        SDL.SetWindowMinimumSize(_sdlWindow, page.MinWidth, page.MinHeight);
 
         // Sincroniza alterações de propriedades em tempo de execução com a janela nativa
         page.TitleChanged += OnTitleChanged;
         page.SizeChanged += OnSizeChanged;
+        page.ResizableChanged += OnResizableChanged;
         page.DisplayModeChanged += OnDisplayModeChanged;
 
         EnsureBackBuffer();
@@ -76,6 +78,14 @@ internal sealed class NativeWindowHost : IDisposable
         {
             SDL.SetWindowSize(_sdlWindow, page.Width, page.Height);
             EnsureBackBuffer();
+        }
+    }
+
+    private void OnResizableChanged(FormigaPage page)
+    {
+        if (!_isDisposed && _sdlWindow != IntPtr.Zero)
+        {
+            SDL.SetWindowResizable(_sdlWindow, page.Resizable);
         }
     }
 
@@ -216,6 +226,7 @@ internal sealed class NativeWindowHost : IDisposable
 
         Page.TitleChanged -= OnTitleChanged;
         Page.SizeChanged -= OnSizeChanged;
+        Page.ResizableChanged -= OnResizableChanged;
         Page.DisplayModeChanged -= OnDisplayModeChanged;
 
         _skSurface?.Dispose();

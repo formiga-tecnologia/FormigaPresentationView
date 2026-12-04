@@ -183,6 +183,41 @@ public sealed class WindowManager
         RecalculateLayout(page);
     }
 
+    /// <summary>
+    /// Redimensiona uma janela interna (quando <c>Resizable/Resize == true</c>) mantendo-a
+    /// respeitando <see cref="FormigaPage.MinWidth"/>, <see cref="FormigaPage.MinHeight"/> e os limites da janela pai.
+    /// </summary>
+    public void ResizeEmbeddedPage(FormigaPage page, float targetX, float targetY, float targetWidth, float targetHeight)
+    {
+        if (!page.IsEmbeddedChild || !page.Resizable || page.Parent is null || page.DisplayMode != WindowDisplayMode.Normal)
+            return;
+
+        float titleH = _themeManager.CurrentTheme.TitleBarHeight;
+        RectF parentClient = page.Parent.GetClientRect(titleH);
+
+        float maxW = Math.Max(page.MinWidth, parentClient.Width);
+        float maxH = Math.Max(page.MinHeight, parentClient.Height);
+        float clampedW = Math.Clamp(targetWidth, page.MinWidth, maxW);
+        float clampedH = Math.Clamp(targetHeight, page.MinHeight, maxH);
+
+        float clampedX = Math.Clamp(targetX, parentClient.X, Math.Max(parentClient.X, parentClient.Right - clampedW));
+        float clampedY = Math.Clamp(targetY, parentClient.Y, Math.Max(parentClient.Y, parentClient.Bottom - clampedH));
+
+        // Garante que a borda direita/inferior não ultrapasse o pai
+        if (clampedX + clampedW > parentClient.Right)
+            clampedW = Math.Max(page.MinWidth, parentClient.Right - clampedX);
+        if (clampedY + clampedH > parentClient.Bottom)
+            clampedH = Math.Max(page.MinHeight, parentClient.Bottom - clampedY);
+
+        page.X = clampedX;
+        page.Y = clampedY;
+        page.Width = (int)MathF.Round(clampedW);
+        page.Height = (int)MathF.Round(clampedH);
+        page.NeedsLayout = true;
+        RecalculateLayout(page);
+        page.MarkDirty();
+    }
+
     /// <summary>Alterna entre estado normal e maximizado para janelas internas.</summary>
     public void ToggleMaximizeEmbeddedPage(FormigaPage page)
     {

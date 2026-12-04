@@ -18,6 +18,7 @@ public sealed class FormigaPage : IDisposable
     private float _y;
     private int _width;
     private int _height;
+    private bool _resizable;
     private WindowDisplayMode _displayMode;
     private FormigaColor? _backgroundColor;
     private ViewStyle? _style;
@@ -37,8 +38,31 @@ public sealed class FormigaPage : IDisposable
     /// <summary>Quando verdadeiro, janelas secundárias rodam como janela nativa independente fora da janela pai.</summary>
     public bool Outside { get; }
 
-    /// <summary>Indica se a janela pode ser redimensionada.</summary>
-    public bool Resizable { get; }
+    /// <summary>Indica se a janela pode ser redimensionada (atualiza em tempo de execução).</summary>
+    public bool Resizable
+    {
+        get => _resizable;
+        set
+        {
+            if (_resizable == value) return;
+            _resizable = value;
+            ResizableChanged?.Invoke(this);
+            MarkDirty();
+        }
+    }
+
+    /// <summary>Alias para <see cref="Resizable"/> (flag <c>resize</c>).</summary>
+    public bool Resize
+    {
+        get => Resizable;
+        set => Resizable = value;
+    }
+
+    /// <summary>Largura mínima ao redimensionar a janela.</summary>
+    public int MinWidth { get; set; } = 220;
+
+    /// <summary>Altura mínima ao redimensionar a janela.</summary>
+    public int MinHeight { get; set; } = 140;
 
     /// <summary>Escurece levemente o fundo da janela pai quando aberta como janela interna.</summary>
     public bool DimParentBackdrop { get; set; }
@@ -184,6 +208,7 @@ public sealed class FormigaPage : IDisposable
 
     internal event Action<FormigaPage>? TitleChanged;
     internal event Action<FormigaPage>? SizeChanged;
+    internal event Action<FormigaPage>? ResizableChanged;
     internal event Action<FormigaPage>? DisplayModeChanged;
     internal event Action<FormigaPage>? Invalidated;
 
@@ -194,7 +219,9 @@ public sealed class FormigaPage : IDisposable
         IsMainWindow = isMainWindow;
         IsDevToolWindow = options.IsDevToolWindow;
         Outside = options.Outside;
-        Resizable = options.Resizable;
+        _resizable = options.Resizable;
+        MinWidth = Math.Max(180, options.MinWidth);
+        MinHeight = Math.Max(90, options.MinHeight);
         DimParentBackdrop = options.DimParentBackdrop;
         Parent = isMainWindow ? null : options.Parent;
         _title = options.Title;
@@ -373,6 +400,7 @@ public sealed class FormigaPage : IDisposable
         Closed = null;
         TitleChanged = null;
         SizeChanged = null;
+        ResizableChanged = null;
         DisplayModeChanged = null;
         Invalidated = null;
         GC.SuppressFinalize(this);
