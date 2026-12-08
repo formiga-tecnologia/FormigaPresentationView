@@ -1,0 +1,93 @@
+*{
+    font-family: Arial, Helvetica, sans-serif;
+}
+body{
+    background-color: #f4f4f4;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.Banner{
+    margin: auto;
+    margin-top: 14vh;
+    width: 70vh;
+    text-align: center;
+}
+.Banner h3{
+    font-size: 2vh;
+    font-weight: lighter;
+    color: #858585;
+}
+
+.Banner h1{
+    font-size: 6vh;
+    font-weight: lighter;
+    color: #5b5b5b;
+}
+
+.menu_base{
+    background-color: #FFF;
+    color: #858585;
+    margin-top: -1vh;
+    padding: 2vh;
+    height: 3vh;
+}
+
+.menu_base ul li:first-child{
+    margin-left: -4vh;
+}
+.menu_base ul li{
+    float: left;
+    margin-left: 4vh;
+    list-style: none;
+    cursor: pointer;
+}
+.menu_base ul li ol li{
+    float: none;
+    padding: 0;
+    margin-left: 0;
+    text-align: center;
+}
+
+button{
+    padding: 1vh;
+    background-color: #858585;
+    color: white;
+    border: none;
+    border-radius: 1vh;
+}
+
+button:active{
+    padding: 1vh;
+    background-color: #d4d4d4;
+    color: white;
+    border: none;
+    border-radius: 1vh;
+}
+
+hr{
+    margin-top: 7vh;
+    color: #d8d8d82a;
+}
+
+.Article{
+
+    margin: auto;
+    width: 50vh;
+   color: #5b5b5b;
+}
+
+.Divide_class{
+    display: flex;
+    flex-direction: row;
+}
+
+.Divide_class article:first-child{
+    margin-left: -10vh;
+
+}
+.Divide_class article{
+    margin-left: 10vh;
+}
+.Divide_class article h3{
+    color: #2c2c2c;
+}
