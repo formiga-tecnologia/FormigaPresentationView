@@ -1,0 +1,2503 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>FormigaPresentationView</name>
+    </assembly>
+    <members>
+        <member name="T:FormigaPresentationView.APIFormiga.Application.FormigaAPI">
+            <summary>
+            Fachada pública principal do framework <b>FormigaPresentationView</b>.
+            Oferece uma API simples, intuitiva e multiplataforma (Windows, Linux e macOS)
+            para criação de janelas, componentes, eventos, temas e controle do ciclo de vida.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Application.FormigaAPI.Application">
+            <summary>Instância interna da aplicação que coordena os módulos do framework.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.#ctor(FormigaPresentationView.APIFormiga.Application.FormigaApplication)">
+            <summary>Cria uma nova instância da API do Formiga.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.#ctor(FormigaPresentationView.APIFormiga.Application.FormigaAppConfig)">
+            <summary>Cria uma nova instância da API aplicando as configurações iniciais informadas (ex.: DevMode = true).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Application.FormigaAPI.IsStandaloneBundle">
+            <summary>
+            Indica se a DLL atual de <c>FormigaPresentationView</c> foi empacotada no modo standalone
+            (com dependências gerenciadas e nativas embutidas para importação direta).
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.Run(System.Action{FormigaPresentationView.APIFormiga.Application.FormigaAPI},FormigaPresentationView.APIFormiga.Application.FormigaAppConfig)">
+            <summary>
+            Atalho para inicializar rapidamente um novo projeto usando a DLL do Formiga:
+            cria a instância de <see cref="T:FormigaPresentationView.APIFormiga.Application.FormigaAPI"/>, executa o callback de montagem das páginas/componentes
+            e inicia automaticamente o loop principal via <see cref="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.StartApp"/>, liberando recursos ao encerrar.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Application.FormigaAPI.DevMode">
+            <summary>
+            Ativa o Modo Desenvolvimento (<c>DevMode = true</c>):
+            destaca componentes em azul ao passar o mouse, permite arrastar componentes para reposicioná-los
+            e abre a janela externa "DevMode" com coordenadas ao vivo, copiar/colar e ocultar/mostrar.
+            Padrão: <c>false</c>.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Application.FormigaAPI.HideStandartMenu">
+            <summary>
+            Oculta a barra de título padrão do sistema operacional nas janelas nativas (Windows, Linux e macOS),
+            exibindo os controles Minimizar, Maximizar/Restaurar e Fechar no final da barra de menu superior
+            (<see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaMenuBar"/>) com arraste da janela por clique-e-arraste.
+            Padrão: <c>false</c>.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.CreatePage(FormigaPresentationView.APIFormiga.WindowManager.PageOptions)">
+            <summary>
+            Cria uma nova janela (principal ou secundária).
+            Por padrão, janelas secundárias abrem dentro da janela pai e ficam contidas nela;
+            passe <c>outside: true</c> para permitir que ela seja movida para fora como janela independente.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.CreatePage(System.String,System.Int32,System.Int32,FormigaPresentationView.APIFormiga.WindowManager.WindowDisplayMode,System.Nullable{FormigaPresentationView.APIFormiga.ThemeManager.FormigaColor},System.Boolean,FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,System.Boolean)">
+            <summary>Sobrecarga simplificada para criar rapidamente uma janela.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.CreateButton(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.Components.ButtonOptions)">
+            <summary>
+            Cria e adiciona um botão à página informada, com tamanho, cores, texto e ação ao clicar.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.CreateButton(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,System.String,System.Single,System.Single,System.Single,System.Single,System.Action,System.Nullable{FormigaPresentationView.APIFormiga.ThemeManager.FormigaColor},System.Nullable{FormigaPresentationView.APIFormiga.ThemeManager.FormigaColor},FormigaPresentationView.APIFormiga.Layout.HorizontalAlignment,FormigaPresentationView.APIFormiga.Layout.VerticalAlignment)">
+            <summary>Sobrecarga simplificada para criar rapidamente um botão em uma página.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.CreateText(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.Components.TextOptions)">
+            <summary>
+            Cria e adiciona um texto estático ou dinâmico à página escolhida.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.CreateText(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,System.String,System.Single,System.Single,System.Single,System.Nullable{FormigaPresentationView.APIFormiga.ThemeManager.FormigaColor},FormigaPresentationView.APIFormiga.Layout.TextAlignment,FormigaPresentationView.APIFormiga.Layout.HorizontalAlignment,FormigaPresentationView.APIFormiga.Layout.VerticalAlignment,System.Single,System.Single,System.Boolean)">
+            <summary>Sobrecarga simplificada para criar rapidamente um texto em tela.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.CreatePanel(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,System.Single,System.Single,System.Single,System.Single,FormigaPresentationView.APIFormiga.Layout.HorizontalAlignment,FormigaPresentationView.APIFormiga.Layout.VerticalAlignment,System.Nullable{FormigaPresentationView.APIFormiga.ThemeManager.FormigaColor},System.Nullable{FormigaPresentationView.APIFormiga.ThemeManager.FormigaColor},System.Nullable{System.Single})">
+            <summary>Cria e adiciona um painel/cartão decorativo à página escolhida.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.CreatePanel(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.Components.PanelOptions,FormigaPresentationView.APIFormiga.Components.FormigaPanel)">
+            <summary>
+            Cria e adiciona um painel com opções avançadas, incluindo suporte a Overflow X e Y com barras de rolagem.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.AddToPanel``1(FormigaPresentationView.APIFormiga.Components.FormigaPanel,``0)">
+            <summary>Insere (ou move) um componente existente para dentro de um <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaPanel"/>.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.CreateMenuBar(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.Components.MenuBarOptions)">
+            <summary>
+            Cria e adiciona uma barra de menu superior com itens clicáveis que expandem opções individuais abaixo.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.CreateToolBar(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.Components.ToolBarOptions,FormigaPresentationView.APIFormiga.Components.FormigaPanel)">
+            <summary>
+            Cria e adiciona uma barra de ferramentas com ícones clicáveis que executam ações.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.CreateRadioButton(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.Components.RadioButtonOptions,FormigaPresentationView.APIFormiga.Components.FormigaPanel)">
+            <summary>
+            Cria e adiciona um botão de opção exclusiva (RadioButton) agrupado por <see cref="P:FormigaPresentationView.APIFormiga.Components.RadioButtonOptions.GroupName"/>.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.CreateCheckBox(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.Components.CheckBoxOptions,FormigaPresentationView.APIFormiga.Components.FormigaPanel)">
+            <summary>
+            Cria e adiciona uma caixa de seleção booleana (CheckBox).
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.CreateComboBox(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.Components.ComboBoxOptions,FormigaPresentationView.APIFormiga.Components.FormigaPanel)">
+            <summary>
+            Cria e adiciona uma caixa de combinação (ComboBox) com lista suspensa selecionável.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.CreateTextBox(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.Components.InputOptions,FormigaPresentationView.APIFormiga.Components.FormigaPanel)">
+            <summary>
+            Cria e adiciona uma caixa de texto simples de linha única (<see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaTextBox"/>).
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.CreateInput(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.Components.InputOptions,FormigaPresentationView.APIFormiga.Components.FormigaPanel)">
+            <summary>
+            Cria e adiciona um campo de entrada (<see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaInput"/>) nos modos Texto, Numérico, Data ou Senha.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.CreateSlider(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.Components.SliderOptions,FormigaPresentationView.APIFormiga.Components.FormigaPanel)">
+            <summary>
+            Cria e adiciona um controlador deslizante/numérico (padrão 1 a 10).
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.CreateRichBox(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.Components.RichBoxOptions,FormigaPresentationView.APIFormiga.Components.FormigaPanel)">
+            <summary>
+            Cria e adiciona um campo de texto prolongado multilinha (<see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaRichBox"/>).
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.CreateImage(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.Components.ImageOptions,FormigaPresentationView.APIFormiga.Components.FormigaPanel)">
+            <summary>
+            Cria e adiciona um componente de imagem com suporte a .png e .jpg/.jpeg controlando largura, altura, escala e bordas.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.CreateCardList(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.Components.CardListOptions,FormigaPresentationView.APIFormiga.Components.FormigaPanel)">
+            <summary>
+            Cria e adiciona uma lista de cards interativa com suporte a Drag and Drop
+            (reordenar cards na lista ou arrastar cards para alimentar outra lista).
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.CreateFilePicker(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.Components.FilePickerOptions,FormigaPresentationView.APIFormiga.Components.FormigaPanel)">
+            <summary>
+            Cria e adiciona um componente para receber arquivos do PC abrindo o navegador de arquivos
+            do sistema operacional e também aceitando Drag and Drop de arquivos diretamente do computador.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.SetOpacity(FormigaPresentationView.APIFormiga.Components.FormigaView,System.Single)">
+            <summary>
+            Altera dinamicamente a opacidade de qualquer componente (0.0 = transparente, 1.0 = opaco).
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.Animate(FormigaPresentationView.APIFormiga.Components.FormigaView,FormigaPresentationView.APIFormiga.Rendering.FromToAnimationOptions)">
+            <summary>
+            Inicia uma animação básica "from → to" sobre um componente (execução única ou contínua).
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.Animate(FormigaPresentationView.APIFormiga.Rendering.FromToAnimationOptions)">
+            <summary>
+            Inicia uma animação básica "from → to" customizada (sem componente alvo obrigatório).
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.AnimateOnEvent(FormigaPresentationView.APIFormiga.Components.FormigaView,FormigaPresentationView.APIFormiga.Events.ViewEventType,FormigaPresentationView.APIFormiga.Rendering.FromToAnimationOptions,FormigaPresentationView.APIFormiga.Components.FormigaView)">
+            <summary>
+            Vincula uma animação "from → to" a um evento específico (ex.: OnClick, OnHover, OnHoverExit, OnFocus).
+            Sempre que o evento ocorrer em <paramref name="eventSource"/> (ou no próprio <paramref name="target"/>),
+            a animação é disparada automaticamente.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.StopAnimation(FormigaPresentationView.APIFormiga.Rendering.FormigaAnimation)">
+            <summary>Interrompe uma animação "from → to" ativa.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.StopAnimations(FormigaPresentationView.APIFormiga.Components.FormigaView,System.Nullable{FormigaPresentationView.APIFormiga.Rendering.AnimationProperty})">
+            <summary>Interrompe todas as animações "from → to" ativas em um componente (opcionalmente filtrando por propriedade).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.OnFileDrop(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,System.Action{FormigaPresentationView.APIFormiga.Events.FileDropEventArgs})">
+            <summary>
+            Registra um handler de Drag and Drop de arquivos do computador diretamente em uma janela (<see cref="T:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage"/>).
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.OnFileDrop(FormigaPresentationView.APIFormiga.Components.FormigaView,System.Action{FormigaPresentationView.APIFormiga.Events.ViewEventArgs},System.Collections.Generic.IEnumerable{System.String})">
+            <summary>
+            Habilita e registra recebimento de arquivos arrastados do PC (Drag and Drop) em um componente específico.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.OpenFileDialog(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.Platform.OpenFileDialogOptions,System.Action{FormigaPresentationView.APIFormiga.Platform.FileDialogResult})">
+            <summary>Abre o navegador de arquivos do sistema operacional (Abrir arquivo).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.SaveFileDialog(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.Platform.SaveFileDialogOptions,System.Action{FormigaPresentationView.APIFormiga.Platform.FileDialogResult})">
+            <summary>Abre o navegador de arquivos do sistema operacional para salvar arquivo em um local específico.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.ExportTextFile(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,System.String,FormigaPresentationView.APIFormiga.Platform.SaveFileDialogOptions,System.Action{FormigaPresentationView.APIFormiga.Platform.FileExportResult},System.Text.Encoding)">
+            <summary>
+            Exporta e salva um conteúdo de texto (padrão extensão <c>.txt</c>) abrindo o navegador de arquivos do sistema (Salvar arquivo).
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.ExportBytesFile(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,System.Byte[],FormigaPresentationView.APIFormiga.Platform.SaveFileDialogOptions,System.Action{FormigaPresentationView.APIFormiga.Platform.FileExportResult})">
+            <summary>
+            Exporta e salva bytes em disco abrindo o navegador de arquivos do sistema (Salvar arquivo).
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.WriteTextFile(System.String,System.String,System.String,System.Text.Encoding)">
+            <summary>
+            Grava diretamente um texto em um caminho específico em disco (garantindo a extensão padrão, ex.: <c>.txt</c>).
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.CreateContextMenu(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.Components.ContextMenuOptions)">
+            <summary>
+            Cria e vincula um menu de contexto (botão direito do mouse) a uma janela (<see cref="T:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage"/>).
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.CreateContextMenu(FormigaPresentationView.APIFormiga.Components.FormigaView,FormigaPresentationView.APIFormiga.Components.ContextMenuOptions)">
+            <summary>
+            Cria e vincula um menu de contexto (botão direito do mouse) a um componente específico (<see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaView"/>).
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.OnEvent(FormigaPresentationView.APIFormiga.Components.FormigaView,FormigaPresentationView.APIFormiga.Events.ViewEventType,System.Action{FormigaPresentationView.APIFormiga.Events.ViewEventArgs})">
+            <summary>
+            Registra um evento (OnClick, OnRightClick, OnHover, OnFocus, etc.) em uma view existente.
+            Retorna o ID da assinatura para remoção opcional.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.OnRightClick(FormigaPresentationView.APIFormiga.Components.FormigaView,System.Action{FormigaPresentationView.APIFormiga.Events.ViewEventArgs})">
+            <summary>
+            Registra um evento de clique com o botão direito em um componente específico.
+            Dentro do handler, utilize <c>args.ShowContextMenu(...)</c> para abrir um menu personalizado apenas para este componente.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.OnRightClickMenu(FormigaPresentationView.APIFormiga.Components.FormigaView,System.Func{FormigaPresentationView.APIFormiga.Events.ViewEventArgs,FormigaPresentationView.APIFormiga.Components.ContextMenuOptions})">
+            <summary>
+            Registra um menu de contexto dinâmico disparado ao clicar com o botão direito sobre o componente informado.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.DeletePage(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage)">
+            <summary>
+            Encerra a janela escolhida e todas as janelas secundárias criadas a partir dela.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.DeleteView(FormigaPresentationView.APIFormiga.Components.FormigaView)">
+            <summary>
+            Remove um componente (botão, texto, painel, etc.) da tela e libera seus eventos.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.UpdateView">
+            <summary>
+            Força atualização imediata de layout e renderização em todas as janelas abertas.
+            (O sistema já atualiza automaticamente em tempo de execução; use quando desejar forçar manualmente.)
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.ThemeApp(FormigaPresentationView.APIFormiga.ThemeManager.FormigaTheme)">
+            <summary>Aplica um tema global personalizado à aplicação (claro, escuro, Vista Aero, macOS Mojave, etc.).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.ThemeApp(FormigaPresentationView.APIFormiga.ThemeManager.ThemePreset)">
+            <summary>Aplica um tema global pronto (preset) à aplicação.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.ThemeView(FormigaPresentationView.APIFormiga.Components.FormigaView,FormigaPresentationView.APIFormiga.ThemeManager.ViewStyle)">
+            <summary>Aplica um estilo personalizado a um componente específico.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.ThemeView(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.ThemeManager.ViewStyle)">
+            <summary>Aplica um estilo personalizado a uma janela específica.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.StartApp">
+            <summary>Inicia a aplicação, abre a janela principal e inicia o loop de eventos e renderização.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.StopApp">
+            <summary>Encerra a aplicação, fecha todas as janelas e libera recursos nativos.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Application.FormigaAPI.HideConsoleOnStart">
+            <summary>
+            Define se o console será ocultado automaticamente ao chamar <c>StartApp()</c>.
+            Padrão: <c>true</c> (somente a aplicação gráfica é exibida ao usuário).
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.HideConsole">
+            <summary>Oculta a janela do console (comportamento padrão ao iniciar a aplicação).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.ShowConsole">
+            <summary>Exibe a janela do console (desativando o ocultamento padrão ao iniciar).</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Application.FormigaAppConfig">
+            <summary>
+            Configurações iniciais da aplicação Formiga (ex.: DevMode, ocultamento do console e tema inicial).
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Application.FormigaAppConfig.DevMode">
+            <summary>
+            Ativa o Modo Desenvolvimento: realce azul ao passar o mouse nos componentes,
+            reposicionamento por clique-e-arraste e janela externa "DevMode" com coordenadas ao vivo.
+            Padrão: <c>false</c>.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Application.FormigaAppConfig.HideConsoleOnStart">
+            <summary>
+            Oculta o console visualmente ao iniciar a aplicação para exibir somente a interface criada.
+            Padrão: <c>true</c>.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Application.FormigaAppConfig.HideStandartMenu">
+            <summary>
+            Oculta a barra de título padrão do sistema operacional nas janelas nativas (Windows, Linux e macOS),
+            exibindo os botões Minimizar, Maximizar/Restaurar e Fechar integrados ao final da barra de menu superior
+            (<c>FormigaMenuBar</c>) com suporte a arrastar a janela clicando e arrastando pela barra de menu.
+            Padrão: <c>false</c>.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Application.FormigaAppConfig.InitialTheme">
+            <summary>Tema inicial opcional.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Application.FormigaApplication">
+            <summary>
+            Núcleo de execução da aplicação Formiga.
+            Orquestra inicialização SDL3, ciclo de vida de janelas nativas e internas,
+            despacho de eventos, animações, renderização SkiaSharp e limpeza em segundo plano.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Application.FormigaApplication.DevMode">
+            <summary>
+            Ativa ou desativa o Modo Desenvolvimento (destaque azul ao passar o mouse,
+            arraste de componentes e janela externa "DevMode"). Padrão: <c>false</c>.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Application.FormigaApplication.HideConsoleOnStart">
+            <summary>
+            Define se o console será ocultado automaticamente ao iniciar a aplicação.
+            Por padrão é <c>true</c>, exibindo apenas a interface gráfica criada.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Application.FormigaApplication.HideStandartMenu">
+            <summary>
+            Oculta a barra de título padrão do sistema operacional nas janelas nativas (Windows, Linux e macOS),
+            exibindo Minimizar, Maximizar/Restaurar e Fechar no final da barra de menu superior (<see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaMenuBar"/>)
+            com suporte a arrastar a janela clicando e arrastando na barra de menu.
+            Padrão: <c>false</c>.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaApplication.StartApp">
+            <summary>Inicia a aplicação, abre todas as janelas criadas e entra no loop principal.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaApplication.StopApp">
+            <summary>Solicita o encerramento limpo da aplicação e de todas as janelas abertas.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaApplication.UpdateView">
+            <summary>Força recálculo de layout e redesenho imediato em todas as janelas abertas.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaApplication.EnqueueMainThreadAction(System.Action)">
+            <summary>Agenda uma ação para execução segura na thread principal da interface.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaApplication.ProcessPendingMainThreadActions">
+            <summary>Executa todas as ações pendentes da fila da thread principal (ex.: callbacks de diálogos de arquivo).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaApplication.OpenFileDialog(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.Platform.OpenFileDialogOptions,System.Action{FormigaPresentationView.APIFormiga.Platform.FileDialogResult})">
+            <summary>Abre o navegador nativo do sistema operacional para seleção de arquivos.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaApplication.SaveFileDialog(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.Platform.SaveFileDialogOptions,System.Action{FormigaPresentationView.APIFormiga.Platform.FileDialogResult})">
+            <summary>Abre o navegador nativo do sistema operacional para escolher o local de salvamento de um arquivo.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaApplication.ExportTextFile(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,System.String,FormigaPresentationView.APIFormiga.Platform.SaveFileDialogOptions,System.Action{FormigaPresentationView.APIFormiga.Platform.FileExportResult},System.Text.Encoding)">
+            <summary>
+            Abre o navegador nativo de "Salvar arquivo" (padrão .txt) e grava o conteúdo textual informado no local escolhido.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaApplication.ExportBytesFile(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,System.Byte[],FormigaPresentationView.APIFormiga.Platform.SaveFileDialogOptions,System.Action{FormigaPresentationView.APIFormiga.Platform.FileExportResult})">
+            <summary>
+            Abre o navegador nativo de "Salvar arquivo" e grava os bytes informados no local escolhido.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaApplication.HideConsole">
+            <summary>Oculta a janela do console (quando suportado pelo sistema operacional).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaApplication.ShowConsole">
+            <summary>Exibe novamente a janela do console (e desativa o ocultamento automático ao iniciar).</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Application.CleanupReport">
+            <summary>Relatório de uma execução de limpeza do coletor de ciclo de vida.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.CleanupReport.#ctor(System.Int32,System.Int32,System.Int32,System.DateTimeOffset)">
+            <summary>Relatório de uma execução de limpeza do coletor de ciclo de vida.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Application.LifecycleCleanupService">
+            <summary>
+            Serviço de limpeza em segundo plano responsável por manter o ciclo de vida das janelas
+            e componentes sempre íntegro: remove eventos de views descartadas, drena páginas encerradas,
+            cancela animações órfãs e limpa referências obsoletas de entrada.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Application.LifecycleCleanupService.LastReport">
+            <summary>Último relatório gerado pelo serviço de limpeza.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Application.LifecycleCleanupService.TotalSweepCount">
+            <summary>Total acumulado de ciclos de limpeza executados.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.LifecycleCleanupService.Start">
+            <summary>Inicia a tarefa de varredura periódica em segundo plano.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.LifecycleCleanupService.Sweep">
+            <summary>Executa imediatamente um ciclo de limpeza completo (thread-safe).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.LifecycleCleanupService.Stop">
+            <summary>Interrompe a tarefa em segundo plano e executa uma limpeza final.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.ButtonOptions">
+            <summary>
+            Opções de criação de um botão via API <c>CreateButton</c>.
+            </summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.FormigaButton">
+            <summary>
+            Componente interativo de botão com suporte a animações suaves de hover/clique,
+            ícone opcional, cores personalizadas e eventos OnClick/OnHover/OnFocus.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaButton.Icon">
+            <summary>Glifo ou texto de ícone exibido antes do rótulo do botão (opcional).</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.CardItem">
+            <summary>
+            Item individual (card) exibido em uma <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaCardList"/>.
+            Pode ser reordenado na mesma lista ou arrastado para alimentar outra lista.
+            </summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.CardDropEventArgs">
+            <summary>Dados entregues quando um card ou componente é solto em uma <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaCardList"/>.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.CardListOptions">
+            <summary>Opções de criação de uma lista de cards arrastáveis via API <c>CreateCardList</c>.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.FormigaCardList">
+            <summary>
+            Lista interativa de cards com suporte nativo a Drag and Drop:
+            permite reordenar cards na mesma lista, arrastar cards entre listas diferentes
+            (alimentando a lista destino) ou soltar componentes arrastáveis sobre a lista.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaCardList.ExternalViewToCard">
+            <summary>Conversor opcional que transforma um componente externo arrastado em um <see cref="T:FormigaPresentationView.APIFormiga.Components.CardItem"/>.</summary>
+        </member>
+        <member name="E:FormigaPresentationView.APIFormiga.Components.FormigaCardList.OnCardDropped">
+            <summary>Disparado quando um card (da mesma lista, de outra lista ou de uma view externa) é solto nesta lista.</summary>
+        </member>
+        <member name="E:FormigaPresentationView.APIFormiga.Components.FormigaCardList.OnCardReordered">
+            <summary>Disparado quando um card é reordenado dentro desta mesma lista.</summary>
+        </member>
+        <member name="E:FormigaPresentationView.APIFormiga.Components.FormigaCardList.OnCardSelected">
+            <summary>Disparado quando um card da lista é selecionado por clique.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaCardList.HitTestCard(System.Single,System.Single)">
+            <summary>Retorna o índice do card sob a coordenada local da página/painel, ou -1 se nenhum.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaCardList.GetDropInsertionIndex(System.Single)">
+            <summary>Calcula o índice de inserção (0..Cards.Count) para um ponto Y durante o arraste.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaCardList.GetDropIndicatorY(System.Int32)">
+            <summary>Retorna a coordenada Y da linha indicadora de inserção para o índice informado.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaCardList.AddCard(FormigaPresentationView.APIFormiga.Components.CardItem)">
+            <summary>Adiciona um novo card ao final da lista.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaCardList.AddCard(System.String,System.String,System.String,System.Nullable{FormigaPresentationView.APIFormiga.ThemeManager.FormigaColor},System.Object)">
+            <summary>Cria e adiciona um novo card rapidamente pelo título e subtítulo.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaCardList.InsertCard(System.Int32,FormigaPresentationView.APIFormiga.Components.CardItem)">
+            <summary>Insere um card na posição especificada.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaCardList.RemoveCard(FormigaPresentationView.APIFormiga.Components.CardItem)">
+            <summary>Remove um card da lista.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaCardList.ClearCards">
+            <summary>Remove todos os cards da lista.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaCardList.CanAcceptCardFrom(FormigaPresentationView.APIFormiga.Components.FormigaCardList)">
+            <summary>Verifica se esta lista aceita receber cards da lista de origem informada.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaCardList.AcceptCardDrop(FormigaPresentationView.APIFormiga.Components.FormigaCardList,FormigaPresentationView.APIFormiga.Components.CardItem,System.Int32,FormigaPresentationView.APIFormiga.Layout.PointF)">
+            <summary>Executa a entrega (Drop) de um card vindo desta ou de outra lista.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaCardList.AcceptExternalViewDrop(FormigaPresentationView.APIFormiga.Components.FormigaView,System.Object,System.Int32,FormigaPresentationView.APIFormiga.Layout.PointF)">
+            <summary>Aceita um componente externo arrastável solto sobre esta lista, convertendo-o em card.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.CheckBoxOptions">
+            <summary>Opções de criação de uma CheckBox via API <c>CreateCheckBox</c>.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.FormigaCheckBox">
+            <summary>
+            Controle de caixa de seleção (CheckBox) com alternância de estado booleano e evento <see cref="E:FormigaPresentationView.APIFormiga.Components.FormigaCheckBox.OnChanged"/>.
+            </summary>
+        </member>
+        <member name="E:FormigaPresentationView.APIFormiga.Components.FormigaCheckBox.OnChanged">
+            <summary>Evento disparado sempre que o estado marcado/desmarcado muda.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaCheckBox.Toggle">
+            <summary>Alterna o estado atual entre marcado e desmarcado.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.ComboBoxOptions">
+            <summary>Opções de criação de uma ComboBox via API <c>CreateComboBox</c>.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.FormigaComboBox">
+            <summary>
+            Controle de caixa de combinação (ComboBox / dropdown) com lista suspensa selecionável.
+            </summary>
+        </member>
+        <member name="E:FormigaPresentationView.APIFormiga.Components.FormigaComboBox.OnSelectionChanged">
+            <summary>Evento disparado quando o item selecionado muda (índice, texto).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaComboBox.SelectIndex(System.Int32)">
+            <summary>Seleciona o item pelo índice informado e dispara <see cref="E:FormigaPresentationView.APIFormiga.Components.FormigaComboBox.OnSelectionChanged"/>.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaComboBox.SelectNext">
+            <summary>Seleciona o próximo item na lista.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaComboBox.SelectPrevious">
+            <summary>Seleciona o item anterior na lista.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaComboBox.GetDropdownScreenRect">
+            <summary>Retângulo do dropdown aberto em coordenadas de tela (considerando scroll de painel pai).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaComboBox.GetDropdownItemScreenRect(System.Int32)">
+            <summary>Retângulo em tela de um item visível do dropdown.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaComboBox.HitTestDropdownItem(System.Single,System.Single)">
+            <summary>Testa qual item do dropdown está sob a coordenada de tela (x, y).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaComboBox.ScrollDropdown(System.Int32)">
+            <summary>Rola a lista suspensa quando houver mais itens do que <see cref="P:FormigaPresentationView.APIFormiga.Components.FormigaComboBox.MaxVisibleItems"/>.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaComboBox.GetScreenBounds">
+            <summary>Calcula os limites deste controle em coordenadas de tela (descontando scroll dos painéis pais).</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.ContextMenuOptions">
+            <summary>Opções de criação do menu de contexto (botão direito do mouse).</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.FormigaContextMenu">
+            <summary>
+            Menu de contexto flutuante exibido ao clicar com o botão direito do mouse
+            sobre uma página ou componente específico.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaContextMenu.IsOpen">
+            <summary>Indica se o menu de contexto está atualmente aberto na tela.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaContextMenu.Position">
+            <summary>Posição solicitada de abertura (coordenadas lógicas da página raiz).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaContextMenu.Bounds">
+            <summary>Retângulo final ajustado dentro dos limites da janela.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaContextMenu.HoveredItemIndex">
+            <summary>Índice da opção atualmente destacada pelo mouse.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaContextMenu.OwnerPage">
+            <summary>Página na qual o menu foi aberto.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaContextMenu.TargetView">
+            <summary>Componente alvo sobre o qual o usuário clicou com o botão direito (se houver).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaContextMenu.AddOption(FormigaPresentationView.APIFormiga.Components.MenuOption)">
+            <summary>Adiciona uma opção ao menu de contexto.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaContextMenu.Show(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,System.Single,System.Single,FormigaPresentationView.APIFormiga.Components.FormigaView)">
+            <summary>Abre o menu de contexto na coordenada informada, garantindo contenção na janela.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaContextMenu.Hide">
+            <summary>Fecha o menu de contexto.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaContextMenu.ComputeBounds(System.Single,System.Single)">
+            <summary>Calcula o retângulo do menu ajustado para não sair fora da janela.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaContextMenu.GetItemRect(System.Int32)">
+            <summary>Retângulo de um item específico dentro do menu aberto.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaContextMenu.HitTestItem(System.Single,System.Single)">
+            <summary>Retorna o índice da opção clicável sob (x, y), ou -1.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.FilePickerOptions">
+            <summary>
+            Opções de criação do componente de recebimento de arquivos (<see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaFilePicker"/>)
+            via API <c>CreateFilePicker</c>. Suporta tanto abrir o navegador de arquivos do sistema
+            quanto arrastar e soltar (Drag and Drop) arquivos diretamente do computador.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FilePickerOptions.Filters">
+            <summary>Filtros exibidos no navegador nativo de arquivos (ex.: .txt, .md, *).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FilePickerOptions.AcceptedExtensions">
+            <summary>
+            Extensões aceitas ao soltar arquivos (ex.: <c>[".txt", ".md"]</c>).
+            Quando nulo ou vazio, aceita qualquer extensão permitida pelos filtros.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FilePickerOptions.OnFileSelected">
+            <summary>Disparado quando um único arquivo (ou o primeiro da seleção) é recebido.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FilePickerOptions.OnFilesSelected">
+            <summary>Disparado com a lista completa de arquivos recebidos.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FilePickerOptions.OnFilesRejected">
+            <summary>Disparado quando arquivos soltos são rejeitados pelo filtro de extensão.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.FormigaFilePicker">
+            <summary>
+            Componente visual para receber arquivos do computador:
+            abre o navegador de arquivos do sistema ao clicar e também identifica arquivos
+            arrastados do PC via Drag and Drop.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaFilePicker.SelectedFiles">
+            <summary>Lista de arquivos atualmente selecionados ou recebidos por Drag and Drop.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaFilePicker.SelectedFile">
+            <summary>Primeiro arquivo selecionado (ou nulo se nenhum).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaFilePicker.LastSource">
+            <summary>Origem da última seleção ("Navegador de arquivos" ou "Drag and Drop").</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaFilePicker.StatusMessage">
+            <summary>Mensagem informativa exibida no rodapé do componente.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaFilePicker.RequestOpenDialogHandler">
+            <summary>Callback interno conectado pela <see cref="T:FormigaPresentationView.APIFormiga.Application.FormigaApplication"/> para abrir o diálogo nativo.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaFilePicker.GetOpenButtonRect">
+            <summary>Retângulo do botão interno "Abrir arquivo".</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaFilePicker.OpenDialog">
+            <summary>Abre o navegador de arquivos nativo do sistema vinculado a este componente.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaFilePicker.BuildOpenDialogOptions">
+            <summary>Constrói as opções do diálogo nativo de abertura configuradas neste componente.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaFilePicker.AcceptsExtension(System.String)">
+            <summary>Verifica se uma extensão (ex.: ".txt") é aceita por este componente.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaFilePicker.ApplyReceivedFiles(System.Collections.Generic.IEnumerable{FormigaPresentationView.APIFormiga.Platform.FormigaFileInfo},System.String)">
+            <summary>
+            Aplica arquivos recebidos (pelo navegador de arquivos ou por Drag and Drop),
+            filtrando extensões permitidas e disparando os eventos configurados.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaFilePicker.ClearSelection">
+            <summary>Limpa os arquivos selecionados.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.ImageScaleMode">
+            <summary>Modo de ajuste de uma imagem dentro das dimensões (Width/Height) configuradas.</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Components.ImageScaleMode.Contain">
+            <summary>Mantém a proporção exibindo toda a imagem dentro da área (sem cortes).</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Components.ImageScaleMode.Cover">
+            <summary>Mantém a proporção preenchendo toda a área (recortando excessos).</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Components.ImageScaleMode.Stretch">
+            <summary>Estica a imagem para preencher exatamente a largura e altura informadas.</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Components.ImageScaleMode.None">
+            <summary>Centraliza a imagem em seu tamanho natural sem redimensionar.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.ImageOptions">
+            <summary>Opções de criação de um componente de imagem (.png, .jpg, .jpeg) via API <c>CreateImage</c>.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.ImageOptions.SourcePath">
+            <summary>Caminho do arquivo de imagem (.png, .jpg, .jpeg).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.ImageOptions.ImageBytes">
+            <summary>Bytes codificados da imagem (.png, .jpg, .jpeg) para carregamento em memória.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.FormigaImage">
+            <summary>
+            Componente de exibição de imagens (.png e .jpg/.jpeg) com controle completo de
+            largura, altura, modo de escala, opacidade, rotação, bordas e cantos arredondados.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaImage.SkiaImage">
+            <summary>Instância SkiaSharp decodificada em memória (somente leitura interna).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaImage.SourcePath">
+            <summary>Caminho do arquivo carregado (quando carregado de disco).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaImage.IsLoaded">
+            <summary>Indica se a imagem foi carregada com sucesso.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaImage.LoadError">
+            <summary>Mensagem de erro caso a imagem não tenha sido carregada.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaImage.NaturalWidth">
+            <summary>Largura original da imagem em pixels.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaImage.NaturalHeight">
+            <summary>Altura original da imagem em pixels.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaImage.LoadFromFile(System.String)">
+            <summary>Carrega uma imagem .png, .jpg ou .jpeg a partir de um arquivo em disco.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaImage.LoadFromBytes(System.Byte[])">
+            <summary>Carrega uma imagem .png, .jpg ou .jpeg a partir de um array de bytes em memória.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaImage.SetSize(System.Single,System.Single)">
+            <summary>Ajusta dinamicamente a largura e a altura da imagem na tela.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaImage.ClearImage">
+            <summary>Limpa a imagem atualmente carregada.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.InputType">
+            <summary>Tipo de entrada suportado pelo componente <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaInput"/>.</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Components.InputType.Text">
+            <summary>Texto livre de linha única.</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Components.InputType.Numeric">
+            <summary>Entrada numérica com validação e controles de incremento/decremento.</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Components.InputType.Date">
+            <summary>Entrada de data no formato DD/MM/AAAA com formatação automática.</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Components.InputType.Password">
+            <summary>Entrada de senha mascarada com opção de exibir/ocultar caracteres.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.InputOptions">
+            <summary>Opções de criação de um campo de entrada via API <c>CreateInput</c> ou <c>CreateTextBox</c>.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.FormigaInput">
+            <summary>
+            Campo de entrada de linha única com suporte aos modos Texto, Numérico, Data (DD/MM/AAAA) e Senha,
+            incluindo seleção de texto por mouse (clique e arraste / duplo clique) e teclado (Shift+Setas, Ctrl+A/C/X/V).
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaInput.Value">
+            <summary>Valor textual atual do campo.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaInput.Text">
+            <summary>Alias conveniente para <see cref="P:FormigaPresentationView.APIFormiga.Components.FormigaInput.Value"/>.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaInput.SelectionAnchor">
+            <summary>Âncora de início da seleção de texto.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaInput.SelectionStart">
+            <summary>Índice inicial da seleção (menor entre âncora e cursor).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaInput.SelectionEnd">
+            <summary>Índice final da seleção (maior entre âncora e cursor).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaInput.HasSelection">
+            <summary>Indica se existe algum trecho de texto selecionado.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaInput.SelectedText">
+            <summary>Trecho de texto atualmente selecionado.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaInput.IsPasswordVisible">
+            <summary>Quando verdadeiro no modo Senha, revela os caracteres digitados.</summary>
+        </member>
+        <member name="E:FormigaPresentationView.APIFormiga.Components.FormigaInput.OnValueChanged">
+            <summary>Evento disparado quando o valor do campo é alterado.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaInput.GetDisplayText">
+            <summary>Retorna o texto pronto para exibição (mascarado com '•' no modo Senha).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaInput.SelectAll">
+            <summary>Seleciona todo o conteúdo do campo.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaInput.ClearSelection">
+            <summary>Limpa a seleção mantendo o cursor na posição atual.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaInput.SetCaretAndSelection(System.Int32,System.Boolean)">
+            <summary>Posiciona o cursor e opcionalmente estende a seleção a partir da âncora atual.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaInput.DeleteSelection">
+            <summary>Remove o texto atualmente selecionado (se houver).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaInput.GetCharIndexAtX(System.Single,FormigaPresentationView.APIFormiga.ThemeManager.FormigaTheme)">
+            <summary>Calcula o índice de caractere correspondente à coordenada horizontal local (em espaço de conteúdo).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaInput.TryGetNumericValue(System.Double@)">
+            <summary>Tenta converter o valor atual em número (útil para <see cref="F:FormigaPresentationView.APIFormiga.Components.InputType.Numeric"/>).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaInput.TryGetDateValue(System.DateTime@)">
+            <summary>Tenta converter o valor atual em data DD/MM/AAAA (útil para <see cref="F:FormigaPresentationView.APIFormiga.Components.InputType.Date"/>).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaInput.InsertText(System.String)">
+            <summary>Insere texto na posição atual do cursor (substituindo a seleção ativa, se houver).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaInput.Backspace">
+            <summary>Apaga a seleção ativa ou o caractere imediatamente antes do cursor.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaInput.Delete">
+            <summary>Apaga a seleção ativa ou o caractere imediatamente após o cursor.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaInput.IncrementNumeric">
+            <summary>Incrementa o valor numérico em <see cref="P:FormigaPresentationView.APIFormiga.Components.FormigaInput.Step"/>.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaInput.DecrementNumeric">
+            <summary>Decrementa o valor numérico em <see cref="P:FormigaPresentationView.APIFormiga.Components.FormigaInput.Step"/>.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaInput.TogglePasswordVisibility">
+            <summary>Alterna a visibilidade de caracteres no modo Senha.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaInput.GetPasswordToggleRect">
+            <summary>Retângulo do botão de exibir/ocultar senha (quando <see cref="F:FormigaPresentationView.APIFormiga.Components.InputType.Password"/>).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaInput.GetNumericUpRect">
+            <summary>Retângulo do botão superior '+' (incremento) no modo Numérico.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaInput.GetNumericDownRect">
+            <summary>Retângulo do botão inferior '−' (decremento) no modo Numérico.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.FormigaTextBox">
+            <summary>
+            Caixa de texto padrão de linha única (especialização direta de <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaInput"/> em modo Texto).
+            </summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.MenuBarWindowButton">
+            <summary>Botões de controle de janela exibidos no final da barra de menu quando <c>HideStandartMenu = true</c>.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.MenuOption">
+            <summary>
+            Opção individual (botão) exibida dentro de um menu suspenso da barra de menus ou menu de contexto.
+            </summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.MenuBarItem">
+            <summary>
+            Item de topo da barra de menu superior (ex.: "Arquivo", "Controles", "Ajuda").
+            Ao clicar, expande abaixo a lista de <see cref="P:FormigaPresentationView.APIFormiga.Components.MenuBarItem.Options"/> ou executa <see cref="P:FormigaPresentationView.APIFormiga.Components.MenuBarItem.OnClick"/>.
+            </summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.MenuBarOptions">
+            <summary>Opções de criação do menu superior via API <c>CreateMenuBar</c>.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.MenuBarOptions.ShowWindowControls">
+            <summary>
+            Controla explicitamente a exibição dos botões Minimizar, Maximizar e Fechar ao final da barra.
+            Quando nulo (padrão), exibe automaticamente quando a janela nativa possui <c>HideStandartMenu = true</c>.
+            </summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.FormigaMenuBar">
+            <summary>
+            Barra de menu superior com textos clicáveis que expandem opções individuais em lista suspensa.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaMenuBar.ShowWindowControls">
+            <summary>
+            Controla se os botões de janela (Minimizar, Maximizar/Restaurar e Fechar) são exibidos no final da barra.
+            Quando nulo, acompanha automaticamente <c>OwnerPage.HideStandartMenu</c> em janelas nativas.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaMenuBar.HasWindowControls">
+            <summary>
+            Indica se os botões de janela e a região arrastável estão ativos nesta barra de menu.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaMenuBar.IsExpanded">
+            <summary>Indica se existe algum submenu expandido neste momento.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaMenuBar.AddMenu(FormigaPresentationView.APIFormiga.Components.MenuBarItem)">
+            <summary>Adiciona um novo item de topo à barra de menus.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaMenuBar.OpenMenu(System.Int32)">
+            <summary>Abre o menu suspenso pelo índice informado.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaMenuBar.CloseMenu">
+            <summary>Fecha qualquer menu suspenso aberto.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaMenuBar.GetTopItemRect(System.Int32)">
+            <summary>Retângulo clicável de um item de topo na barra de menus.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaMenuBar.GetDropdownRect(System.Int32,System.Nullable{FormigaPresentationView.APIFormiga.Layout.RectF})">
+            <summary>Retângulo do painel suspenso do menu expandido.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaMenuBar.GetDropdownOptionRect(System.Int32,System.Int32,System.Nullable{FormigaPresentationView.APIFormiga.Layout.RectF})">
+            <summary>Retângulo de um botão de opção individual dentro do dropdown expandido.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaMenuBar.GetWindowButtonRects">
+            <summary>
+            Calcula os retângulos dos botões Minimizar, Maximizar/Restaurar e Fechar
+            posicionados no final (canto direito) da barra de menu.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaMenuBar.HitTestWindowButton(System.Single,System.Single)">
+            <summary>Retorna qual botão de controle de janela está sob (x, y), ou <see cref="F:FormigaPresentationView.APIFormiga.Components.MenuBarWindowButton.None"/>.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaMenuBar.IsDragRegion(System.Single,System.Single)">
+            <summary>
+            Retorna <c>true</c> quando o ponto (x, y) está na área arrastável da barra de menu
+            (ou seja, dentro da barra, fora dos itens de menu e fora dos botões Minimizar/Maximizar/Fechar).
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaMenuBar.HitTestTopItem(System.Single,System.Single)">
+            <summary>Retorna o índice do item de topo sob (x, y), ou -1.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaMenuBar.HitTestDropdownOption(System.Single,System.Single,System.Nullable{FormigaPresentationView.APIFormiga.Layout.RectF})">
+            <summary>Retorna o índice da opção suspensa sob (x, y), ou -1.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.OverflowMode">
+            <summary>Modo de comportamento de conteúdo que ultrapassa os limites de um painel.</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Components.OverflowMode.Visible">
+            <summary>Conteúdo visível sem recorte e sem barras de rolagem.</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Components.OverflowMode.Hidden">
+            <summary>Conteúdo recortado aos limites do painel, sem barras de rolagem.</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Components.OverflowMode.Auto">
+            <summary>Exibe barra de rolagem automaticamente quando o conteúdo exceder a área visível.</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Components.OverflowMode.Scroll">
+            <summary>Sempre exibe a barra de rolagem correspondente.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.PanelOptions">
+            <summary>Opções de criação de um painel via API <c>CreatePanel</c>.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.FormigaPanel">
+            <summary>
+            Painel decorativo ou contêiner rolável com suporte a Overflow X e Y,
+            barras de rolagem interativas e hospedagem de componentes filhos.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaPanel.OverflowX">
+            <summary>Comportamento de overflow horizontal (eixo X).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaPanel.OverflowY">
+            <summary>Comportamento de overflow vertical (eixo Y).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaPanel.ScrollbarThickness">
+            <summary>Espessura visual das barras de rolagem em pixels lógicos.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaPanel.ExplicitContentWidth">
+            <summary>Largura explícita do conteúdo interno (opcional; quando nula é calculada pelos filhos).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaPanel.ExplicitContentHeight">
+            <summary>Altura explícita do conteúdo interno (opcional; quando nula é calculada pelos filhos).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaPanel.MinContentWidth">
+            <summary>Largura mínima virtual usada ao distribuir filhos percentuais (evita esmagar o layout em janelas pequenas).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaPanel.MinContentHeight">
+            <summary>Altura mínima virtual usada ao distribuir filhos percentuais (evita esmagar o layout em janelas pequenas).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaPanel.ContentWidth">
+            <summary>Largura total calculada do conteúdo interno.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaPanel.ContentHeight">
+            <summary>Altura total calculada do conteúdo interno.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaPanel.ScrollX">
+            <summary>Deslocamento atual de rolagem horizontal.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaPanel.ScrollY">
+            <summary>Deslocamento atual de rolagem vertical.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaPanel.MaxScrollX">
+            <summary>Limite máximo de rolagem horizontal.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaPanel.MaxScrollY">
+            <summary>Limite máximo de rolagem vertical.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaPanel.HasHorizontalScrollbar">
+            <summary>Indica se a barra de rolagem horizontal está visível.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaPanel.HasVerticalScrollbar">
+            <summary>Indica se a barra de rolagem vertical está visível.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaPanel.ClipsContent">
+            <summary>Indica se o conteúdo interno deve ser recortado aos limites do painel.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaPanel.IsVerticalScrollbarHovered">
+            <summary>Indica se a barra vertical está em destaque (hover).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaPanel.IsHorizontalScrollbarHovered">
+            <summary>Indica se a barra horizontal está em destaque (hover).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaPanel.Children">
+            <summary>Lista de componentes filhos hospedados dentro deste painel.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaPanel.AddChild(FormigaPresentationView.APIFormiga.Components.FormigaView)">
+            <summary>Adiciona um componente filho dentro deste painel.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaPanel.RemoveChild(FormigaPresentationView.APIFormiga.Components.FormigaView)">
+            <summary>Remove um componente filho deste painel.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaPanel.ClearChildren">
+            <summary>Remove todos os componentes filhos deste painel.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaPanel.GetViewportRect">
+            <summary>Área visível interna do painel (excluindo as barras de rolagem ativas).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaPanel.GetVerticalScrollbarTrackRect">
+            <summary>Retângulo da trilha da barra de rolagem vertical (em coordenadas de tela).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaPanel.GetVerticalScrollbarThumbRect">
+            <summary>Retângulo do polegar (thumb) da barra de rolagem vertical.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaPanel.GetHorizontalScrollbarTrackRect">
+            <summary>Retângulo da trilha da barra de rolagem horizontal (em coordenadas de tela).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaPanel.GetHorizontalScrollbarThumbRect">
+            <summary>Retângulo do polegar (thumb) da barra de rolagem horizontal.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaPanel.ScrollBy(System.Single,System.Single)">
+            <summary>Desloca a rolagem do painel pelos deltas informados.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaPanel.UpdateScrollMetrics">
+            <summary>Recalcula dimensões de conteúdo, visibilidade das barras de rolagem e limites de scroll.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaPanel.SyncOwnerPage(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage)">
+            <summary>Propaga a página proprietária para todos os filhos recursivamente.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.RadioButtonOptions">
+            <summary>Opções de criação de um RadioButton via API <c>CreateRadioButton</c>.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.FormigaRadioButton">
+            <summary>
+            Controle de botão de opção exclusiva (RadioButton).
+            Ao ser selecionado, desmarca automaticamente outros RadioButtons com o mesmo <see cref="P:FormigaPresentationView.APIFormiga.Components.FormigaRadioButton.GroupName"/>.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaRadioButton.GroupName">
+            <summary>Nome do grupo de exclusão mútua.</summary>
+        </member>
+        <member name="E:FormigaPresentationView.APIFormiga.Components.FormigaRadioButton.OnChanged">
+            <summary>Evento disparado quando o estado selecionado deste RadioButton muda.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaRadioButton.Select">
+            <summary>Seleciona este RadioButton e desmarca os demais do mesmo grupo.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.RichBoxOptions">
+            <summary>Opções de criação do campo prolongado multilinha via API <c>CreateRichBox</c>.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.FormigaRichBox">
+            <summary>
+            Campo de texto prolongado multilinha (RichBox) com suporte a múltiplas linhas,
+            quebra de texto, seleção por mouse e teclado, e barra de rolagem vertical arrastável.
+            </summary>
+        </member>
+        <member name="E:FormigaPresentationView.APIFormiga.Components.FormigaRichBox.OnTextChanged">
+            <summary>Evento disparado sempre que o conteúdo do campo prolongado muda.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaRichBox.SelectAll">
+            <summary>Seleciona todo o texto do campo prolongado.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaRichBox.ClearSelection">
+            <summary>Limpa a seleção mantendo o cursor atual.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaRichBox.SetCaretAndSelection(System.Int32,System.Boolean)">
+            <summary>Posiciona o cursor e opcionalmente estende a seleção.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaRichBox.DeleteSelection">
+            <summary>Apaga o trecho de texto selecionado.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaRichBox.GetVerticalScrollbarTrackRect">
+            <summary>Retângulo da trilha da barra de rolagem vertical do RichBox.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaRichBox.GetVerticalScrollbarThumbRect">
+            <summary>Retângulo do thumb da barra de rolagem vertical do RichBox.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaRichBox.GetCharIndexAtPoint(System.Single,System.Single,FormigaPresentationView.APIFormiga.ThemeManager.FormigaTheme)">
+            <summary>Calcula o índice do caractere sob o ponto (localX, localY) em coordenadas de conteúdo.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaRichBox.WrapLines(System.String,SkiaSharp.SKFont,System.Single)">
+            <summary>Quebra o texto em linhas visuais com índices originais (compartilhado entre renderização e seleção).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaRichBox.InsertText(System.String)">
+            <summary>Insere texto na posição atual do cursor (substituindo a seleção ativa, se houver).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaRichBox.InsertNewLine">
+            <summary>Insere uma quebra de linha na posição do cursor.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaRichBox.Backspace">
+            <summary>Remove a seleção ativa ou o caractere imediatamente antes do cursor.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaRichBox.Delete">
+            <summary>Remove a seleção ativa ou o caractere imediatamente após o cursor.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaRichBox.ScrollBy(System.Single)">
+            <summary>Rola o texto verticalmente pelo deslocamento informado.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.SliderOptions">
+            <summary>Opções de criação do controlador numérico / slider (ex.: 1 a 10) via API <c>CreateSlider</c>.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.FormigaSlider">
+            <summary>
+            Controlador deslizante com passos e botões −/+ (padrão de 1 a 10).
+            Suporta clique na trilha, arraste do marcador, botões de passo e setas do teclado.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaSlider.IntValue">
+            <summary>Valor inteiro arredondado atual (ideal para escala 1 a 10).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaSlider.NormalizedValue">
+            <summary>Valor normalizado entre 0 e 1.</summary>
+        </member>
+        <member name="E:FormigaPresentationView.APIFormiga.Components.FormigaSlider.OnValueChanged">
+            <summary>Evento disparado quando o valor do controlador muda.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaSlider.GetDecrementButtonRect">
+            <summary>Retângulo do botão '−' (decremento).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaSlider.GetIncrementButtonRect">
+            <summary>Retângulo do botão '+' (incremento).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaSlider.GetTrackRect">
+            <summary>Retângulo da trilha deslizante do controlador.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaSlider.GetThumbCenter">
+            <summary>Centro do marcador deslizante (thumb).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaSlider.SetValueFromPointerX(System.Single)">
+            <summary>Atualiza o valor do controlador com base na coordenada X do mouse.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.TextOptions">
+            <summary>
+            Opções de criação de um texto em tela via API <c>CreateText</c>.
+            </summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.FormigaText">
+            <summary>
+            Componente de texto estático ou dinâmico renderizado com alta nitidez via SkiaSharp.
+            </summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.ToolBarItem">
+            <summary>
+            Botão individual de ícone da barra de ferramentas (<see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaToolBar"/>).
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.ToolBarItem.Id">
+            <summary>Identificador opcional do item.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.ToolBarItem.Icon">
+            <summary>
+            Nome de ícone vetorial embutido ("new", "open", "save", "controls", "theme", "refresh",
+            "zoom-in", "zoom-out", "info", "settings", "copy", "paste", "trash", "image", "reset", "check", "star")
+            ou glifo de texto.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.ToolBarItem.Text">
+            <summary>Texto curto opcional ao lado do ícone (exibido se <see cref="P:FormigaPresentationView.APIFormiga.Components.ToolBarItem.ShowLabel"/> for true).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.ToolBarItem.Tooltip">
+            <summary>Dica flutuante exibida ao passar o mouse sobre o ícone.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.ToolBarItem.ShowLabel">
+            <summary>Exibe o texto ao lado do ícone no botão da barra de ferramentas.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.ToolBarItem.IsSeparator">
+            <summary>Quando verdadeiro, renderiza uma divisória vertical em vez de botão.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.ToolBarItem.IsEnabled">
+            <summary>Indica se o botão está habilitado.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.ToolBarItem.IsToggled">
+            <summary>Indica estado alternado/ativo do botão de ferramenta.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.ToolBarItem.IconColor">
+            <summary>Cor de destaque personalizada para o ícone.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.ToolBarItem.OnClick">
+            <summary>Ação executada ao clicar no ícone.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.ToolBarOptions">
+            <summary>Opções de criação da barra de ferramentas via API <c>CreateToolBar</c>.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.FormigaToolBar">
+            <summary>
+            Barra de ferramentas com botões de ícones clicáveis que executam ações imediatas
+            e exibem tooltip ao passar o mouse.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaToolBar.AddItem(FormigaPresentationView.APIFormiga.Components.ToolBarItem)">
+            <summary>Adiciona um novo botão de ícone à barra de ferramentas.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaToolBar.GetItemRect(System.Int32)">
+            <summary>Retângulo clicável de um item específico na barra de ferramentas.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaToolBar.HitTestItem(System.Single,System.Single)">
+            <summary>Retorna o índice do botão clicável sob (x, y), ou -1.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.FormigaView">
+            <summary>
+            Classe base abstrata de todos os componentes visuais do framework Formiga.
+            Gerencia identidade, layout cartesiano, estilo, estado de interação, eventos e ciclo de vida.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaView.Id">
+            <summary>Identificador único do componente.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaView.Name">
+            <summary>Nome opcional do componente para depuração ou busca.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaView.OwnerPage">
+            <summary>Página (janela) proprietária deste componente.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaView.ParentPanel">
+            <summary>Painel pai quando este componente está contido em um <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaPanel"/>.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaView.ContextMenu">
+            <summary>Menu de contexto opcional exibido ao clicar com o botão direito sobre este componente.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaView.Layout">
+            <summary>Configuração de posicionamento cartesiano, alinhamento, margens e responsividade.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaView.Bounds">
+            <summary>Retângulo final calculado pelo motor de layout em coordenadas relativas à área útil da página.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaView.Style">
+            <summary>Sobrescrita de estilo aplicada via ThemeView (opcional).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaView.IsVisible">
+            <summary>Controla visibilidade do componente em tempo de execução.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaView.IsEnabled">
+            <summary>Controla se o componente aceita interações do usuário.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaView.CanFocus">
+            <summary>Indica se o componente pode receber foco de teclado/mouse.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaView.IsHovered">
+            <summary>Indica se o ponteiro do mouse está sobre o componente.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaView.IsFocused">
+            <summary>Indica se o componente possui foco atualmente.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaView.IsPressed">
+            <summary>Indica se o componente está sendo pressionado.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaView.HoverProgress">
+            <summary>Progresso suave da animação de hover (0..1).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaView.PressProgress">
+            <summary>Progresso suave da animação de clique/pressão (0..1).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaView.Opacity">
+            <summary>
+            Opacidade do componente (0.0 = totalmente transparente, 1.0 = totalmente opaco).
+            Pode ser configurada via opções do componente, diretamente por esta propriedade ou via <see cref="P:FormigaPresentationView.APIFormiga.ThemeManager.ViewStyle.Opacity"/>.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaView.Scale">
+            <summary>Fator de escala visual ao redor do centro do componente (1.0 = tamanho normal). Usado por animações.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaView.RotationDegrees">
+            <summary>Ângulo de rotação visual em graus ao redor do centro do componente.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaView.RenderOffsetX">
+            <summary>Deslocamento visual horizontal em pixels lógicos (não altera <see cref="P:FormigaPresentationView.APIFormiga.Layout.LayoutConfig.X"/>). Ideal para animações.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaView.RenderOffsetY">
+            <summary>Deslocamento visual vertical em pixels lógicos (não altera <see cref="P:FormigaPresentationView.APIFormiga.Layout.LayoutConfig.Y"/>). Ideal para animações.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaView.IsDraggable">
+            <summary>Permite que este componente seja arrastado em interações de Drag and Drop.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaView.DragData">
+            <summary>Dados opcionais transportados quando este componente é arrastado.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaView.AllowDrop">
+            <summary>Indica se este componente aceita soltar (Drop) outros componentes ou cards arrastados.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaView.IsDragOver">
+            <summary>Indica se um item arrastado está atualmente sobre este componente.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaView.AcceptFileDrop">
+            <summary>Indica se este componente aceita arquivos arrastados do sistema operacional (PC).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaView.AcceptedFileExtensions">
+            <summary>Extensões permitidas para Drag and Drop de arquivos (ex.: <c>[".txt", ".md"]</c>). Nulo/vazio aceita qualquer arquivo.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaView.IsFileDragOver">
+            <summary>Indica se arquivos do sistema operacional estão sendo arrastados sobre este componente.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaView.GetEffectiveOpacity(FormigaPresentationView.APIFormiga.ThemeManager.ViewStyle)">
+            <summary>Calcula a opacidade efetiva combinando <see cref="P:FormigaPresentationView.APIFormiga.Components.FormigaView.Opacity"/> e <see cref="P:FormigaPresentationView.APIFormiga.ThemeManager.ViewStyle.Opacity"/>.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaView.IsDisposed">
+            <summary>Indica se o componente já foi removido/descartado.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaView.MeasureContent(FormigaPresentationView.APIFormiga.ThemeManager.FormigaTheme)">
+            <summary>Permite que o componente informe um tamanho natural quando AutoSize estiver ativo.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaView.HitTest(System.Single,System.Single)">
+            <summary>Testa se um ponto (em coordenadas da área útil da página) atinge este componente.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaView.Invalidate">
+            <summary>Notifica a página proprietária para recalcular layout e redesenhar em tempo de execução.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaView.Dispose">
+            <summary>Libera todos os handlers e marca o componente como descartado.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.DevTools.DevModeManager">
+            <summary>
+            Gerenciador do Modo Desenvolvimento (DevMode).
+            Quando habilitado (<c>DevMode = true</c>):
+            - Destaca componentes em azul ao passar o mouse;
+            - Permite clicar e arrastar componentes para redefinir sua posição;
+            - Abre automaticamente a janela externa "DevMode" exibindo todas as posições em tempo real,
+              com botões para copiar, colar posições e ocultar/mostrar componentes.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.DevTools.DevModeManager.IsEnabled">
+            <summary>Controla se o Modo Desenvolvimento está ativo.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.DevTools.DevModeManager.ActiveDragView">
+            <summary>Componente atualmente sendo arrastado no DevMode.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.DevTools.DevModeManager.SelectedView">
+            <summary>Último componente selecionado/manipulado no DevMode.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.DevTools.DevModeManager.InspectorPage">
+            <summary>Janela externa "DevMode" atualmente aberta (se existir).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.DevTools.DevModeManager.StatusMessage">
+            <summary>Última mensagem de feedback exibida na barra de status do DevMode.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.DevTools.DevModeManager.ResolveSuggestedWindowPosition">
+            <summary>Posição sugerida para abrir a janela externa ao lado da janela principal.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.DevTools.DevModeManager.EnsureInspectorOpen">
+            <summary>
+            Garante que a janela externa "DevMode" esteja aberta quando o DevMode estiver habilitado.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.DevTools.DevModeManager.CloseInspector">
+            <summary>Fecha a janela externa "DevMode" se estiver aberta.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.DevTools.DevModeManager.NotifyLayoutChanged(FormigaPresentationView.APIFormiga.Components.FormigaView)">
+            <summary>Notifica o inspetor que algum componente foi movido ou alterado em tempo de execução.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.DevTools.DevModeManager.NotifySceneStructureChanged">
+            <summary>Notifica o inspetor quando páginas ou componentes são criados ou removidos.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.DevTools.DevModeManager.HandleInspectorScroll(System.Single)">
+            <summary>Rola a lista de elementos dentro da janela DevMode.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.DevTools.DevModeManager.CopyViewPosition(FormigaPresentationView.APIFormiga.Components.FormigaView)">
+            <summary>Copia a posição formatada de um componente específico para a área de transferência.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.DevTools.DevModeManager.CopyAllPositions">
+            <summary>Copia as posições de todos os componentes de todas as janelas da aplicação.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.DevTools.DevModeManager.PastePositionToView(FormigaPresentationView.APIFormiga.Components.FormigaView)">
+            <summary>
+            Lê coordenadas (X, Y) da área de transferência e aplica diretamente ao componente selecionado.
+            Aceita formatos como "X = 120, Y = 45", "X: 120f, Y: 45f" ou "120, 45".
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.DevTools.DevModeManager.ToggleViewVisibility(FormigaPresentationView.APIFormiga.Components.FormigaView)">
+            <summary>Alterna a visibilidade (Ocultar/Mostrar) de um componente em tempo de execução.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.DevTools.DevModeManager.ShowAllViews">
+            <summary>Torna novamente visíveis todos os componentes ocultados em todas as janelas.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.DevTools.DevModeManager.ApplyDraggedLayoutPosition(FormigaPresentationView.APIFormiga.Components.FormigaView,System.Single,System.Single)">
+            <summary>Aplica nova coordenada X/Y no layout do componente e recalcula imediatamente.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.DevTools.DevModeManager.FormatViewPosition(FormigaPresentationView.APIFormiga.Components.FormigaView)">
+            <summary>Formata um trecho pronto para copiar e colar em código C#.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.DevTools.DevModeManager.TryParsePosition(System.String,System.Single@,System.Single@)">
+            <summary>Extrai coordenadas (X, Y) de um texto copiado (código C# ou par numérico).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.DevTools.DevModeManager.RebuildInspectorViews">
+            <summary>Reconstrói os controles ao vivo dentro da janela externa "DevMode".</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.DevTools.DevModeManager.NamedCoordsRegex">
+            <remarks>
+            Pattern:<br/>
+            <code>X\\s*[:=]\\s*(?&lt;x&gt;-?\\d+(?:[.,]\\d+)?)f?.*?Y\\s*[:=]\\s*(?&lt;y&gt;-?\\d+(?:[.,]\\d+)?)f?</code><br/>
+            Options:<br/>
+            <code>RegexOptions.IgnoreCase | RegexOptions.Singleline</code><br/>
+            Explanation:<br/>
+            <code>
+            ○ Match a character in the set [Xx].<br/>
+            ○ Match a whitespace character atomically any number of times.<br/>
+            ○ Match a character in the set [:=].<br/>
+            ○ Match a whitespace character atomically any number of times.<br/>
+            ○ "x" capture group.<br/>
+                ○ Match '-' atomically, optionally.<br/>
+                ○ Match a Unicode digit greedily at least once.<br/>
+                ○ Optional (greedy).<br/>
+                    ○ Match a character in the set [,.].<br/>
+                    ○ Match a Unicode digit greedily at least once.<br/>
+            ○ Match a character in the set [Ff] greedily, optionally.<br/>
+            ○ Match any character lazily any number of times.<br/>
+            ○ Match a character in the set [Yy].<br/>
+            ○ Match a whitespace character atomically any number of times.<br/>
+            ○ Match a character in the set [:=].<br/>
+            ○ Match a whitespace character atomically any number of times.<br/>
+            ○ "y" capture group.<br/>
+                ○ Match '-' atomically, optionally.<br/>
+                ○ Match a Unicode digit greedily at least once.<br/>
+                ○ Optional (greedy).<br/>
+                    ○ Match a character in the set [,.].<br/>
+                    ○ Match a Unicode digit atomically at least once.<br/>
+            ○ Match a character in the set [Ff] atomically, optionally.<br/>
+            </code>
+            </remarks>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.DevTools.DevModeManager.SimplePairRegex">
+            <remarks>
+            Pattern:<br/>
+            <code>^(?&lt;x&gt;-?\\d+(?:[.,]\\d+)?)\\s*[,;\\s]\\s*(?&lt;y&gt;-?\\d+(?:[.,]\\d+)?)$</code><br/>
+            Explanation:<br/>
+            <code>
+            ○ Match if at the beginning of the string.<br/>
+            ○ "x" capture group.<br/>
+                ○ Match '-' atomically, optionally.<br/>
+                ○ Match a Unicode digit greedily at least once.<br/>
+                ○ Optional (greedy).<br/>
+                    ○ Match a character in the set [,.].<br/>
+                    ○ Match a Unicode digit greedily at least once.<br/>
+            ○ Match a whitespace character greedily any number of times.<br/>
+            ○ Match a character in the set [,;\s].<br/>
+            ○ Match a whitespace character atomically any number of times.<br/>
+            ○ "y" capture group.<br/>
+                ○ Match '-' atomically, optionally.<br/>
+                ○ Match a Unicode digit greedily at least once.<br/>
+                ○ Optional (greedy).<br/>
+                    ○ Match a character in the set [,.].<br/>
+                    ○ Match a Unicode digit atomically at least once.<br/>
+            ○ Match if at the end of the string or if before an ending newline.<br/>
+            </code>
+            </remarks>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.DevTools.IClipboardService">
+            <summary>
+            Abstração multiplataforma de área de transferência (copiar/colar) usada pelo DevMode.
+            </summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.DevTools.SdlClipboardService">
+            <summary>
+            Implementação de área de transferência via SDL3 (Windows, Linux e macOS),
+            com fallback automático em memória quando executado sem subsistema de vídeo (ex.: testes).
+            </summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Events.EventManager">
+            <summary>
+            Registro centralizado de eventos de componentes (OnClick, OnHover, OnFocus, etc.)
+            com controle de ciclo de vida para impedir que eventos de views descartadas continuem disparando.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Events.EventManager.Subscribe(FormigaPresentationView.APIFormiga.Components.FormigaView,FormigaPresentationView.APIFormiga.Events.ViewEventType,System.Action{FormigaPresentationView.APIFormiga.Events.ViewEventArgs})">
+            <summary>Registra um handler de evento associado a um componente.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Events.EventManager.Unsubscribe(System.Guid)">
+            <summary>Remove uma assinatura específica pelo seu identificador.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Events.EventManager.UnsubscribeAllForView(System.Guid)">
+            <summary>Remove imediatamente todos os eventos vinculados a um componente descartado.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Events.EventManager.Dispatch(FormigaPresentationView.APIFormiga.Components.FormigaView,FormigaPresentationView.APIFormiga.Events.ViewEventArgs)">
+            <summary>Dispara um evento para todos os handlers ativos da view alvo.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Events.EventManager.PurgeDeadSubscriptions">
+            <summary>
+            Remove fisicamente da memória assinaturas revogadas ou cujos componentes foram descartados.
+            Chamado automaticamente pelo serviço de limpeza em segundo plano.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Events.EventManager.ActiveSubscriptionCount">
+            <summary>Total de assinaturas atualmente armazenadas.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Events.ViewEventType">
+            <summary>Tipos de eventos suportados nos componentes e janelas do Formiga.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Events.ViewEventArgs">
+            <summary>Dados de contexto entregues aos handlers de eventos de componentes.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Events.ViewEventArgs.DragSourceView">
+            <summary>Componente de origem durante eventos de Drag and Drop (<c>OnDragStart</c>, <c>OnDragOver</c>, <c>OnDrop</c>, <c>OnDragEnd</c>).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Events.ViewEventArgs.DragData">
+            <summary>Dados carregados durante uma operação de Drag and Drop (ex.: card arrastado ou objeto customizado).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Events.ViewEventArgs.DroppedFiles">
+            <summary>Arquivos recebidos do computador em eventos <see cref="F:FormigaPresentationView.APIFormiga.Events.ViewEventType.OnFileDrop"/>.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Events.ViewEventArgs.Handled">
+            <summary>Permite ao handler cancelar a propagação do evento.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Events.ViewEventArgs.ContextMenu">
+            <summary>
+            Menu de contexto personalizado retornado por um evento <see cref="F:FormigaPresentationView.APIFormiga.Events.ViewEventType.OnRightClick"/>
+            para ser exibido exclusivamente para o componente clicado.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Events.ViewEventArgs.ShowContextMenu(FormigaPresentationView.APIFormiga.Components.ContextMenuOptions)">
+            <summary>
+            Define um menu de contexto personalizado (botão direito) diretamente a partir do evento <see cref="F:FormigaPresentationView.APIFormiga.Events.ViewEventType.OnRightClick"/>.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Events.ViewEventArgs.ShowContextMenu(System.Collections.Generic.IEnumerable{FormigaPresentationView.APIFormiga.Components.MenuOption})">
+            <summary>
+            Atalho para exibir um menu de contexto personalizado apenas passando a lista de opções.
+            </summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Events.FileDropEventArgs">
+            <summary>Dados entregues quando arquivos do computador são soltos sobre uma página ou componente.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.InputManager.InputManager">
+            <summary>
+            Gerenciador de entrada responsável por traduzir eventos de mouse, teclado, texto e toque
+            em interações de componentes, seleção de texto, menus suspensos, barra de ferramentas,
+            barras de rolagem arrastáveis, redimensionamento de janelas internas, menu de contexto
+            personalizado (botão direito) e arraste no DevMode.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.InputManager.InputManager.HandlePointerMove(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,System.Single,System.Single)">
+            <summary>Processa movimentação do ponteiro em uma janela nativa raiz.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.InputManager.InputManager.HandlePointerDown(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,System.Single,System.Single,System.Int32)">
+            <summary>Processa pressionamento do botão principal do mouse ou toque.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.InputManager.InputManager.HandlePointerUp(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,System.Single,System.Single)">
+            <summary>Processa liberação do botão principal do mouse ou toque.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.InputManager.InputManager.HandleRightClick(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,System.Single,System.Single)">
+            <summary>
+            Processa clique com o botão direito do mouse.
+            Se o componente clicado possuir um evento <see cref="F:FormigaPresentationView.APIFormiga.Events.ViewEventType.OnRightClick"/> que retorne um menu personalizado
+            (via <c>args.ShowContextMenu(...)</c>) ou um <see cref="P:FormigaPresentationView.APIFormiga.Components.FormigaView.ContextMenu"/> próprio, exibe exclusivamente o menu
+            daquele componente; caso contrário, utiliza o menu da página.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.InputManager.InputManager.HandleMouseWheel(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,System.Single)">
+            <summary>Processa rolagem vertical da roda do mouse.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.InputManager.InputManager.HandleMouseWheel(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,System.Single,System.Single)">
+            <summary>Processa rolagem horizontal e vertical da roda do mouse.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.InputManager.InputManager.HandleTextInput(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,System.String)">
+            <summary>Processa entrada de texto UTF-8 (teclado com suporte a acentuação e Shift).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.InputManager.InputManager.HandleKeyDown(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,System.UInt32,System.Boolean,System.Boolean)">
+            <summary>Processa teclas de navegação, edição/seleção de texto e atalhos (Ctrl+A/C/X/V, Shift+Setas, Tab, Enter, Esc).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.InputManager.InputManager.HandleWindowMouseLeave">
+            <summary>Limpa hover quando o ponteiro sai da janela nativa.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.InputManager.InputManager.HandleExternalFileDragOver(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,System.Single,System.Single)">
+            <summary>
+            Atualiza o destaque visual enquanto o usuário arrasta arquivos do computador sobre a janela.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.InputManager.InputManager.HandleExternalFileDragLeave">
+            <summary>Limpa o estado visual de arraste de arquivos externos.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.InputManager.InputManager.HandleExternalFilesDropped(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,System.Collections.Generic.IEnumerable{System.String},System.Single,System.Single)">
+            <summary>
+            Processa arquivos soltos do computador (Drag and Drop) sobre uma página ou componente.
+            Identifica metadados dos arquivos, entrega ao componente alvo (ex.: <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaFilePicker"/>
+            ou view com <see cref="P:FormigaPresentationView.APIFormiga.Components.FormigaView.AcceptFileDrop"/>) e propaga para a página se não tratado.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.InputManager.InputManager.SanitizeState">
+            <summary>Limpa referências obsoletas no estado de entrada (chamado pelo coletor de ciclo de vida).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.InputManager.InputManager.HitTestEmbeddedResizeEdges(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,System.Single,System.Single,System.Single)">
+            <summary>Testa se o ponto (x, y) está sobre alguma borda ou canto redimensionável da janela interna.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.InputManager.WindowResizeEdges">
+            <summary>Bordas ativas durante o redimensionamento de uma janela interna.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.InputManager.InputState">
+            <summary>Estado atual de entrada (mouse, toque, foco, seleção de texto, overlays, scrollbars, resize e arraste).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.InputManager.InputState.Sanitize">
+            <summary>Remove referências a componentes ou páginas que já foram encerrados.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Layout.LayoutConfig">
+            <summary>
+            Configuração completa de posicionamento cartesiano (X, Y), dimensões,
+            alinhamento, margens, espaçamentos e responsividade de um componente.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Layout.LayoutConfig.X">
+            <summary>Posição X no plano cartesiano (ou deslocamento quando alinhado).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Layout.LayoutConfig.Y">
+            <summary>Posição Y no plano cartesiano (ou deslocamento quando alinhado).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Layout.LayoutConfig.XPercent">
+            <summary>Posição X relativa à largura disponível do contêiner (ex.: 0.5f = 50%).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Layout.LayoutConfig.YPercent">
+            <summary>Posição Y relativa à altura disponível do contêiner (ex.: 0.5f = 50%).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Layout.LayoutConfig.Width">
+            <summary>Largura desejada em pixels lógicos.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Layout.LayoutConfig.Height">
+            <summary>Altura desejada em pixels lógicos.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Layout.LayoutConfig.WidthPercent">
+            <summary>Largura relativa ao contêiner (0..1). Quando definida, ativa redimensionamento responsivo.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Layout.LayoutConfig.HeightPercent">
+            <summary>Altura relativa ao contêiner (0..1). Quando definida, ativa redimensionamento responsivo.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Layout.LayoutConfig.MinWidth">
+            <summary>Largura mínima ao redimensionar automaticamente.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Layout.LayoutConfig.MinHeight">
+            <summary>Altura mínima ao redimensionar automaticamente.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Layout.LayoutConfig.MaxWidth">
+            <summary>Largura máxima (null = sem limite).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Layout.LayoutConfig.MaxHeight">
+            <summary>Altura máxima (null = sem limite).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Layout.LayoutConfig.HorizontalAlignment">
+            <summary>Alinhamento horizontal no contêiner.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Layout.LayoutConfig.VerticalAlignment">
+            <summary>Alinhamento vertical no contêiner.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Layout.LayoutConfig.Margin">
+            <summary>Margem externa ao redor do componente.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Layout.LayoutConfig.Padding">
+            <summary>Espaçamento interno do componente.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Layout.LayoutConfig.AutoSize">
+            <summary>Quando verdadeiro, permite ao componente ajustar suas dimensões ao conteúdo.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Layout.LayoutEngine">
+            <summary>
+            Motor de layout responsável por calcular os retângulos finais (Bounds) dos componentes
+            com base em coordenadas cartesianas, alinhamentos, margens e redimensionamento responsivo.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Layout.LayoutEngine.CalculateBounds(FormigaPresentationView.APIFormiga.Layout.RectF,FormigaPresentationView.APIFormiga.Layout.LayoutConfig,System.Nullable{FormigaPresentationView.APIFormiga.Layout.SizeF})">
+            <summary>
+            Calcula o retângulo final de um componente dentro da área útil do contêiner.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Layout.LayoutEngine.ClampInsideParent(FormigaPresentationView.APIFormiga.Layout.RectF,FormigaPresentationView.APIFormiga.Layout.RectF)">
+            <summary>
+            Garante que uma janela interna (child page com Outside = false) permaneça
+            totalmente contida dentro dos limites da janela pai.
+            </summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Layout.PointF">
+            <summary>Ponto 2D no plano cartesiano (X horizontal, Y vertical).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Layout.PointF.#ctor(System.Single,System.Single)">
+            <summary>Ponto 2D no plano cartesiano (X horizontal, Y vertical).</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Layout.SizeF">
+            <summary>Dimensão 2D (Largura e Altura).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Layout.SizeF.#ctor(System.Single,System.Single)">
+            <summary>Dimensão 2D (Largura e Altura).</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Layout.RectF">
+            <summary>Retângulo no plano cartesiano com origem (X, Y) e dimensões (Width, Height).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Layout.RectF.#ctor(System.Single,System.Single,System.Single,System.Single)">
+            <summary>Retângulo no plano cartesiano com origem (X, Y) e dimensões (Width, Height).</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Layout.Thickness">
+            <summary>Margens ou espaçamentos internos (Esquerda, Topo, Direita, Base).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Layout.Thickness.#ctor(System.Single,System.Single,System.Single,System.Single)">
+            <summary>Margens ou espaçamentos internos (Esquerda, Topo, Direita, Base).</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Layout.HorizontalAlignment">
+            <summary>Alinhamento horizontal de um componente dentro do contêiner.</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Layout.HorizontalAlignment.Left">
+            <summary>Usa posição absoluta X (a partir da esquerda).</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Layout.HorizontalAlignment.Center">
+            <summary>Centraliza horizontalmente no contêiner (X atua como deslocamento opcional).</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Layout.HorizontalAlignment.Right">
+            <summary>Alinha à direita do contêiner (X atua como deslocamento opcional).</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Layout.HorizontalAlignment.Stretch">
+            <summary>Expande para preencher toda a largura disponível respeitando margens.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Layout.VerticalAlignment">
+            <summary>Alinhamento vertical de um componente dentro do contêiner.</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Layout.VerticalAlignment.Top">
+            <summary>Usa posição absoluta Y (a partir do topo).</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Layout.VerticalAlignment.Center">
+            <summary>Centraliza verticalmente no contêiner (Y atua como deslocamento opcional).</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Layout.VerticalAlignment.Bottom">
+            <summary>Alinha à base do contêiner (Y atua como deslocamento opcional).</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Layout.VerticalAlignment.Stretch">
+            <summary>Expande para preencher toda a altura disponível respeitando margens.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Layout.TextAlignment">
+            <summary>Alinhamento interno do texto dentro de um componente.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Platform.FormigaFileInfo">
+            <summary>
+            Metadados e utilitários de leitura para um arquivo selecionado pelo navegador do sistema
+            ou arrastado do computador (Drag and Drop) para a aplicação.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Platform.FormigaFileInfo.ReadAllText(System.Text.Encoding)">
+            <summary>Lê todo o conteúdo textual do arquivo (UTF-8 por padrão).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Platform.FormigaFileInfo.ReadAllBytes">
+            <summary>Lê todos os bytes do arquivo.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Platform.FormigaFileInfo.FormattedSize">
+            <summary>Retorna o tamanho formatado de forma legível (ex.: "2,4 KB").</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Platform.FileDialogFilter">
+            <summary>
+            Filtro de extensão exibido nos diálogos nativos de Abrir / Salvar arquivo.
+            Exemplo: <c>new FileDialogFilter("Arquivos de Texto", "txt;md")</c>.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Platform.FileDialogFilter.Name">
+            <summary>Rótulo legível exibido ao usuário (ex.: "Arquivos de Texto (*.txt)").</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Platform.FileDialogFilter.Pattern">
+            <summary>Extensões separadas por ponto e vírgula, sem ponto (ex.: "txt;md" ou "*").</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Platform.OpenFileDialogOptions">
+            <summary>Opções de abertura do navegador de arquivos do sistema (Abrir arquivo).</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Platform.SaveFileDialogOptions">
+            <summary>Opções de exportação/salvamento via navegador de arquivos do sistema (Salvar arquivo).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Platform.SaveFileDialogOptions.DefaultDirectory">
+            <summary>Pasta inicial opcional para abrir o navegador de arquivos.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Platform.SaveFileDialogOptions.DefaultFileName">
+            <summary>Nome sugerido para o arquivo salvo (ex.: "documento.txt").</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Platform.SaveFileDialogOptions.DefaultExtension">
+            <summary>Extensão garantida automaticamente caso o usuário não informe extensão (padrão: ".txt").</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Platform.SaveFileDialogOptions.Filters">
+            <summary>Filtros de extensão exibidos no diálogo nativo de salvar.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Platform.SaveFileDialogOptions.ResolveDefaultLocation">
+            <summary>Retorna o caminho inicial sugerido combinando pasta padrão e nome do arquivo.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Platform.SaveFileDialogOptions.EnsureExtension(System.String)">
+            <summary>Aplica a extensão padrão (ex.: ".txt") caso o caminho escolhido não tenha extensão.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Platform.FileDialogResult">
+            <summary>Resultado de um diálogo nativo de seleção ou salvamento de arquivos.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Platform.FileExportResult">
+            <summary>Resultado da exportação/gravação de um arquivo em disco.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Platform.IFileDialogService">
+            <summary>
+            Abstração multiplataforma para abrir os navegadores nativos de arquivos do sistema
+            (Abrir arquivo / Salvar arquivo) via SDL3 ou implementação mock em testes.
+            </summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Platform.SdlFileDialogService">
+            <summary>
+            Implementação multiplataforma (Windows, Linux e macOS) dos diálogos nativos
+            de Abrir e Salvar arquivos utilizando SDL3 (<c>SDL.ShowOpenFileDialog</c> / <c>SDL.ShowSaveFileDialog</c>).
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Platform.SdlFileDialogService.WriteTextToFile(System.String,System.String,System.String,System.Text.Encoding)">
+            <summary>Escreve texto UTF-8 em disco de forma segura, garantindo a extensão informada.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Platform.SdlFileDialogService.WriteBytesToFile(System.String,System.Byte[],System.String)">
+            <summary>Escreve bytes brutos em disco de forma segura.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Platform.FormigaRuntimeResolver">
+            <summary>
+            Resolve automaticamente dependências gerenciadas (<c>SDL3-CS</c>, <c>SkiaSharp</c>) e bibliotecas nativas
+            (<c>SDL3</c>, <c>libSkiaSharp</c>) quando <c>FormigaPresentationView.dll</c> é importada diretamente
+            em um novo projeto sem configuração manual de pacotes ou cópia de arquivos nativos.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Platform.FormigaRuntimeResolver.HasEmbeddedDependencies">
+            <summary>Indica se esta cópia da DLL contém dependências embutidas para uso standalone.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Platform.IPlatformAdapter">
+            <summary>
+            Abstração multiplataforma para operações específicas de sistema operacional
+            (Windows, Linux e macOS) sem modificar configurações do sistema do usuário.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Platform.IPlatformAdapter.PlatformName">
+            <summary>Nome amigável do sistema operacional atual.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Platform.IPlatformAdapter.DefaultFontFamily">
+            <summary>Fonte padrão recomendada para o sistema operacional atual.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Platform.IPlatformAdapter.IsConsoleVisible">
+            <summary>Indica se o console está atualmente visível (quando suportado).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Platform.IPlatformAdapter.HideConsole">
+            <summary>Oculta a janela de console associada ao processo, quando suportado pelo SO.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Platform.IPlatformAdapter.ShowConsole">
+            <summary>Exibe novamente a janela de console associada ao processo, quando suportado pelo SO.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Platform.LinuxPlatform">
+            <summary>
+            Adaptador específico para Linux.
+            Mantém comportamento seguro sem alterar configurações do sistema operacional.
+            </summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Platform.MacOsPlatform">
+            <summary>
+            Adaptador específico para macOS.
+            Mantém comportamento seguro sem alterar configurações do sistema operacional.
+            </summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Platform.PlatformFactory">
+            <summary>
+            Fábrica que seleciona automaticamente o adaptador de plataforma adequado em tempo de execução.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Platform.PlatformFactory.CreateCurrent">
+            <summary>Cria o adaptador correspondente ao sistema operacional atual.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Platform.WinPlatform">
+            <summary>
+            Adaptador específico para Windows.
+            Gerencia visibilidade da janela de console do próprio processo de forma segura,
+            suportando tanto o host clássico (conhost) quanto o Windows Terminal (Windows 11).
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Platform.WinPlatform.RestoreSharedConsoleIfNeeded">
+            <summary>
+            Restaura um console compartilhado (ex.: terminal aberto pelo desenvolvedor via dotnet run)
+            ao encerrar a aplicação, evitando que o terminal pai fique oculto após fechar o app.
+            </summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Rendering.AnimationProperty">
+            <summary>Propriedade animável por uma animação "from → to".</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Rendering.AnimationProperty.X">
+            <summary>Posição horizontal do layout (<see cref="P:FormigaPresentationView.APIFormiga.Layout.LayoutConfig.X"/>).</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Rendering.AnimationProperty.Y">
+            <summary>Posição vertical do layout (<see cref="P:FormigaPresentationView.APIFormiga.Layout.LayoutConfig.Y"/>).</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Rendering.AnimationProperty.Width">
+            <summary>Largura do layout (<see cref="P:FormigaPresentationView.APIFormiga.Layout.LayoutConfig.Width"/>).</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Rendering.AnimationProperty.Height">
+            <summary>Altura do layout (<see cref="P:FormigaPresentationView.APIFormiga.Layout.LayoutConfig.Height"/>).</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Rendering.AnimationProperty.Opacity">
+            <summary>Opacidade do componente (0.0 a 1.0).</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Rendering.AnimationProperty.Scale">
+            <summary>Escala visual ao redor do centro (1.0 = tamanho original).</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Rendering.AnimationProperty.Rotation">
+            <summary>Rotação visual em graus.</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Rendering.AnimationProperty.OffsetX">
+            <summary>Deslocamento visual horizontal (<see cref="P:FormigaPresentationView.APIFormiga.Components.FormigaView.RenderOffsetX"/>).</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Rendering.AnimationProperty.OffsetY">
+            <summary>Deslocamento visual vertical (<see cref="P:FormigaPresentationView.APIFormiga.Components.FormigaView.RenderOffsetY"/>).</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Rendering.AnimationProperty.Custom">
+            <summary>Propriedade customizada controlada via callback <see cref="P:FormigaPresentationView.APIFormiga.Rendering.FromToAnimationOptions.OnUpdate"/>.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Rendering.AnimationEasing">
+            <summary>Curvas de suavização (easing) disponíveis para animações "from → to".</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Rendering.FromToAnimationOptions">
+            <summary>
+            Configuração de uma animação básica "from → to" (de um valor inicial até um valor final),
+            podendo ser executada uma vez, disparada por evento ou de forma contínua (loop / vai-e-volta).
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Rendering.FromToAnimationOptions.Property">
+            <summary>Propriedade do componente a ser animada.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Rendering.FromToAnimationOptions.From">
+            <summary>Valor inicial ("from").</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Rendering.FromToAnimationOptions.To">
+            <summary>Valor final ("to").</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Rendering.FromToAnimationOptions.DurationSeconds">
+            <summary>Duração em segundos de cada percurso (de From até To).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Rendering.FromToAnimationOptions.DelaySeconds">
+            <summary>Atraso inicial opcional antes de iniciar a animação (em segundos).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Rendering.FromToAnimationOptions.Easing">
+            <summary>Curva de suavização aplicada ao progresso (padrão: <see cref="F:FormigaPresentationView.APIFormiga.Rendering.AnimationEasing.EaseOutCubic"/>).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Rendering.FromToAnimationOptions.Continuous">
+            <summary>Quando verdadeiro, executa continuamente em loop infinito até ser parada.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Rendering.FromToAnimationOptions.RepeatCount">
+            <summary>Número de ciclos quando <see cref="P:FormigaPresentationView.APIFormiga.Rendering.FromToAnimationOptions.Continuous"/> é falso (padrão: 1; valores &lt;= 0 indicam loop contínuo).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Rendering.FromToAnimationOptions.AutoReverse">
+            <summary>Quando verdadeiro, inverte o percurso (From → To → From) a cada ciclo.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Rendering.FromToAnimationOptions.ReplaceExistingOnProperty">
+            <summary>Substitui animações anteriores ativas na mesma propriedade do mesmo componente (evita conflitos em eventos repetidos).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Rendering.FromToAnimationOptions.ApplyInitialValueImmediately">
+            <summary>Aplica imediatamente o valor <see cref="P:FormigaPresentationView.APIFormiga.Rendering.FromToAnimationOptions.From"/> ao iniciar a animação.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Rendering.FromToAnimationOptions.OnUpdate">
+            <summary>Callback opcional chamado a cada quadro com o valor interpolado atual.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Rendering.FromToAnimationOptions.OnComplete">
+            <summary>Callback opcional chamado quando uma animação finita termina.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Rendering.FormigaAnimation">
+            <summary>
+            Instância ativa e controlável de uma animação "from → to" (Pausar, Retomar, Reiniciar, Parar).
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Rendering.FormigaAnimation.Pause">
+            <summary>Pausa a animação mantendo o progresso atual.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Rendering.FormigaAnimation.Resume">
+            <summary>Retoma uma animação pausada.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Rendering.FormigaAnimation.Stop">
+            <summary>Encerra definitivamente a animação.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Rendering.FormigaAnimation.Restart">
+            <summary>Reinicia a animação a partir do valor inicial (<see cref="P:FormigaPresentationView.APIFormiga.Rendering.FormigaAnimation.From"/>).</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Rendering.AnimationEngine">
+            <summary>
+            Motor de animações suaves para transições de janelas, interações de componentes (hover/press)
+            e sistema de animação "from → to" (por evento ou contínuo).
+            Remove automaticamente animações concluídas ou de elementos descartados.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Rendering.AnimationEngine.StartTween(System.Single,System.Action{System.Single},System.Action,System.Func{System.Boolean})">
+            <summary>Registra uma animação interpolada personalizada (0..1) com limpeza automática.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Rendering.AnimationEngine.StartFromTo(FormigaPresentationView.APIFormiga.Components.FormigaView,FormigaPresentationView.APIFormiga.Rendering.FromToAnimationOptions)">
+            <summary>
+            Inicia uma animação "from → to" sobre um componente (ou valor customizado),
+            suportando execução única, disparada por evento ou contínua (com ou sem AutoReverse).
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Rendering.AnimationEngine.StopAnimation(System.Guid)">
+            <summary>Para e remove uma animação "from → to" pelo seu identificador.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Rendering.AnimationEngine.StopAnimationsForView(FormigaPresentationView.APIFormiga.Components.FormigaView,System.Nullable{FormigaPresentationView.APIFormiga.Rendering.AnimationProperty})">
+            <summary>Para todas as animações ativas de um componente (opcionalmente filtrando por propriedade).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Rendering.AnimationEngine.Update(System.Single,System.Collections.Generic.IReadOnlyList{FormigaPresentationView.APIFormiga.WindowManager.FormigaPage},System.Single)">
+            <summary>
+            Avança todas as animações ativas das páginas, componentes e animações "from → to".
+            Retorna <c>true</c> se algum elemento foi animado neste quadro.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Rendering.AnimationEngine.PurgeOrphanedTweens">
+            <summary>Remove tweens e animações cujos alvos já foram descartados.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Rendering.RenderContext">
+            <summary>
+            Contexto de renderização passado ao SkiaRenderer durante o desenho de um quadro.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Rendering.RenderContext.DevModeEnabled">
+            <summary>Indica se o DevMode está ativo neste quadro.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Rendering.RenderContext.DevDraggingView">
+            <summary>Componente atualmente sendo arrastado no DevMode (se houver).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Rendering.RenderContext.DevSelectedView">
+            <summary>Componente atualmente selecionado no DevMode (se houver).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Rendering.RenderContext.DraggingCard">
+            <summary>Card atualmente sendo arrastado em uma operação de Drag and Drop (se houver).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Rendering.RenderContext.DraggingItemView">
+            <summary>Componente sendo arrastado em uma operação de Drag and Drop genérica (se houver).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Rendering.RenderContext.DragPointer">
+            <summary>Posição atual do ponteiro durante o arraste para desenhar o card fantasma flutuante.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Rendering.RenderContext.DragGhostWidth">
+            <summary>Largura sugerida do card fantasma durante o arraste.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Rendering.RenderContext.DragGhostHeight">
+            <summary>Altura sugerida do card fantasma durante o arraste.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Rendering.SkiaRenderer">
+            <summary>
+            Renderizador 2D multiplataforma baseado em SkiaSharp.
+            Desenha janelas principais, janelas internas (MDI) com visual inspirado em macOS Mojave
+            ou Windows Vista Aero, bordas arredondadas, sombras, transparências, animações e componentes.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Rendering.SkiaRenderer.DrawVectorIcon(SkiaSharp.SKCanvas,System.String,FormigaPresentationView.APIFormiga.Layout.RectF,SkiaSharp.SKColor)">
+            <summary>Desenha ícones vetoriais nítidos multiplataforma para ToolBar, menus e inputs.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Rendering.SkiaRenderer.RenderRootPage(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.Rendering.RenderContext)">
+            <summary>Renderiza uma janela nativa raiz e toda a sua árvore de views e janelas internas.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Rendering.SkiaRenderer.GetChromeButtonRects(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.ThemeManager.FormigaTheme)">
+            <summary>Calcula os retângulos dos 3 botões de controle da barra de título (Fechar, Minimizar, Maximizar).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Rendering.SkiaRenderer.DrawDevModeOverlay(SkiaSharp.SKCanvas,FormigaPresentationView.APIFormiga.Components.FormigaView,FormigaPresentationView.APIFormiga.Rendering.RenderContext)">
+            <summary>
+            Desenha o destaque azul do Modo Desenvolvimento quando o mouse está sobre um componente
+            ou enquanto o usuário o arrasta, exibindo bordas azuis, alças e etiqueta de coordenadas X/Y.
+            </summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.ThemeManager.FormigaTheme">
+            <summary>
+            Tema completo da aplicação contendo paleta de cores, tipografia,
+            cantos arredondados, sombras, transparências e animações.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.ThemeManager.FormigaTheme.FromPreset(FormigaPresentationView.APIFormiga.ThemeManager.ThemePreset,System.String)">
+            <summary>Cria um tema pré-configurado inspirado no macOS Mojave ou Windows Vista Aero.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.ThemeManager.ThemeManager">
+            <summary>
+            Gerenciador global de temas (ThemeApp) e estilos individuais por componente (ThemeView).
+            Qualquer alteração notifica automaticamente as janelas para atualização em tempo de execução.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.ThemeManager.ThemeManager.CurrentTheme">
+            <summary>Tema ativo global da aplicação.</summary>
+        </member>
+        <member name="E:FormigaPresentationView.APIFormiga.ThemeManager.ThemeManager.ThemeChanged">
+            <summary>Disparado sempre que o tema global ou o estilo de um componente é alterado.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.ThemeManager.ThemeManager.ApplyAppTheme(FormigaPresentationView.APIFormiga.ThemeManager.FormigaTheme)">
+            <summary>Define o tema global da aplicação (ThemeApp).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.ThemeManager.ThemeManager.ApplyAppTheme(FormigaPresentationView.APIFormiga.ThemeManager.ThemePreset,System.String)">
+            <summary>Define o tema global a partir de um preset pronto.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.ThemeManager.ThemeManager.ApplyViewStyle(FormigaPresentationView.APIFormiga.Components.FormigaView,FormigaPresentationView.APIFormiga.ThemeManager.ViewStyle)">
+            <summary>Aplica estilo personalizado a um componente específico (ThemeView).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.ThemeManager.ThemeManager.GetViewStyle(FormigaPresentationView.APIFormiga.Components.FormigaView)">
+            <summary>Obtém o estilo customizado de um componente, se existir.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.ThemeManager.ThemeManager.RemoveStyle(System.Guid)">
+            <summary>Remove entradas de estilo de componentes já descartados (usado pelo coletor de ciclo de vida).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.ThemeManager.ThemeManager.RegisteredViewStyleCount">
+            <summary>Quantidade de estilos individuais registrados.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.ThemeManager.FormigaColor">
+            <summary>
+            Cor RGBA multiplataforma com conversões diretas para SkiaSharp e hexadecimal.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.ThemeManager.FormigaColor.#ctor(System.Byte,System.Byte,System.Byte,System.Byte)">
+            <summary>
+            Cor RGBA multiplataforma com conversões diretas para SkiaSharp e hexadecimal.
+            </summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.ThemeManager.WindowChromeStyle">
+            <summary>Estilo visual da barra de título e controles das janelas internas.</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.ThemeManager.WindowChromeStyle.MacOsMojave">
+            <summary>Estilo inspirado no macOS Mojave (botões semáforo à esquerda e vidro fosco).</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.ThemeManager.WindowChromeStyle.WindowsVistaAero">
+            <summary>Estilo inspirado no Windows Vista Aero (reflexo vítreo brilhante e controles à direita).</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.ThemeManager.ThemePreset">
+            <summary>Temas integrados prontos para uso.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.ThemeManager.ShadowStyle">
+            <summary>Configuração de sombra projetada.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.ThemeManager.TypographyStyle">
+            <summary>Configuração tipográfica.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.ThemeManager.ViewStyle">
+            <summary>
+            Sobrescrita de estilo por componente ou janela (usado com ThemeView).
+            Propriedades nulas herdam automaticamente do tema global (ThemeApp).
+            </summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage">
+            <summary>
+            Representa uma janela (principal ou secundária) no framework Formiga.
+            Suporta atualização reativa em tempo de execução, hierarquia pai/filho e
+            operação tanto embarcada dentro da janela pai (padrão) quanto independente (Outside = true).
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.Id">
+            <summary>Identificador único da página.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.IsMainWindow">
+            <summary>Indica se esta é a janela principal da aplicação.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.IsDevToolWindow">
+            <summary>Indica se esta janela pertence às ferramentas de desenvolvimento (DevMode).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.Outside">
+            <summary>Quando verdadeiro, janelas secundárias rodam como janela nativa independente fora da janela pai.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.Resizable">
+            <summary>Indica se a janela pode ser redimensionada (atualiza em tempo de execução).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.Resize">
+            <summary>Alias para <see cref="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.Resizable"/> (flag <c>resize</c>).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.HideStandartMenu">
+            <summary>
+            Quando verdadeiro em janelas nativas, oculta a barra de título padrão do sistema operacional
+            e integra os controles Minimizar, Maximizar/Restaurar e Fechar + arraste da janela na barra de menu superior.
+            Atualiza imediatamente em tempo de execução.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.MinWidth">
+            <summary>Largura mínima ao redimensionar a janela.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.MinHeight">
+            <summary>Altura mínima ao redimensionar a janela.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.DimParentBackdrop">
+            <summary>Escurece levemente o fundo da janela pai quando aberta como janela interna.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.Parent">
+            <summary>Janela pai (nula para a janela principal).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.IsEmbeddedChild">
+            <summary>Indica se esta página é renderizada dentro da janela pai (child page com Outside = false).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.IsNativeWindow">
+            <summary>Indica se esta página possui sua própria janela nativa SDL3.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.Title">
+            <summary>Título da janela (atualiza imediatamente em tempo de execução).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.X">
+            <summary>Posição X (para janelas internas, em coordenadas relativas à janela pai).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.Y">
+            <summary>Posição Y (para janelas internas, em coordenadas relativas à janela pai).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.Width">
+            <summary>Largura atual da janela em pixels lógicos.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.Height">
+            <summary>Altura atual da janela em pixels lógicos.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.DisplayMode">
+            <summary>Modo de exibição atual (Normal, Maximized ou Minimized).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.BackgroundColor">
+            <summary>Cor de fundo personalizada (nula = usa cor do tema).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.Style">
+            <summary>Sobrescrita de estilo aplicada à página.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.TransitionProgress">
+            <summary>Progresso da animação de abertura/transição da janela (0..1).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.IsClosed">
+            <summary>Indica se a janela foi encerrada.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.IsDirty">
+            <summary>Indica se precisa redesenhar o quadro atual.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.NeedsLayout">
+            <summary>Indica se os componentes precisam ter o layout recalculado.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.Views">
+            <summary>Lista somente leitura dos componentes visuais desta janela.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.ChildPages">
+            <summary>Lista somente leitura das janelas filhas criadas a partir desta janela.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.ContextMenu">
+            <summary>Menu de contexto padrão exibido ao clicar com o botão direito nesta página.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.ActiveContextMenu">
+            <summary>Menu de contexto atualmente aberto sobre esta janela raiz (se houver).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.IsFileDragHovering">
+            <summary>Indica se arquivos do sistema operacional estão sendo arrastados sobre esta janela.</summary>
+        </member>
+        <member name="E:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.Closed">
+            <summary>Evento disparado quando a janela é fechada.</summary>
+        </member>
+        <member name="E:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.LayoutRecalculated">
+            <summary>Evento disparado após o recálculo responsivo de layout desta janela.</summary>
+        </member>
+        <member name="E:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.OnFileDrop">
+            <summary>Evento disparado quando arquivos do computador são soltos (Drag and Drop) sobre esta página.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.GetOuterBounds(System.Single)">
+            <summary>Retângulo externo da janela interna em coordenadas do pai.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.GetTitleBarRect(System.Single)">
+            <summary>Retângulo da barra de título da janela interna em coordenadas do pai.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.GetClientRect(System.Single)">
+            <summary>Área útil onde os componentes são posicionados.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.AddView(FormigaPresentationView.APIFormiga.Components.FormigaView)">
+            <summary>Adiciona um componente à página e agenda recálculo de layout e renderização.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.EnumerateAllViews">
+            <summary>Enumera todos os componentes da página, incluindo filhos dentro de painéis.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.RemoveView(FormigaPresentationView.APIFormiga.Components.FormigaView)">
+            <summary>Remove um componente da página.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.BringChildToFront(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage)">
+            <summary>Move uma janela interna para a frente (topo do Z-order) dentro do pai.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.SyncNativeSize(System.Int32,System.Int32)">
+            <summary>Atualiza dimensões vindas do sistema operacional sem disparar loop de redimensionamento.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.SyncNativeDisplayMode(FormigaPresentationView.APIFormiga.WindowManager.WindowDisplayMode)">
+            <summary>Sincroniza o estado de exibição (Normal/Maximized/Minimized) vindo do sistema operacional sem loop.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.RequestNativeMinimize">
+            <summary>Solicita minimização da janela nativa mesmo que o estado interno já esteja marcado como Minimized.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.MarkDirty">
+            <summary>Marca a janela (e seu ancestral nativo, se interna) para redesenho imediato.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.GetRootNativePage">
+            <summary>Obtém a janela nativa raiz que hospeda esta página.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.Dispose">
+            <summary>Marca a página como fechada e libera seus componentes.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.WindowManager.NativeWindowHost">
+            <summary>
+            Hospedeiro de janela nativa multiplataforma usando SDL3 (janela, eventos e apresentação)
+            acoplado a uma superfície SkiaSharp de alta definição (HiDPI).
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.NativeWindowHost.EvaluateWindowHitTest(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,System.Int32,System.Int32,System.Boolean,System.Single)">
+            <summary>
+            Avalia a região de hit-test de uma janela nativa sem barra de título padrão (<c>HideStandartMenu = true</c>),
+            distinguindo botões de controle, itens de menu, bordas redimensionáveis e a região arrastável da barra de menu.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.NativeWindowHost.SyncNativeDisplayMode(FormigaPresentationView.APIFormiga.WindowManager.WindowDisplayMode)">
+            <summary>Sincroniza o modo de exibição vindo de eventos nativos do sistema operacional.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.NativeWindowHost.SyncNativeWindowStateFromFlags">
+            <summary>Sincroniza o estado Normal/Maximized consultando as flags atuais da janela nativa SDL3.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.NativeWindowHost.IsPointInMenuBarDragRegion(System.Single,System.Single)">
+            <summary>Verifica se o ponto lógico (x, y) está na área arrastável da barra de menu (usado no fallback manual).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.NativeWindowHost.BeginManualDrag">
+            <summary>Inicia arraste manual da janela quando o WM não suporta SDL_SetWindowHitTest.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.NativeWindowHost.UpdateManualDrag">
+            <summary>Atualiza a posição da janela durante o arraste manual fallback.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.NativeWindowHost.EndManualDrag">
+            <summary>Encerra o arraste manual fallback.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.NativeWindowHost.HandleNativeResize">
+            <summary>Chamado quando o sistema operacional redimensiona a janela.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.NativeWindowHost.GetWindowPosition">
+            <summary>Obtém a posição atual da janela nativa na tela (se disponível).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.NativeWindowHost.RenderFrame(FormigaPresentationView.APIFormiga.Rendering.SkiaRenderer,FormigaPresentationView.APIFormiga.ThemeManager.ThemeManager,FormigaPresentationView.APIFormiga.DevTools.DevModeManager,FormigaPresentationView.APIFormiga.InputManager.InputState)">
+            <summary>Renderiza o conteúdo SkiaSharp da página e apresenta na janela SDL3.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.WindowManager.PageOptions">
+            <summary>
+            Configurações de criação de uma página/janela via <c>CreatePage</c>.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.PageOptions.Title">
+            <summary>Título exibido na barra de título da janela.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.PageOptions.Width">
+            <summary>Largura inicial da janela em pixels lógicos.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.PageOptions.Height">
+            <summary>Altura inicial da janela em pixels lógicos.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.PageOptions.X">
+            <summary>Posição inicial X (opcional; quando nula, centraliza na janela pai ou tela).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.PageOptions.Y">
+            <summary>Posição inicial Y (opcional; quando nula, centraliza na janela pai ou tela).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.PageOptions.DisplayMode">
+            <summary>Modo de exibição inicial (Normal, Maximized ou Minimized).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.PageOptions.BackgroundColor">
+            <summary>Cor de fundo opcional (sobrescreve a cor do tema para esta janela).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.PageOptions.Outside">
+            <summary>
+            Define se uma janela secundária pode ser movida para fora da janela principal.
+            Por padrão (<c>false</c>), janelas secundárias abrem dentro da janela pai e ficam contidas nela.
+            Defina como <c>true</c> para abrir como janela nativa independente do sistema operacional.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.PageOptions.Resizable">
+            <summary>Permite redimensionar a janela (nativa ou interna). Equivalente à flag <see cref="P:FormigaPresentationView.APIFormiga.WindowManager.PageOptions.Resize"/>.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.PageOptions.Resize">
+            <summary>Alias para <see cref="P:FormigaPresentationView.APIFormiga.WindowManager.PageOptions.Resizable"/>: quando <c>true</c>, permite redimensionar a janela pelas bordas/cantos.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.PageOptions.MinWidth">
+            <summary>Largura mínima permitida ao redimensionar a janela.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.PageOptions.MinHeight">
+            <summary>Altura mínima permitida ao redimensionar a janela.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.PageOptions.DimParentBackdrop">
+            <summary>Escurece levemente o fundo da janela pai enquanto esta janela interna estiver aberta.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.PageOptions.Parent">
+            <summary>Página pai (se nula e já existir janela principal, associa-se automaticamente à janela principal).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.PageOptions.HideStandartMenu">
+            <summary>
+            Oculta a barra de título padrão do sistema operacional nesta janela nativa,
+            integrando os botões Minimizar, Maximizar e Fechar ao final do <c>FormigaMenuBar</c>
+            com suporte a arrastar a janela pela barra de menu.
+            Quando nulo (padrão), herda a configuração global <c>HideStandartMenu</c> da aplicação.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.PageOptions.Style">
+            <summary>Sobrescrita opcional de estilo da janela.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.PageOptions.IsDevToolWindow">
+            <summary>Uso interno do framework: identifica janelas auxiliares de ferramentas (ex.: DevMode).</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.WindowManager.WindowDisplayMode">
+            <summary>Modo de exibição inicial ou atual de uma janela.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.WindowManager.WindowManager">
+            <summary>
+            Gerenciador central de janelas (WindowManager).
+            Controla o ciclo de vida da janela principal e de todas as janelas secundárias
+            (embarcadas por padrão ou independentes com Outside = true), fechamento em cascata,
+            z-order e recálculo responsivo de layout.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.WindowManager.MainPage">
+            <summary>Janela principal da aplicação.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.WindowManager.DefaultHideStandartMenu">
+            <summary>Valor padrão de <see cref="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.HideStandartMenu"/> herdado por novas janelas nativas.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.WindowManager.OpenPages">
+            <summary>Todas as páginas atualmente abertas.</summary>
+        </member>
+        <member name="E:FormigaPresentationView.APIFormiga.WindowManager.WindowManager.PageCreated">
+            <summary>Disparado quando uma nova página é criada.</summary>
+        </member>
+        <member name="E:FormigaPresentationView.APIFormiga.WindowManager.WindowManager.PageClosed">
+            <summary>Disparado quando uma página é encerrada.</summary>
+        </member>
+        <member name="E:FormigaPresentationView.APIFormiga.WindowManager.WindowManager.MainPageClosed">
+            <summary>Disparado quando a janela principal fecha, sinalizando encerramento da aplicação.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.WindowManager.CreatePage(FormigaPresentationView.APIFormiga.WindowManager.PageOptions)">
+            <summary>
+            Cria e registra uma nova página.
+            A primeira página criada torna-se automaticamente a janela principal.
+            Páginas subsequentes abrem dentro da janela pai por padrão (a menos que <c>Outside = true</c>).
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.WindowManager.DeletePage(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage)">
+            <summary>
+            Encerra uma página específica e, recursivamente, todas as janelas filhas criadas a partir dela.
+            Se a janela principal for encerrada, todas as janelas da aplicação são fechadas.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.WindowManager.DeleteView(FormigaPresentationView.APIFormiga.Components.FormigaView)">
+            <summary>Remove um componente de sua página e revoga imediatamente seus eventos e estilos.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.WindowManager.MoveEmbeddedPage(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,System.Single,System.Single)">
+            <summary>Move uma janela interna mantendo-a estritamente dentro dos limites da janela pai.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.WindowManager.ResizeEmbeddedPage(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,System.Single,System.Single,System.Single,System.Single)">
+            <summary>
+            Redimensiona uma janela interna (quando <c>Resizable/Resize == true</c>) mantendo-a
+            respeitando <see cref="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.MinWidth"/>, <see cref="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.MinHeight"/> e os limites da janela pai.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.WindowManager.ToggleMaximizeEmbeddedPage(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage)">
+            <summary>Alterna entre estado normal e maximizado para janelas internas.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.WindowManager.ToggleMinimizeEmbeddedPage(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage)">
+            <summary>Alterna entre minimizado e normal para janelas internas.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.WindowManager.MinimizePage(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage)">
+            <summary>Minimiza qualquer página (nativa do SO ou janela interna).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.WindowManager.ToggleMaximizePage(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage)">
+            <summary>Alterna entre maximizado e normal para qualquer página (nativa do SO ou janela interna).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.WindowManager.RecalculateLayout(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage)">
+            <summary>Recalcula o layout de todos os componentes da página e de suas filhas internas.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.WindowManager.InvalidateAllPages">
+            <summary>Força recálculo de layout e marca todas as janelas abertas para redesenho imediato.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.WindowManager.DrainDisposedPages">
+            <summary>Drena a fila de páginas já encerradas (usado pelo serviço de limpeza em segundo plano).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.WindowManager.CloseAllPages">
+            <summary>Fecha todas as janelas abertas de forma ordenada.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.NamedCoordsRegex_0">
+            <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the NamedCoordsRegex method.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.NamedCoordsRegex_0.Instance">
+            <summary>Cached, thread-safe singleton instance.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.NamedCoordsRegex_0.#ctor">
+            <summary>Initializes the instance.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.NamedCoordsRegex_0.RunnerFactory">
+            <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.NamedCoordsRegex_0.RunnerFactory.CreateInstance">
+            <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.NamedCoordsRegex_0.RunnerFactory.Runner">
+            <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.NamedCoordsRegex_0.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+            <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.NamedCoordsRegex_0.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if a possible match was found; false if no more matches are possible.</returns>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.NamedCoordsRegex_0.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.SimplePairRegex_1">
+            <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the SimplePairRegex method.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.SimplePairRegex_1.Instance">
+            <summary>Cached, thread-safe singleton instance.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.SimplePairRegex_1.#ctor">
+            <summary>Initializes the instance.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.SimplePairRegex_1.RunnerFactory">
+            <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.SimplePairRegex_1.RunnerFactory.CreateInstance">
+            <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.SimplePairRegex_1.RunnerFactory.Runner">
+            <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.SimplePairRegex_1.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+            <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.SimplePairRegex_1.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if a possible match was found; false if no more matches are possible.</returns>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.SimplePairRegex_1.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.Utilities">
+            <summary>Helper methods used by generated <see cref="T:System.Text.RegularExpressions.Regex"/>-derived implementations.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_defaultTimeout">
+            <summary>Default timeout value set in <see cref="T:System.AppContext"/>, or <see cref="F:System.Text.RegularExpressions.Regex.InfiniteMatchTimeout"/> if none was set.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_hasTimeout">
+            <summary>Whether <see cref="F:System.Text.RegularExpressions.Generated.Utilities.s_defaultTimeout"/> is non-infinite.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.Utilities.StackPop(System.Int32[],System.Int32@,System.Int32@,System.Int32@)">
+            <summary>Pops 2 values from the backtracking stack.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.Utilities.StackPush(System.Int32[]@,System.Int32@,System.Int32,System.Int32)">
+            <summary>Pushes 2 values onto the backtracking stack.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.Utilities.StackPush(System.Int32[]@,System.Int32@,System.Int32,System.Int32,System.Int32)">
+            <summary>Pushes 3 values onto the backtracking stack.</summary>
+        </member>
+    </members>
+</doc>

@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Formiga Team",
+  "classifications": [ "Desktop", "GUI", "Cross-Platform", "Formiga" ],
+  "identity": "FormigaPresentationView.Starter.Linux",
+  "name": "Formiga Presentation View App (Linux)",
+  "shortName": "formiga",
+  "sourceName": "FormigaProject",
+  "preferNameDirectory": true,
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  }
+}

@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>Library</OutputType>
@@ -8,7 +8,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
-    <DefaultItemExcludes>$(DefaultItemExcludes);Tests\**;Samples\**;app\**;dist\**;scripts\**;docs\**;IA_Manifest\**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Tests\**;Samples\**;app\**;dist\**;Output\**;scripts\**;docs\**;IA_Manifest\**</DefaultItemExcludes>
 
     <!-- Documentação XML para IntelliSense ao importar a DLL em novos projetos -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
@@ -62,13 +62,12 @@
     <None Include="README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
+
   <!--
     Task MSBuild multiplataforma (Windows/Linux/macOS) para comprimir e embutir SDL3-CS, SkiaSharp
     e bibliotecas nativas dentro da DLL quando FormigaBundleDependencies=true.
   -->
-  <UsingTask TaskName="FormigaCompressBundleTask"
-             TaskFactory="RoslynCodeTaskFactory"
-             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+  <UsingTask TaskName="FormigaCompressBundleTask" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
     <ParameterGroup>
       <CopyLocalFiles ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
       <AllowedRids ParameterType="System.String" Required="true" />
@@ -152,6 +151,7 @@
 
             var resItem = new TaskItem(gzPath);
             resItem.SetMetadata("LogicalName", logicalName);
+            resItem.SetMetadata("WithCulture", "false");
             results.Add(resItem);
         }
 
@@ -161,14 +161,8 @@
     </Task>
   </UsingTask>
 
-  <Target Name="PrepareFormigaEmbeddedDependencies"
-          Condition="'$(FormigaBundleDependencies)' == 'true'"
-          DependsOnTargets="ResolveReferences"
-          BeforeTargets="AssignTargetPaths;PrepareResourceNames">
-    <FormigaCompressBundleTask
-        CopyLocalFiles="@(ReferenceCopyLocalPaths)"
-        AllowedRids="$(FormigaBundleRids)"
-        OutputDirectory="$(IntermediateOutputPath)formiga-bundle">
+  <Target Name="PrepareFormigaEmbeddedDependencies" Condition="'$(FormigaBundleDependencies)' == 'true'" DependsOnTargets="ResolveReferences" BeforeTargets="AssignTargetPaths;PrepareResourceNames">
+    <FormigaCompressBundleTask CopyLocalFiles="@(ReferenceCopyLocalPaths)" AllowedRids="$(FormigaBundleRids)" OutputDirectory="$(IntermediateOutputPath)formiga-bundle">
       <Output TaskParameter="BundledResources" ItemName="EmbeddedResource" />
     </FormigaCompressBundleTask>
   </Target>
