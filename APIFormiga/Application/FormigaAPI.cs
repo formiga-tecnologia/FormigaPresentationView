@@ -33,6 +33,26 @@ public sealed class FormigaAPI : IDisposable
     }
 
     /// <summary>
+    /// Indica se a DLL atual de <c>FormigaPresentationView</c> foi empacotada no modo standalone
+    /// (com dependências gerenciadas e nativas embutidas para importação direta).
+    /// </summary>
+    public static bool IsStandaloneBundle => FormigaRuntimeResolver.HasEmbeddedDependencies;
+
+    /// <summary>
+    /// Atalho para inicializar rapidamente um novo projeto usando a DLL do Formiga:
+    /// cria a instância de <see cref="FormigaAPI"/>, executa o callback de montagem das páginas/componentes
+    /// e inicia automaticamente o loop principal via <see cref="StartApp"/>, liberando recursos ao encerrar.
+    /// </summary>
+    public static void Run(Action<FormigaAPI> configure, FormigaAppConfig? config = null)
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+
+        using var api = config is null ? new FormigaAPI() : new FormigaAPI(config);
+        configure(api);
+        api.StartApp();
+    }
+
+    /// <summary>
     /// Ativa o Modo Desenvolvimento (<c>DevMode = true</c>):
     /// destaca componentes em azul ao passar o mouse, permite arrastar componentes para reposicioná-los
     /// e abre a janela externa "DevMode" com coordenadas ao vivo, copiar/colar e ocultar/mostrar.

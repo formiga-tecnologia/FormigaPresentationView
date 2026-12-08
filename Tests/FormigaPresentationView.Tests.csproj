@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\FormigaPresentationView.csproj" />
+    <ProjectReference Include="..\Samples\FormigaPresentationView.Sample\FormigaPresentationView.Sample.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,14 +1,47 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <OutputType>WinExe</OutputType>
+    <OutputType>Library</OutputType>
     <TargetFramework>net9.0</TargetFramework>
+    <RootNamespace>FormigaPresentationView</RootNamespace>
+    <AssemblyName>FormigaPresentationView</AssemblyName>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <DefaultItemExcludes>$(DefaultItemExcludes);Tests\**</DefaultItemExcludes>
-    <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
-    <DockerfileContext>..\FormigaNoteGame_beta</DockerfileContext>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Tests\**;Samples\**;app\**;dist\**;scripts\**;docs\**;IA_Manifest\**</DefaultItemExcludes>
+
+    <!-- Documentação XML para IntelliSense ao importar a DLL em novos projetos -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+
+    <!-- Copia dependências gerenciadas e runtimes no diretório de saída da biblioteca -->
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+
+    <!-- Metadados do pacote NuGet / Assembly -->
+    <PackageId>FormigaPresentationView</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>Formiga Team</Authors>
+    <Product>FormigaPresentationView</Product>
+    <Description>Framework desktop multiplataforma em C# (.NET 9) baseado em SDL3 e SkiaSharp para criação de interfaces gráficas com janelas nativas/internas, temas macOS Mojave e Windows Vista Aero, animações, layout responsivo e DevMode.</Description>
+    <PackageTags>ui;desktop;cross-platform;sdl3;skiasharp;gui;formiga</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+
+    <!--
+      Modo DLL Standalone (padrão: false para builds rápidos e NuGet limpo).
+      Use -p:FormigaBundleDependencies=true para embutir SDL3-CS, SkiaSharp e binários nativos
+      diretamente dentro de FormigaPresentationView.dll (importação de arquivo único).
+    -->
+    <FormigaBundleDependencies Condition="'$(FormigaBundleDependencies)' == ''">false</FormigaBundleDependencies>
+    <FormigaBundleRids Condition="'$(FormigaBundleRids)' == ''">win-x64+win-x86+win-arm64+linux-x64+linux-arm64+osx-x64+osx-arm64+osx</FormigaBundleRids>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Compila exclusivamente o núcleo do framework (APIFormiga) dentro da DLL -->
+    <Compile Include="APIFormiga\**\*.cs" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="SDL3-CS" Version="3.4.20" />
@@ -26,9 +59,118 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="app\Assets\**">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
+    <None Include="README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
+
+  <!--
+    Task MSBuild multiplataforma (Windows/Linux/macOS) para comprimir e embutir SDL3-CS, SkiaSharp
+    e bibliotecas nativas dentro da DLL quando FormigaBundleDependencies=true.
+  -->
+  <UsingTask TaskName="FormigaCompressBundleTask"
+             TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <CopyLocalFiles ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <AllowedRids ParameterType="System.String" Required="true" />
+      <OutputDirectory ParameterType="System.String" Required="true" />
+      <BundledResources ParameterType="Microsoft.Build.Framework.ITaskItem[]" Output="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System" />
+      <Using Namespace="System.Collections.Generic" />
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.IO.Compression" />
+      <Using Namespace="Microsoft.Build.Framework" />
+      <Using Namespace="Microsoft.Build.Utilities" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var allowedRidSet = new HashSet<string>(
+            AllowedRids.Split(new[] { ';', ',', '+', '|' }, StringSplitOptions.RemoveEmptyEntries),
+            StringComparer.OrdinalIgnoreCase);
+
+        var managedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "SDL3-CS.dll",
+            "SkiaSharp.dll"
+        };
+
+        var nativeNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "SDL3.dll",
+            "libSkiaSharp.dll",
+            "libSDL3.so",
+            "libSkiaSharp.so",
+            "libSDL3.dylib",
+            "libSkiaSharp.dylib"
+        };
+
+        Directory.CreateDirectory(OutputDirectory);
+        var results = new List<ITaskItem>();
+        var addedLogicalNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var item in CopyLocalFiles)
+        {
+            string sourcePath = item.GetMetadata("FullPath");
+            if (string.IsNullOrEmpty(sourcePath) || !File.Exists(sourcePath))
+                continue;
+
+            string fileName = Path.GetFileName(sourcePath);
+            string subDir = (item.GetMetadata("DestinationSubDirectory") ?? string.Empty).Replace('\\', '/').Trim('/');
+            string logicalName = null;
+
+            if (string.IsNullOrEmpty(subDir) && managedNames.Contains(fileName))
+            {
+                logicalName = "FormigaBundle.managed." + fileName + ".gz";
+            }
+            else if (subDir.StartsWith("runtimes/", StringComparison.OrdinalIgnoreCase) && nativeNames.Contains(fileName))
+            {
+                string[] parts = subDir.Split('/');
+                if (parts.Length >= 3 &&
+                    parts[0].Equals("runtimes", StringComparison.OrdinalIgnoreCase) &&
+                    parts[2].Equals("native", StringComparison.OrdinalIgnoreCase) &&
+                    allowedRidSet.Contains(parts[1]))
+                {
+                    logicalName = "FormigaBundle.native." + parts[1] + "." + fileName + ".gz";
+                }
+            }
+
+            if (logicalName == null || !addedLogicalNames.Add(logicalName))
+                continue;
+
+            string gzPath = Path.Combine(OutputDirectory, logicalName);
+            bool needsCompress = !File.Exists(gzPath) ||
+                                 File.GetLastWriteTimeUtc(gzPath) < File.GetLastWriteTimeUtc(sourcePath);
+
+            if (needsCompress)
+            {
+                using (var input = File.OpenRead(sourcePath))
+                using (var output = File.Create(gzPath))
+                using (var gzip = new GZipStream(output, CompressionLevel.Optimal))
+                {
+                    input.CopyTo(gzip);
+                }
+            }
+
+            var resItem = new TaskItem(gzPath);
+            resItem.SetMetadata("LogicalName", logicalName);
+            results.Add(resItem);
+        }
+
+        BundledResources = results.ToArray();
+        Log.LogMessage(MessageImportance.High, $"[FormigaBundle] Embutidos {results.Count} recursos comprimidos em FormigaPresentationView.dll.");
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="PrepareFormigaEmbeddedDependencies"
+          Condition="'$(FormigaBundleDependencies)' == 'true'"
+          DependsOnTargets="ResolveReferences"
+          BeforeTargets="AssignTargetPaths;PrepareResourceNames">
+    <FormigaCompressBundleTask
+        CopyLocalFiles="@(ReferenceCopyLocalPaths)"
+        AllowedRids="$(FormigaBundleRids)"
+        OutputDirectory="$(IntermediateOutputPath)formiga-bundle">
+      <Output TaskParameter="BundledResources" ItemName="EmbeddedResource" />
+    </FormigaCompressBundleTask>
+  </Target>
 
 </Project>

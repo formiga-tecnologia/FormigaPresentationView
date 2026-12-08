@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!--
+    Exemplo de projeto criado importando APENAS a DLL empacotada FormigaPresentationView.dll.
+    Após executar .\scripts\pack-dll.ps1 (ou ./scripts/pack-dll.sh), o projeto consome diretamente
+    dist\standalone\FormigaPresentationView.dll sem nenhuma outra referência ou pacote NuGet.
+    Caso a pasta dist ainda não tenha sido gerada, usa o ProjectReference como fallback para manter o build da solução verde.
+  -->
+  <ItemGroup Condition="Exists('..\..\dist\standalone\FormigaPresentationView.dll')">
+    <Reference Include="FormigaPresentationView">
+      <HintPath>..\..\dist\standalone\FormigaPresentationView.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup Condition="!Exists('..\..\dist\standalone\FormigaPresentationView.dll')">
+    <ProjectReference Include="..\..\FormigaPresentationView.csproj" />
+  </ItemGroup>
+
+</Project>

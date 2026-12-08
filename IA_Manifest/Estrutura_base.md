@@ -365,11 +365,18 @@ E deve ter um bom suporte para:
 - Transições entre janelas.
 - Tipografia e ícones personalizados.
 
-## startApp (`FormigaAPI.StartApp`)
+## startApp (`FormigaAPI.StartApp`) / Run (`FormigaAPI.Run`)
 ```csharp
 api.StartApp();
+
+// Ou atalho direto ao usar a DLL FormigaPresentationView.dll em um novo projeto:
+FormigaAPI.Run(api =>
+{
+    FormigaPage page = api.CreatePage("Meu App", 800, 500);
+    api.CreateText(page, "Rodando via DLL!");
+});
 ```
-Inicia a aplicação , abrindo a janela principal e todas as janelas secundarias que foram criadas apartir da mesma.
+Inicia a aplicação , abrindo a janela principal e todas as janelas secundarias que foram criadas apartir da mesma. `FormigaAPI.Run` encapsula criação, montagem, `StartApp()` e descarte automático (`Dispose`), e `FormigaAPI.IsStandaloneBundle` informa se a DLL foi empacotada no modo standalone de arquivo único.
 
 ## stopApp (`FormigaAPI.StopApp`)
 ```csharp

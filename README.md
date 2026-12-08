@@ -1,11 +1,12 @@
 # FormigaPresentationView
 
-Framework desktop multiplataforma em **C# (.NET 9)** criado sobre um projeto **Console App**, projetado para construir interfaces gráficas modernas e customizáveis para **Windows, Linux e macOS** utilizando **SDL3** (janelas e eventos) e **SkiaSharp** (renderização vetorial 2D de alta definição).
+Biblioteca/framework desktop multiplataforma em **C# (.NET 9)** empacotada como **DLL (`FormigaPresentationView.dll`)** e **pacote NuGet**, projetada para construir interfaces gráficas modernas e customizáveis para **Windows, Linux e macOS** utilizando **SDL3** (janelas e eventos) e **SkiaSharp** (renderização vetorial 2D de alta definição).
 
 ---
 
 ## Principais Recursos
 
+- **Empacotado como DLL pronta para reuso**: basta importar `FormigaPresentationView.dll` (modo standalone de arquivo único, sem precisar instalar manualmente SDL3 ou SkiaSharp) ou o pacote NuGet `FormigaPresentationView.<versão>.nupkg` em qualquer novo projeto .NET 9.
 - **Multiplataforma nativo**: funciona em Windows, Linux e macOS com uma única API, sem alterar configurações do sistema operacional.
 - **Visual clássico e moderno**: temas prontos inspirados em **macOS Mojave** (Claro e Escuro) e **Windows Vista Aero**, além de customização completa via `ThemeApp` e `ThemeView`.
 - **Janelas principais e secundárias (hierarquia pai/filho)**:
@@ -26,112 +27,139 @@ Framework desktop multiplataforma em **C# (.NET 9)** criado sobre um projeto **C
 
 ---
 
-## Executando o Projeto de Amostra
+## Empacotando a DLL (`FormigaPresentationView.dll`)
+
+No diretório raiz do repositório:
+
+**Windows (PowerShell):**
+```powershell
+.\scripts\pack-dll.ps1
+```
+
+**Linux / macOS (Bash):**
+```bash
+./scripts/pack-dll.sh
+```
+
+O empacotamento gera automaticamente em `dist/`:
+
+| Pasta | Conteúdo | Quando usar |
+|---|---|---|
+| `dist/standalone/FormigaPresentationView.dll` (+ `.xml`) | **DLL única autocontida** com `APIFormiga`, `SDL3-CS`, `SkiaSharp` e binários nativos (Windows, Linux e macOS) embutidos | Copiar e importar **apenas a DLL** em um novo projeto (`<Reference Include="..." />`) sem instalar pacotes extras |
+| `dist/nuget/FormigaPresentationView.1.0.0.nupkg` | Pacote NuGet padrão com dependências transitivas | Instalar via `dotnet add package FormigaPresentationView --source ./dist/nuget` |
+| `dist/lib/` | DLL modular + `SDL3-CS.dll` + `SkiaSharp.dll` + `runtimes/` + `FormigaPresentationView.targets` | Importar via `<Import Project="...\FormigaPresentationView.targets" />` |
+
+> Também é possível gerar a DLL standalone diretamente via CLI filtrando plataformas (ex.: apenas Windows x64):
+> ```bash
+> dotnet build FormigaPresentationView.csproj -c Release -p:FormigaBundleDependencies=true -p:FormigaBundleRids=win-x64
+> ```
+
+---
+
+## Executando os Projetos de Amostra
 
 No diretório raiz do repositório:
 
 ```bash
-dotnet run
+# Amostra completa (MainPage, ControlPage, TextStudioPage, temas, DevMode, etc.)
+dotnet run --project Samples/FormigaPresentationView.Sample/FormigaPresentationView.Sample.csproj
+
+# Exemplo mínimo consumindo diretamente a DLL FormigaPresentationView.dll
+dotnet run --project Samples/FormigaDllExample/FormigaDllExample.csproj
 ```
 
-O aplicativo de amostra (`App.cs`) abre a janela principal exibindo:
-1. O texto **"Hello World"** e o botão **"Say HI"** (além de um botão no canto inferior direito para alternar ao vivo entre os temas *macOS Mojave Light*, *Windows Vista Aero* e *macOS Mojave Dark*).
+O aplicativo de amostra completo (`Samples/FormigaPresentationView.Sample/App.cs`) abre a janela principal exibindo:
+1. O texto **"Hello World"** e o botão **"Say HI"** (além de menu superior, barra de ferramentas e alternância de temas *macOS Mojave Light*, *Windows Vista Aero* e *macOS Mojave Dark*).
 2. Ao clicar em **"Say HI"**, uma janela secundária interna é aberta exibindo **"Hello User"** e o botão **"OK"**.
 3. Ao clicar em **"OK"** (ou pressionar `Esc` / botão fechar), a tela **"Hello User"** é encerrada via `DeletePage`, mantendo a janela principal aberta.
 
 ### Executando os Testes Automatizados
 
 ```bash
-dotnet test Tests/FormigaPresentationView.Tests.csproj
+dotnet test FormigaPresentationView.sln
 ```
 
 ---
 
-## Estrutura do Projeto
+## Estrutura do Projeto (`FormigaPresentationView.sln`)
 
 ```text
 FormigaPresentationView/
-├── Program.cs                          # Ponto de entrada Console App (executa App.Run)
-├── App.cs                              # Configurações iniciais e inicialização da amostra
-├── FormigaPresentationView.csproj      # Projeto .NET 9 com SDL3-CS e SkiaSharp
-├── app/                                # Camada da aplicação do usuário
-│   ├── Page/
-│   │   ├── MainPage.cs                 # Janela principal ("Hello World" + "Say HI")
-│   │   └── HelloUserPage.cs            # Tela secundária ("Hello User" + "OK")
-│   ├── View/
-│   │   └── GreetingViews.cs            # Componentes reutilizáveis da amostra
-│   └── Event/
-│       └── GreetingEvents.cs           # Ações e controladores de eventos
-├── APIFormiga/                         # Núcleo do framework
-│   ├── Application/                    # FormigaAPI, FormigaApplication, LifecycleCleanupService
-│   ├── WindowManager/                  # WindowManager, FormigaPage, PageOptions, NativeWindowHost
-│   ├── Rendering/                      # SkiaRenderer, RenderContext, AnimationEngine
-│   ├── InputManager/                   # InputManager, InputState (mouse, teclado, toque)
-│   ├── Components/                     # FormigaView, FormigaButton, FormigaText, FormigaPanel
-│   ├── Layout/                         # LayoutEngine, LayoutConfig, LayoutTypes
-│   ├── ThemeManager/                   # ThemeManager, FormigaTheme, ViewStyle, FormigaColor
-│   ├── Events/                         # EventManager, ViewEventType, ViewEventArgs
-│   └── Platform/                       # IPlatformAdapter, PlatformFactory, win.cs, Linux.cs, macOs.cs
+├── FormigaPresentationView.sln             # Solução principal (Biblioteca DLL + Amostras + Testes)
+├── FormigaPresentationView.csproj          # Biblioteca Class Library (.NET 9) -> gera FormigaPresentationView.dll
+├── APIFormiga/                             # Núcleo completo empacotado dentro da DLL
+│   ├── Application/                        # FormigaAPI, FormigaApplication, FormigaAppConfig, LifecycleCleanupService
+│   ├── WindowManager/                      # WindowManager, FormigaPage, PageOptions, NativeWindowHost
+│   ├── Rendering/                          # SkiaRenderer, RenderContext, AnimationEngine
+│   ├── InputManager/                       # InputManager, InputState (mouse, teclado, toque)
+│   ├── Components/                         # FormigaView, FormigaButton, FormigaText, FormigaPanel, Inputs, etc.
+│   ├── Layout/                             # LayoutEngine, LayoutConfig, LayoutTypes
+│   ├── ThemeManager/                       # ThemeManager, FormigaTheme, ViewStyle, FormigaColor
+│   ├── Events/                             # EventManager, ViewEventType, ViewEventArgs
+│   ├── DevTools/                           # DevModeManager, IClipboardService
+│   └── Platform/                           # FormigaRuntimeResolver, FileDialogService, win.cs, Linux.cs, macOs.cs
+├── Samples/
+│   ├── FormigaPresentationView.Sample/     # Aplicativo de amostra completo consumindo a biblioteca
+│   │   ├── Program.cs
+│   │   ├── App.cs
+│   │   └── app/                            # Page/, View/, Event/, Assets/
+│   └── FormigaDllExample/                  # Projeto mínimo consumindo apenas FormigaPresentationView.dll
+├── scripts/
+│   ├── pack-dll.ps1                        # Empacotamento completo da DLL (Windows)
+│   └── pack-dll.sh                         # Empacotamento completo da DLL (Linux/macOS)
 └── Tests/
     ├── FormigaPresentationView.Tests.csproj
-    └── FrameworkCoreTests.cs           # Testes de layout, janelas, eventos, limpeza e renderização
+    ├── FrameworkCoreTests.cs
+    ├── ComponentsApiTests.cs
+    ├── HideStandartMenuTests.cs
+    ├── NewFeaturesTests.cs
+    └── DllPackagingTests.cs                # Valida empacotamento DLL e consumo em projeto externo isolado
 ```
 
 ---
 
-## Como Criar um Novo Projeto Usando o Formiga
+## Como Criar um Novo Projeto Apenas Importando a DLL
 
-### 1. Criar um novo Console App em C#
+### 1. Gerar a DLL (no repositório `FormigaPresentationView`)
+
+```powershell
+.\scripts\pack-dll.ps1
+```
+
+### 2. Criar um novo projeto em C#
 
 ```bash
 dotnet new console -n MeuAppFormiga -f net9.0
 cd MeuAppFormiga
 ```
 
-### 2. Instalar as dependências multiplataforma
+### 3. Importar `FormigaPresentationView.dll` no `.csproj`
 
-```bash
-dotnet add package SDL3-CS --version 3.4.20
-dotnet add package SDL3-CS.Windows --version 3.4.20
-dotnet add package SDL3-CS.Linux --version 3.4.20
-dotnet add package SDL3-CS.MacOS --version 3.4.20
-dotnet add package SkiaSharp --version 3.119.1
-dotnet add package SkiaSharp.NativeAssets.Win32 --version 3.119.1
-dotnet add package SkiaSharp.NativeAssets.Linux.NoDependencies --version 3.119.1
-dotnet add package SkiaSharp.NativeAssets.macOS --version 3.119.1
+Copie `dist/standalone/FormigaPresentationView.dll` (e opcionalmente `FormigaPresentationView.xml` para IntelliSense) para uma pasta `libs/` do seu novo projeto e adicione **apenas** a referência da DLL no `MeuAppFormiga.csproj`:
+
+```xml
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="libs\FormigaPresentationView.dll" />
+  </ItemGroup>
+</Project>
 ```
 
-### 3. Referenciar ou copiar a pasta `APIFormiga`
+> **Alternativa via NuGet local:** se preferir usar o `.nupkg` gerado em `dist/nuget/`, execute:
+> ```bash
+> dotnet add package FormigaPresentationView --source C:\caminho\para\FormigaPresentationView\dist\nuget
+> ```
 
-Você pode:
-- **Opção A (Projeto de referência)**: adicionar `<ProjectReference Include="..\FormigaPresentationView\FormigaPresentationView.csproj" />` no seu `.csproj`; ou
-- **Opção B (Template independente)**: copiar a pasta `APIFormiga/` para dentro do seu projeto e organizar suas telas em `app/Page`, `app/View` e `app/Event`.
+### 4. Escrever `Program.cs` usando `FormigaAPI`
 
-### 4. Criar suas pastas de organização
-
-```text
-MeuAppFormiga/
-├── Program.cs
-├── App.cs
-├── APIFormiga/
-└── app/
-    ├── Page/
-    ├── View/
-    └── Event/
-```
-
-### 5. Configurar `App.cs` e `Program.cs`
-
-`Program.cs`:
-
-```csharp
-using MeuAppFormiga;
-
-var app = new App();
-app.Run();
-```
-
-`App.cs`:
+Forma rápida com `FormigaAPI.Run`:
 
 ```csharp
 using FormigaPresentationView.APIFormiga.Application;
@@ -140,86 +168,82 @@ using FormigaPresentationView.APIFormiga.Layout;
 using FormigaPresentationView.APIFormiga.ThemeManager;
 using FormigaPresentationView.APIFormiga.WindowManager;
 
-namespace MeuAppFormiga;
-
-public sealed class App
+FormigaAPI.Run(api =>
 {
-    public void Run()
+    FormigaPage mainPage = api.CreatePage(new PageOptions
     {
-        using var api = new FormigaAPI();
+        Title = "Meu Aplicativo Formiga",
+        Width = 800,
+        Height = 500
+    });
 
-        // Escolhe o tema global (MacOsMojaveLight, MacOsMojaveDark ou WindowsVistaAero)
-        api.ThemeApp(ThemePreset.WindowsVistaAero);
+    api.CreateText(mainPage, new TextOptions
+    {
+        Text = "Olá, Formiga via DLL!",
+        Y = -30,
+        Width = 360,
+        Height = 40,
+        FontSize = 26,
+        Bold = true,
+        TextAlignment = TextAlignment.Center,
+        HorizontalAlignment = HorizontalAlignment.Center,
+        VerticalAlignment = VerticalAlignment.Center
+    });
 
-        // Cria a janela principal
-        FormigaPage mainPage = api.CreatePage(new PageOptions
+    api.CreateButton(mainPage, new ButtonOptions
+    {
+        Text = "Abrir Janela",
+        Y = 35,
+        Width = 170,
+        Height = 42,
+        HorizontalAlignment = HorizontalAlignment.Center,
+        VerticalAlignment = VerticalAlignment.Center,
+        OnClick = () =>
         {
-            Title = "Meu Aplicativo Formiga",
-            Width = 800,
-            Height = 500
-        });
-
-        // Cria um texto centralizado
-        api.CreateText(mainPage, new TextOptions
-        {
-            Text = "Olá, Formiga!",
-            Y = -30,
-            Width = 360,
-            Height = 40,
-            FontSize = 26,
-            Bold = true,
-            TextAlignment = TextAlignment.Center,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center
-        });
-
-        // Cria um botão que abre uma janela secundária
-        api.CreateButton(mainPage, new ButtonOptions
-        {
-            Text = "Abrir Janela",
-            Y = 35,
-            Width = 170,
-            Height = 42,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
-            OnClick = () =>
+            FormigaPage modal = api.CreatePage(new PageOptions
             {
-                FormigaPage modal = api.CreatePage(new PageOptions
-                {
-                    Title = "Aviso",
-                    Width = 320,
-                    Height = 180,
-                    Parent = mainPage,
-                    Outside = false // true para janela nativa solta fora da janela principal
-                });
+                Title = "Aviso",
+                Width = 320,
+                Height = 180,
+                Parent = mainPage,
+                Outside = false
+            });
 
-                api.CreateText(modal, new TextOptions
-                {
-                    Text = "Janela secundária ativa!",
-                    Y = -20,
-                    Width = 260,
-                    TextAlignment = TextAlignment.Center,
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                    VerticalAlignment = VerticalAlignment.Center
-                });
+            api.CreateText(modal, new TextOptions
+            {
+                Text = "Janela secundária ativa!",
+                Y = -20,
+                Width = 260,
+                TextAlignment = TextAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center
+            });
 
-                api.CreateButton(modal, new ButtonOptions
-                {
-                    Text = "Fechar",
-                    Y = 36,
-                    Width = 110,
-                    Height = 36,
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                    VerticalAlignment = VerticalAlignment.Center,
-                    OnClick = () => api.DeletePage(modal)
-                });
-            }
-        });
+            api.CreateButton(modal, new ButtonOptions
+            {
+                Text = "Fechar",
+                Y = 36,
+                Width = 110,
+                Height = 36,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                OnClick = () => api.DeletePage(modal)
+            });
+        }
+    });
+}, new FormigaAppConfig
+{
+    InitialTheme = ThemePreset.WindowsVistaAero,
+    HideConsoleOnStart = true
+});
+```
 
-        // Inicia o loop principal da aplicação
-        api.StartApp();
-    }
-}
+> Você também pode continuar usando a estrutura tradicional (`App.cs` + pastas `app/Page`, `app/View`, `app/Event`) instanciando `using var api = new FormigaAPI(...);` e chamando `api.StartApp();`.
+
+### 5. Executar seu novo projeto
+
+```bash
+dotnet run
 ```
 
 ---
