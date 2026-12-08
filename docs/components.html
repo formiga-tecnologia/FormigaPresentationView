@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./css/style.css">
+    <title>Components - Formiga Presentation View</title>
+</head>
+<body>
+    <menu class="menu_base">
+        <ul>
+            <li><a href="../index.html">Formiga Presentation View</a></li>
+            <li>Documentation
+                <ol style="visibility: hidden;">
+                    <ul>
+                        <li><a href="./quickStart.html#instalacao">Quick Start</a></li>
+                        <li><a href="./pages.html#create-page">Pages</a></li>
+                        <li><a href="./components.html#button">Components</a></li>
+                        <li><a href="./events.html#on-event">Events &amp; Animations</a></li>
+                        <li><a href="./files.html#open-file">Files &amp; Dialogs</a></li>
+                        <li><a href="./themes.html#theme-app">Themes &amp; Styles</a></li>
+                    </ul>
+                </ol>
+            </li>
+            <li><a href="./team.html#equipe">Team</a></li>
+            <li><a href="./playground.html#simulador">Playground</a></li>
+        </ul>
+    </menu>
+
+    <main class="doc_page">
+        <div class="doc_header">
+            <h1>Components</h1>
+            <p>Referência amigável de todos os componentes visuais disponíveis na <span class="doc_inline_code">FormigaAPI</span>. Escolha um componente no menu lateral para ver suas opções e exemplos prontos.</p>
+        </div>
+
+        <div class="doc_layout">
+            <aside class="doc_topics_nav">
+                <h4>Componentes</h4>
+                <ul>
+                    <li><a href="#button">CreateButton</a></li>
+                    <li><a href="#text">CreateText</a></li>
+                    <li><a href="#panel">CreatePanel &amp; AddToPanel</a></li>
+                    <li><a href="#inputs">CreateInput &amp; CreateTextBox</a></li>
+                    <li><a href="#selecao">CheckBox, Radio &amp; ComboBox</a></li>
+                    <li><a href="#slider">CreateSlider</a></li>
+                    <li><a href="#richbox">CreateRichBox</a></li>
+                    <li><a href="#image">CreateImage</a></li>
+                    <li><a href="#menus">MenuBar, ToolBar &amp; ContextMenu</a></li>
+                    <li><a href="#cardlist">CreateCardList</a></li>
+                    <li><a href="#filepicker">CreateFilePicker</a></li>
+                    <li><a href="#delete-update">DeleteView, UpdateView &amp; FormigaView</a></li>
+                </ul>
+            </aside>
+
+            <div class="doc_content">
+                <section id="button" class="doc_topic">
+                    <h2>CreateButton — Botões Clicáveis</h2>
+                    <p>Cria um botão estilizado pelo tema atual (ou com cores próprias) e executa uma ação quando o usuário clica ou pressiona <span class="doc_inline_code">Enter</span>/<span class="doc_inline_code">Espaço</span>.</p>
+
+                    <div class="doc_signature">FormigaButton CreateButton(FormigaPage page, ButtonOptions options)
+
+FormigaButton CreateButton(
+    FormigaPage page,
+    string text,
+    float x = 0, float y = 0, float width = 150, float height = 40,
+    Action? onClick = null,
+    FormigaColor? backgroundColor = null,
+    FormigaColor? fontColor = null,
+    HorizontalAlignment horizontalAlignment = HorizontalAlignment.Left,
+    VerticalAlignment verticalAlignment = VerticalAlignment.Top)</div>
+
+                    <h3>Principais opções em ButtonOptions</h3>
+                    <table class="doc_table">
+                        <thead>
+                            <tr><th>Propriedade</th><th>Padrão</th><th>Descrição</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><span class="doc_inline_code">Text</span></td><td><span class="doc_inline_code">"Button"</span></td><td>Rótulo exibido dentro do botão.</td></tr>
+                            <tr><td><span class="doc_inline_code">Icon</span></td><td><span class="doc_inline_code">null</span></td><td>Nome de um ícone vetorial opcional (veja a lista em <a href="./themes.html#icones">Ícones</a>).</td></tr>
+                            <tr><td><span class="doc_inline_code">Width</span> / <span class="doc_inline_code">Height</span></td><td><span class="doc_inline_code">140</span> / <span class="doc_inline_code">38</span></td><td>Dimensões do botão em pixels.</td></tr>
+                            <tr><td><span class="doc_inline_code">BackgroundColor</span>, <span class="doc_inline_code">HoverColor</span>, <span class="doc_inline_code">PressedColor</span></td><td>Tema atual</td><td>Cores normal, ao passar o mouse e ao pressionar.</td></tr>
+                            <tr><td><span class="doc_inline_code">FontColor</span>, <span class="doc_inline_code">BorderColor</span>, <span class="doc_inline_code">FontSize</span>, <span class="doc_inline_code">CornerRadius</span>, <span class="doc_inline_code">Opacity</span></td><td>Tema / <span class="doc_inline_code">1f</span></td><td>Personalização visual do texto, borda, arredondamento e transparência.</td></tr>
+                            <tr><td><span class="doc_inline_code">OnClick</span></td><td><span class="doc_inline_code">null</span></td><td>Função executada ao clicar no botão.</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h3>Exemplo</h3>
+                    <pre class="doc_code">FormigaButton salvar = api.CreateButton(mainPage, new ButtonOptions
+{
+    Text = "Salvar",
+    Icon = "save",
+    Width = 150,
+    Height = 40,
+    BackgroundColor = FormigaColor.FromHex("#0A84FF"),
+    FontColor = FormigaColor.White,
+    CornerRadius = 10f,
+    HorizontalAlignment = HorizontalAlignment.Center,
+    VerticalAlignment = VerticalAlignment.Center,
+    OnClick = () =&gt; Console.WriteLine("Salvo!")
+});</pre>
+
+                    <div class="doc_next_links">
+                        <a href="./pages.html#dev-mode">&larr; Pages: DevMode</a>
+                        <a href="#text">Próximo: CreateText &rarr;</a>
+                    </div>
+                </section>
+
+                <section id="text" class="doc_topic">
+                    <h2>CreateText — Textos Estáticos e Dinâmicos</h2>
+                    <p>Adiciona títulos, legendas e mensagens na tela. Sempre que você alterar <span class="doc_inline_code">texto.Text</span> ou <span class="doc_inline_code">texto.FontSize</span>, o componente é redesenhado automaticamente.</p>
+
+                    <div class="doc_signature">FormigaText CreateText(FormigaPage page, TextOptions options)
+
+FormigaText CreateText(
+    FormigaPage page, string text,
+    float x = 0, float y = 0, float fontSize = 18f,
+    FormigaColor? fontColor = null,
+    TextAlignment textAlignment = TextAlignment.Left,
+    HorizontalAlignment horizontalAlignment = HorizontalAlignment.Left,
+    VerticalAlignment verticalAlignment = VerticalAlignment.Top,
+    float width = 340f, float height = 36f, bool bold = false)</div>
+
+                    <h3>Opções de TextOptions</h3>
+                    <ul>
+                        <li><span class="doc_inline_code">Text</span>, <span class="doc_inline_code">FontSize</span>, <span class="doc_inline_code">FontColor</span>, <span class="doc_inline_code">FontFamily</span>, <span class="doc_inline_code">Bold</span>, <span class="doc_inline_code">Opacity</span>.</li>
+                        <li><span class="doc_inline_code">TextAlignment</span> (<span class="doc_inline_code">Left</span>, <span class="doc_inline_code">Center</span>, <span class="doc_inline_code">Right</span>) e <span class="doc_inline_code">AutoSize</span> (ajusta largura/altura automaticamente ao texto).</li>
+                    </ul>
+
+                    <h3>Exemplo</h3>
+                    <pre class="doc_code">FormigaText status = api.CreateText(mainPage, new TextOptions
+{
+    Text = "Pronto para começar",
+    X = 24,
+    Y = 24,
+    Width = 400,
+    Height = 36,
+    FontSize = 22,
+    Bold = true,
+    FontColor = FormigaColor.FromHex("#1D222B"),
+    TextAlignment = TextAlignment.Left
+});
+
+// Atualização ao vivo:
+status.Text = "Carregando dados...";</pre>
+
+                    <div class="doc_next_links">
+                        <a href="#button">&larr; Anterior: CreateButton</a>
+                        <a href="#panel">Próximo: CreatePanel &amp; AddToPanel &rarr;</a>
+                    </div>
+                </section>
+
+                <section id="panel" class="doc_topic">
+                    <h2>CreatePanel e AddToPanel — Painéis, Agrupamento e Rolagem</h2>
+                    <p>Painéis servem como cartões visuais ou contêineres para agrupar outros componentes. Com <span class="doc_inline_code">OverflowX</span> e <span class="doc_inline_code">OverflowY</span>, um painel também cria barras de rolagem automáticas quando o conteúdo for maior que a área visível.</p>
+
+                    <div class="doc_signature">FormigaPanel CreatePanel(
+    FormigaPage page,
+    float x = 0, float y = 0, float width = 320, float height = 180,
+    HorizontalAlignment horizontalAlignment = HorizontalAlignment.Left,
+    VerticalAlignment verticalAlignment = VerticalAlignment.Top,
+    FormigaColor? backgroundColor = null,
+    FormigaColor? borderColor = null,
+    float? cornerRadius = null)
+
+FormigaPanel CreatePanel(FormigaPage page, PanelOptions options, FormigaPanel? parentPanel = null)
+
+T AddToPanel&lt;T&gt;(FormigaPanel panel, T child) where T : FormigaView</div>
+
+                    <h3>Modos de rolagem (OverflowMode)</h3>
+                    <table class="doc_table">
+                        <thead>
+                            <tr><th>Valor</th><th>Comportamento</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><span class="doc_inline_code">OverflowMode.Visible</span></td><td>Mostra tudo normalmente (padrão).</td></tr>
+                            <tr><td><span class="doc_inline_code">OverflowMode.Hidden</span></td><td>Recorta o que passar da borda do painel sem barra de rolagem.</td></tr>
+                            <tr><td><span class="doc_inline_code">OverflowMode.Auto</span></td><td>Exibe a barra de rolagem somente quando o conteúdo ultrapassar o tamanho do painel.</td></tr>
+                            <tr><td><span class="doc_inline_code">OverflowMode.Scroll</span></td><td>Mantém a barra de rolagem sempre visível.</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h3>Exemplo com painel rolável e AddToPanel</h3>
+                    <pre class="doc_code">FormigaPanel painel = api.CreatePanel(mainPage, new PanelOptions
+{
+    X = 20,
+    Y = 80,
+    Width = 360,
+    Height = 240,
+    Padding = new Thickness(12),
+    OverflowY = OverflowMode.Auto,
+    CornerRadius = 10f
+});
+
+// Você pode passar parentPanel diretamente na criação...
+api.CreateCheckBox(mainPage, new CheckBoxOptions
+{
+    Text = "Item dentro do painel",
+    Y = 10
+}, parentPanel: painel);
+
+// ...ou mover um componente já criado para dentro do painel:
+FormigaText nota = api.CreateText(mainPage, "Texto inserido com AddToPanel", y: 50);
+api.AddToPanel(painel, nota);
+
+// Métodos úteis do painel:
+painel.ScrollBy(0, 40);  // rola verticalmente
+painel.ClearChildren();  // remove todos os filhos</pre>
+
+                    <div class="doc_next_links">
+                        <a href="#text">&larr; Anterior: CreateText</a>
+                        <a href="#inputs">Próximo: CreateInput &amp; CreateTextBox &rarr;</a>
+                    </div>
+                </section>
+
+                <section id="inputs" class="doc_topic">
+                    <h2>CreateInput e CreateTextBox — Campos de Entrada</h2>
+                    <p>Use <span class="doc_inline_code">CreateTextBox</span> para textos simples de uma linha ou <span class="doc_inline_code">CreateInput</span> quando precisar de campos especializados para <strong>Texto</strong>, <strong>Número</strong>, <strong>Data</strong> ou <strong>Senha</strong>.</p>
+
+                    <div class="doc_signature">FormigaTextBox CreateTextBox(FormigaPage page, InputOptions options, FormigaPanel? parentPanel = null)
+FormigaInput CreateInput(FormigaPage page, InputOptions options, FormigaPanel? parentPanel = null)</div>
+
+                    <h3>Tipos suportados em InputType</h3>
+                    <table class="doc_table">
+                        <thead>
+                            <tr><th>InputType</th><th>Placeholder padrão</th><th>Recursos extras</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><span class="doc_inline_code">InputType.Text</span></td><td><span class="doc_inline_code">"Digite aqui..."</span></td><td>Seleção de texto, copiar/colar e limite <span class="doc_inline_code">MaxLength</span>.</td></tr>
+                            <tr><td><span class="doc_inline_code">InputType.Numeric</span></td><td><span class="doc_inline_code">"0"</span></td><td>Botões de subir/descer (<span class="doc_inline_code">Step</span>), limites <span class="doc_inline_code">MinValue</span>/<span class="doc_inline_code">MaxValue</span>, <span class="doc_inline_code">AllowDecimals</span> e <span class="doc_inline_code">TryGetNumericValue(out double)</span>.</td></tr>
+                            <tr><td><span class="doc_inline_code">InputType.Date</span></td><td><span class="doc_inline_code">"DD/MM/AAAA"</span></td><td>Formatação de data e leitura via <span class="doc_inline_code">TryGetDateValue(out DateTime)</span>.</td></tr>
+                            <tr><td><span class="doc_inline_code">InputType.Password</span></td><td><span class="doc_inline_code">"••••••••"</span></td><td>Oculta caracteres e mostra botão de olho quando <span class="doc_inline_code">ShowPasswordToggle = true</span>.</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h3>Exemplo</h3>
+                    <pre class="doc_code">FormigaTextBox nome = api.CreateTextBox(mainPage, new InputOptions
+{
+    X = 24, Y = 40, Width = 260,
+    Placeholder = "Seu nome completo",
+    OnValueChanged = valor =&gt; Console.WriteLine($"Nome: {valor}")
+});
+
+FormigaInput idade = api.CreateInput(mainPage, new InputOptions
+{
+    InputType = InputType.Numeric,
+    X = 24, Y = 90, Width = 140,
+    Value = "18",
+    MinValue = 0, MaxValue = 120, Step = 1, AllowDecimals = false
+});
+
+FormigaInput senha = api.CreateInput(mainPage, new InputOptions
+{
+    InputType = InputType.Password,
+    X = 24, Y = 140, Width = 220,
+    ShowPasswordToggle = true
+});
+
+if (idade.TryGetNumericValue(out double valorNumerico))
+{
+    Console.WriteLine(valorNumerico);
+}</pre>
+
+                    <div class="doc_next_links">
+                        <a href="#panel">&larr; Anterior: CreatePanel</a>
+                        <a href="#selecao">Próximo: CheckBox, Radio &amp; ComboBox &rarr;</a>
+                    </div>
+                </section>
+
+                <section id="selecao" class="doc_topic">
+                    <h2>CreateCheckBox, CreateRadioButton e CreateComboBox</h2>
+                    <p>Os três controles clássicos para permitir que o usuário marque opções ou escolha um item em uma lista.</p>
+
+                    <h3>1. CreateCheckBox (Caixa de Marcação)</h3>
+                    <div class="doc_signature">FormigaCheckBox CreateCheckBox(FormigaPage page, CheckBoxOptions options, FormigaPanel? parentPanel = null)</div>
+                    <pre class="doc_code">FormigaCheckBox aceitar = api.CreateCheckBox(mainPage, new CheckBoxOptions
+{
+    Text = "Ativar notificações",
+    IsChecked = true,
+    X = 24, Y = 40,
+    OnChanged = marcado =&gt; Console.WriteLine($"Marcado: {marcado}")
+});
+aceitar.Toggle(); // alterna via código</pre>
+
+                    <h3>2. CreateRadioButton (Escolha Única por Grupo)</h3>
+                    <div class="doc_signature">FormigaRadioButton CreateRadioButton(FormigaPage page, RadioButtonOptions options, FormigaPanel? parentPanel = null)</div>
+                    <p>Todos os RadioButtons com o mesmo <span class="doc_inline_code">GroupName</span> são exclusivos entre si: ao marcar um, os outros do grupo são desmarcados automaticamente.</p>
+                    <pre class="doc_code">api.CreateRadioButton(mainPage, new RadioButtonOptions
+{
+    Text = "Modo Claro",
+    GroupName = "tema",
+    IsChecked = true,
+    X = 24, Y = 90,
+    OnChanged = ativo =&gt; { if (ativo) api.ThemeApp(ThemePreset.MacOsMojaveLight); }
+});
+
+api.CreateRadioButton(mainPage, new RadioButtonOptions
+{
+    Text = "Modo Escuro",
+    GroupName = "tema",
+    X = 24, Y = 122,
+    OnChanged = ativo =&gt; { if (ativo) api.ThemeApp(ThemePreset.MacOsMojaveDark); }
+});</pre>
+
+                    <h3>3. CreateComboBox (Lista Suspensa)</h3>
+                    <div class="doc_signature">FormigaComboBox CreateComboBox(FormigaPage page, ComboBoxOptions options, FormigaPanel? parentPanel = null)</div>
+                    <pre class="doc_code">FormigaComboBox pais = api.CreateComboBox(mainPage, new ComboBoxOptions
+{
+    X = 24, Y = 170, Width = 240,
+    Placeholder = "Escolha um país...",
+    Items = new List&lt;string&gt; { "Brasil", "Portugal", "Angola", "Moçambique" },
+    SelectedIndex = 0,
+    MaxVisibleItems = 5,
+    OnSelectionChanged = (indice, item) =&gt; Console.WriteLine($"Escolheu: {item} (#{indice})")
+});
+// Métodos úteis: pais.SelectIndex(1), pais.SelectNext(), pais.SelectPrevious()</pre>
+
+                    <div class="doc_next_links">
+                        <a href="#inputs">&larr; Anterior: CreateInput &amp; CreateTextBox</a>
+                        <a href="#slider">Próximo: CreateSlider &rarr;</a>
+                    </div>
+                </section>
+
+                <section id="slider" class="doc_topic">
+                    <h2>CreateSlider — Controle Deslizante Numérico</h2>
+                    <p>Permite ao usuário escolher um número arrastando a barra, clicando na trilha ou usando os botões de incremento (<span class="doc_inline_code">-</span> e <span class="doc_inline_code">+</span>). O intervalo padrão vai de <span class="doc_inline_code">1</span> a <span class="doc_inline_code">10</span>.</p>
+
+                    <div class="doc_signature">FormigaSlider CreateSlider(FormigaPage page, SliderOptions options, FormigaPanel? parentPanel = null)</div>
+
+                    <h3>Opções de SliderOptions</h3>
+                    <ul>
+                        <li><span class="doc_inline_code">Min</span> (<span class="doc_inline_code">1f</span>), <span class="doc_inline_code">Max</span> (<span class="doc_inline_code">10f</span>), <span class="doc_inline_code">Value</span> (<span class="doc_inline_code">5f</span>), <span class="doc_inline_code">Step</span> (<span class="doc_inline_code">1f</span>).</li>
+                        <li><span class="doc_inline_code">Label</span>, <span class="doc_inline_code">ShowValue</span> (<span class="doc_inline_code">true</span>), <span class="doc_inline_code">ShowTicks</span> (<span class="doc_inline_code">true</span>), <span class="doc_inline_code">ShowStepButtons</span> (<span class="doc_inline_code">true</span>).</li>
+                        <li><span class="doc_inline_code">AccentColor</span>, <span class="doc_inline_code">TrackColor</span>, <span class="doc_inline_code">OnValueChanged</span>.</li>
+                    </ul>
+
+                    <h3>Exemplo</h3>
+                    <pre class="doc_code">FormigaSlider volume = api.CreateSlider(mainPage, new SliderOptions
+{
+    Label = "Volume",
+    Min = 0,
+    Max = 100,
+    Value = 60,
+    Step = 5,
+    X = 24, Y = 40, Width = 280,
+    OnValueChanged = valor =&gt; Console.WriteLine($"Volume atual: {valor}")
+});
+
+volume.Increment(); // aumenta um Step
+volume.Decrement(); // diminui um Step
+int inteiro = volume.IntValue;</pre>
+
+                    <div class="doc_next_links">
+                        <a href="#selecao">&larr; Anterior: CheckBox, Radio &amp; ComboBox</a>
+                        <a href="#richbox">Próximo: CreateRichBox &rarr;</a>
+                    </div>
+                </section>
+
+                <section id="richbox" class="doc_topic">
+                    <h2>CreateRichBox — Área de Texto Multilinha</h2>
+                    <p>Campo de texto amplo com suporte a várias linhas, quebra de linha com <span class="doc_inline_code">Enter</span>, seleção com mouse/teclado e barra de rolagem vertical automática.</p>
+
+                    <div class="doc_signature">FormigaRichBox CreateRichBox(FormigaPage page, RichBoxOptions options, FormigaPanel? parentPanel = null)</div>
+
+                    <h3>Principais opções e métodos</h3>
+                    <ul>
+                        <li><span class="doc_inline_code">Text</span>, <span class="doc_inline_code">Placeholder</span>, <span class="doc_inline_code">IsReadOnly</span> (<span class="doc_inline_code">false</span>), <span class="doc_inline_code">MaxLength</span> (<span class="doc_inline_code">8192</span>), <span class="doc_inline_code">OnTextChanged</span>.</li>
+                        <li>Métodos úteis: <span class="doc_inline_code">InsertText(string)</span>, <span class="doc_inline_code">InsertNewLine()</span>, <span class="doc_inline_code">SelectAll()</span>, <span class="doc_inline_code">ScrollBy(float)</span>.</li>
+                    </ul>
+
+                    <h3>Exemplo</h3>
+                    <pre class="doc_code">FormigaRichBox editor = api.CreateRichBox(mainPage, new RichBoxOptions
+{
+    X = 24, Y = 60, Width = 420, Height = 180,
+    Placeholder = "Escreva suas anotações aqui...",
+    OnTextChanged = texto =&gt; Console.WriteLine($"Caracteres: {texto.Length}")
+});</pre>
+
+                    <div class="doc_next_links">
+                        <a href="#slider">&larr; Anterior: CreateSlider</a>
+                        <a href="#image">Próximo: CreateImage &rarr;</a>
+                    </div>
+                </section>
+
+                <section id="image" class="doc_topic">
+                    <h2>CreateImage — Exibição de Imagens</h2>
+                    <p>Exibe arquivos <span class="doc_inline_code">.png</span>, <span class="doc_inline_code">.jpg</span> ou <span class="doc_inline_code">.jpeg</span> (do disco ou de um array de bytes) com controle de escala, bordas arredondadas, rotação e opacidade.</p>
+
+                    <div class="doc_signature">FormigaImage CreateImage(FormigaPage page, ImageOptions options, FormigaPanel? parentPanel = null)</div>
+
+                    <h3>Modos de escala (ImageScaleMode)</h3>
+                    <ul>
+                        <li><span class="doc_inline_code">Contain</span> (padrão): exibe a imagem inteira proporcionalmente dentro da caixa.</li>
+                        <li><span class="doc_inline_code">Cover</span>: preenche toda a caixa mantendo proporção (pode recortar sobras).</li>
+                        <li><span class="doc_inline_code">Stretch</span>: estica a imagem para ocupar exatamente largura e altura.</li>
+                        <li><span class="doc_inline_code">None</span>: desenha no tamanho original sem redimensionar.</li>
+                    </ul>
+
+                    <h3>Exemplo</h3>
+                    <pre class="doc_code">FormigaImage foto = api.CreateImage(mainPage, new ImageOptions
+{
+    SourcePath = "app/Assets/formiga_landscape.jpeg",
+    X = 24, Y = 40, Width = 280, Height = 180,
+    ScaleMode = ImageScaleMode.Cover,
+    CornerRadius = 10f,
+    Opacity = 1f
+});
+
+// Trocar imagem ou redimensionar depois:
+foto.LoadFromFile("app/Assets/formiga_badge.png");
+foto.SetSize(160, 160);
+// foto.ClearImage();</pre>
+
+                    <div class="doc_next_links">
+                        <a href="#richbox">&larr; Anterior: CreateRichBox</a>
+                        <a href="#menus">Próximo: MenuBar, ToolBar &amp; ContextMenu &rarr;</a>
+                    </div>
+                </section>
+
+                <section id="menus" class="doc_topic">
+                    <h2>CreateMenuBar, CreateToolBar e CreateContextMenu</h2>
+                    <p>Crie menus de topo tradicionais, barras de ferramentas com ícones e menus de contexto ao clicar com o botão direito.</p>
+
+                    <h3>1. CreateMenuBar (Barra de Menu Superior)</h3>
+                    <div class="doc_signature">FormigaMenuBar CreateMenuBar(FormigaPage page, MenuBarOptions options)</div>
+                    <pre class="doc_code">api.CreateMenuBar(mainPage, new MenuBarOptions
+{
+    Items = new List&lt;MenuBarItem&gt;
+    {
+        new MenuBarItem
+        {
+            Text = "Arquivo",
+            Options = new List&lt;MenuOption&gt;
+            {
+                new MenuOption { Text = "Novo", Icon = "new", Shortcut = "Ctrl+N", OnClick = () =&gt; { } },
+                MenuOption.Separator(),
+                new MenuOption { Text = "Sair", OnClick = () =&gt; api.StopApp() }
+            }
+        }
+    }
+});</pre>
+
+                    <h3>2. CreateToolBar (Barra de Ferramentas com Ícones)</h3>
+                    <div class="doc_signature">FormigaToolBar CreateToolBar(FormigaPage page, ToolBarOptions options, FormigaPanel? parentPanel = null)</div>
+                    <pre class="doc_code">api.CreateToolBar(mainPage, new ToolBarOptions
+{
+    Y = 30f,
+    Items = new List&lt;ToolBarItem&gt;
+    {
+        new ToolBarItem { Icon = "new", Text = "Novo", Tooltip = "Criar documento", ShowLabel = true, OnClick = () =&gt; { } },
+        new ToolBarItem { Icon = "save", Tooltip = "Salvar arquivo", OnClick = () =&gt; { } },
+        ToolBarItem.Separator(),
+        new ToolBarItem { Icon = "theme", Tooltip = "Trocar tema", OnClick = () =&gt; { } }
+    }
+});</pre>
+
+                    <h3>3. CreateContextMenu (Menu de Botão Direito)</h3>
+                    <div class="doc_signature">FormigaContextMenu CreateContextMenu(FormigaPage page, ContextMenuOptions options)
+FormigaContextMenu CreateContextMenu(FormigaView view, ContextMenuOptions options)</div>
+                    <pre class="doc_code">api.CreateContextMenu(mainPage, new ContextMenuOptions
+{
+    Items = new List&lt;MenuOption&gt;
+    {
+        new MenuOption { Text = "Atualizar tela", Icon = "refresh", OnClick = () =&gt; api.UpdateView() },
+        MenuOption.Separator(),
+        new MenuOption { Text = "Fechar", OnClick = () =&gt; api.StopApp() }
+    }
+});</pre>
+                    <p>Para menus de botão direito que mudam conforme o item clicado, veja também <a href="./events.html#right-click">OnRightClick e OnRightClickMenu</a>.</p>
+
+                    <div class="doc_next_links">
+                        <a href="#image">&larr; Anterior: CreateImage</a>
+                        <a href="#cardlist">Próximo: CreateCardList &rarr;</a>
+                    </div>
+                </section>
+
+                <section id="cardlist" class="doc_topic">
+                    <h2>CreateCardList — Listas de Cards com Arrastar e Soltar</h2>
+                    <p>Ideal para quadros de tarefas (estilo Kanban), filas ou listas ordenáveis. O usuário pode clicar e arrastar cards para reordenar na mesma lista ou mover para outra <span class="doc_inline_code">FormigaCardList</span>.</p>
+
+                    <div class="doc_signature">FormigaCardList CreateCardList(FormigaPage page, CardListOptions options, FormigaPanel? parentPanel = null)</div>
+
+                    <h3>Opções principais de CardListOptions</h3>
+                    <ul>
+                        <li><span class="doc_inline_code">Title</span>, <span class="doc_inline_code">EmptyText</span>, <span class="doc_inline_code">Cards</span> (lista de <span class="doc_inline_code">CardItem</span>), <span class="doc_inline_code">CardHeight</span>, <span class="doc_inline_code">CardSpacing</span>.</li>
+                        <li><span class="doc_inline_code">AllowDragOut</span>, <span class="doc_inline_code">AllowDropIn</span>, <span class="doc_inline_code">AllowReorder</span>, <span class="doc_inline_code">AcceptExternalViews</span>, <span class="doc_inline_code">DragGroup</span>.</li>
+                        <li>Eventos: <span class="doc_inline_code">OnCardDropped</span>, <span class="doc_inline_code">OnCardReordered</span>, <span class="doc_inline_code">OnCardSelected</span> e conversor <span class="doc_inline_code">ExternalViewToCard</span>.</li>
+                    </ul>
+
+                    <h3>Exemplo</h3>
+                    <pre class="doc_code">FormigaCardList aFazer = api.CreateCardList(mainPage, new CardListOptions
+{
+    Title = "A Fazer",
+    X = 24, Y = 60, Width = 260, Height = 300,
+    DragGroup = "tarefas",
+    Cards = new List&lt;CardItem&gt;
+    {
+        new CardItem("Criar tela inicial", "Usar CreatePage", "UI"),
+        new CardItem("Testar tema escuro", "Usar ThemeApp", "Tema")
+    },
+    OnCardDropped = e =&gt; Console.WriteLine($"Card '{e.Card.Title}' movido para posição {e.NewIndex}")
+});
+
+aFazer.AddCard("Nova tarefa", "Adicionada em tempo real", "Novo");</pre>
+
+                    <div class="doc_next_links">
+                        <a href="#menus">&larr; Anterior: Menus</a>
+                        <a href="#filepicker">Próximo: CreateFilePicker &rarr;</a>
+                    </div>
+                </section>
+
+                <section id="filepicker" class="doc_topic">
+                    <h2>CreateFilePicker — Upload e Seleção de Arquivos do PC</h2>
+                    <p>Cria uma caixa pronta onde o usuário pode clicar no botão <strong>"Abrir arquivo"</strong> (abrindo o explorador do sistema operacional) ou <strong>arrastar arquivos diretamente do computador</strong> para dentro do componente.</p>
+
+                    <div class="doc_signature">FormigaFilePicker CreateFilePicker(FormigaPage page, FilePickerOptions options, FormigaPanel? parentPanel = null)</div>
+
+                    <h3>Opções de FilePickerOptions</h3>
+                    <table class="doc_table">
+                        <thead>
+                            <tr><th>Propriedade</th><th>Descrição</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><span class="doc_inline_code">Title</span>, <span class="doc_inline_code">Placeholder</span>, <span class="doc_inline_code">ButtonText</span></td><td>Textos exibidos no título, área de arraste e botão de abrir.</td></tr>
+                            <tr><td><span class="doc_inline_code">AllowMultiple</span></td><td>Permite selecionar ou arrastar vários arquivos ao mesmo tempo.</td></tr>
+                            <tr><td><span class="doc_inline_code">AcceptFileDrop</span></td><td>Habilita arrastar arquivos direto do PC (padrão: <span class="doc_inline_code">true</span>).</td></tr>
+                            <tr><td><span class="doc_inline_code">Filters</span> / <span class="doc_inline_code">AcceptedExtensions</span></td><td>Restringe extensões aceitas (ex.: <span class="doc_inline_code">".txt"</span>, <span class="doc_inline_code">".png"</span>).</td></tr>
+                            <tr><td><span class="doc_inline_code">OnFileSelected</span> / <span class="doc_inline_code">OnFilesSelected</span> / <span class="doc_inline_code">OnFilesRejected</span></td><td>Callbacks acionados quando arquivos válidos são recebidos ou rejeitados.</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h3>Exemplo</h3>
+                    <pre class="doc_code">FormigaFilePicker picker = api.CreateFilePicker(mainPage, new FilePickerOptions
+{
+    Title = "Carregar documento de texto",
+    X = 24, Y = 60, Width = 380, Height = 120,
+    AcceptedExtensions = new List&lt;string&gt; { ".txt", ".md" },
+    OnFileSelected = arquivo =&gt;
+    {
+        string conteudo = arquivo.ReadAllText();
+        Console.WriteLine($"Arquivo {arquivo.FileName} ({arquivo.FormattedSize}) carregado!");
+    }
+});</pre>
+
+                    <div class="doc_next_links">
+                        <a href="#cardlist">&larr; Anterior: CreateCardList</a>
+                        <a href="#delete-update">Próximo: DeleteView, UpdateView &amp; FormigaView &rarr;</a>
+                    </div>
+                </section>
+
+                <section id="delete-update" class="doc_topic">
+                    <h2>DeleteView, UpdateView e Propriedades Comuns (FormigaView)</h2>
+                    <p>Todos os componentes herdam de <span class="doc_inline_code">FormigaView</span> e compartilham métodos de remoção, atualização e propriedades visuais.</p>
+
+                    <h3>DeleteView</h3>
+                    <div class="doc_signature">bool removed = api.DeleteView(FormigaView view);</div>
+                    <p>Remove o componente da tela (ou do painel onde ele estiver) e cancela automaticamente todos os eventos ligados a ele.</p>
+
+                    <h3>UpdateView</h3>
+                    <div class="doc_signature">api.UpdateView();</div>
+                    <p>Força o recálculo de layout e o redesenho imediato de todas as janelas abertas. O framework já redesenha automaticamente quando você altera propriedades; use <span class="doc_inline_code">UpdateView()</span> quando modificar vários ajustes de <span class="doc_inline_code">Layout</span> de uma vez.</p>
+
+                    <h3>Propriedades presentes em todo componente (FormigaView)</h3>
+                    <ul>
+                        <li><span class="doc_inline_code">IsVisible</span> (<span class="doc_inline_code">true</span>) e <span class="doc_inline_code">IsEnabled</span> (<span class="doc_inline_code">true</span>): mostram/ocultam ou habilitam/desabilitam interações.</li>
+                        <li><span class="doc_inline_code">Opacity</span> (<span class="doc_inline_code">0f..1f</span>), <span class="doc_inline_code">Scale</span> (<span class="doc_inline_code">1f</span>), <span class="doc_inline_code">RotationDegrees</span> (<span class="doc_inline_code">0f</span>), <span class="doc_inline_code">RenderOffsetX</span>, <span class="doc_inline_code">RenderOffsetY</span>.</li>
+                        <li><span class="doc_inline_code">IsDraggable</span>, <span class="doc_inline_code">DragData</span>, <span class="doc_inline_code">AllowDrop</span>: permitem arrastar componentes e soltar em listas ou alvos.</li>
+                        <li><span class="doc_inline_code">AcceptFileDrop</span> e <span class="doc_inline_code">AcceptedFileExtensions</span>: permitem receber arquivos arrastados do PC.</li>
+                    </ul>
+
+                    <div class="doc_next_links">
+                        <a href="#filepicker">&larr; Anterior: CreateFilePicker</a>
+                        <a href="./events.html#on-event">Ir para Events &amp; Animations &rarr;</a>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script src="./js/docs.js"></script>
+</body>
+</html>

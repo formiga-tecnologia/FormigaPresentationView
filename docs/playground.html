@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./css/style.css">
+    <title>Playground - Formiga Presentation View</title>
+</head>
+<body>
+    <menu class="menu_base">
+        <ul>
+            <li><a href="../index.html">Formiga Presentation View</a></li>
+            <li>Documentation
+                <ol style="visibility: hidden;">
+                    <ul>
+                        <li><a href="./quickStart.html#instalacao">Quick Start</a></li>
+                        <li><a href="./pages.html#create-page">Pages</a></li>
+                        <li><a href="./components.html#button">Components</a></li>
+                        <li><a href="./events.html#on-event">Events &amp; Animations</a></li>
+                        <li><a href="./files.html#open-file">Files &amp; Dialogs</a></li>
+                        <li><a href="./themes.html#theme-app">Themes &amp; Styles</a></li>
+                    </ul>
+                </ol>
+            </li>
+            <li><a href="./team.html#equipe">Team</a></li>
+            <li><a href="./playground.html#simulador">Playground</a></li>
+        </ul>
+    </menu>
+
+    <main class="doc_page">
+        <div class="doc_header">
+            <h1>Playground</h1>
+            <p>Monte trechos de código C# prontos para colar no seu projeto ou consulte receitas completas baseadas no aplicativo de amostra.</p>
+        </div>
+
+        <div class="doc_layout">
+            <aside class="doc_topics_nav">
+                <h4>Tópicos desta página</h4>
+                <ul>
+                    <li><a href="#simulador">Gerador de Código C#</a></li>
+                    <li><a href="#exemplos-prontos">Receitas Prontas</a></li>
+                    <li><a href="#atalhos">Atalhos e Dicas</a></li>
+                </ul>
+            </aside>
+
+            <div class="doc_content">
+                <section id="simulador" class="doc_topic">
+                    <h2>Gerador Rápido de Código C#</h2>
+                    <p>Escolha o método que deseja usar, personalize os campos abaixo e copie o código pronto para colar no seu <span class="doc_inline_code">App.cs</span> ou na sua página.</p>
+
+                    <div class="playground_form">
+                        <div class="playground_field">
+                            <label for="pg-method">Método da FormigaAPI</label>
+                            <select id="pg-method">
+                                <option value="button">CreateButton (Botão)</option>
+                                <option value="page">CreatePage (Janela)</option>
+                                <option value="text">CreateText (Texto)</option>
+                                <option value="input">CreateInput (Campo de Entrada)</option>
+                                <option value="slider">CreateSlider (Controle Deslizante)</option>
+                                <option value="filepicker">CreateFilePicker (Upload de Arquivo)</option>
+                                <option value="animate">Animate (Animação From &rarr; To)</option>
+                                <option value="theme">ThemeApp (Tema Global)</option>
+                            </select>
+                        </div>
+
+                        <div class="playground_field">
+                            <label for="pg-label">Texto / Título</label>
+                            <input id="pg-label" type="text" value="Clique Aqui">
+                        </div>
+
+                        <div class="playground_field">
+                            <label for="pg-width">Largura (Width)</label>
+                            <input id="pg-width" type="number" value="180" min="40" max="1920">
+                        </div>
+
+                        <div class="playground_field">
+                            <label for="pg-height">Altura (Height)</label>
+                            <input id="pg-height" type="number" value="42" min="24" max="1080">
+                        </div>
+
+                        <div class="playground_field">
+                            <label for="pg-color">Cor principal (Hex)</label>
+                            <input id="pg-color" type="text" value="#0A84FF">
+                        </div>
+
+                        <div class="playground_field">
+                            <label for="pg-align">Alinhamento Horizontal</label>
+                            <select id="pg-align">
+                                <option value="Center">HorizontalAlignment.Center</option>
+                                <option value="Left">HorizontalAlignment.Left</option>
+                                <option value="Right">HorizontalAlignment.Right</option>
+                                <option value="Stretch">HorizontalAlignment.Stretch</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="playground_actions">
+                        <button type="button" id="pg-copy">Copiar código</button>
+                        <span id="pg-status"></span>
+                    </div>
+
+                    <pre id="pg-output" class="doc_code"></pre>
+
+                    <div class="doc_next_links">
+                        <a href="./themes.html#icones">&larr; Themes &amp; Styles</a>
+                        <a href="#exemplos-prontos">Próximo: Receitas Prontas &rarr;</a>
+                    </div>
+                </section>
+
+                <section id="exemplos-prontos" class="doc_topic">
+                    <h2>Receitas Prontas para Copiar</h2>
+
+                    <h3>1. Abrir uma janela secundária e fechar com botão OK</h3>
+                    <pre class="doc_code">api.CreateButton(mainPage, new ButtonOptions
+{
+    Text = "Abrir Aviso",
+    Width = 160, Height = 40,
+    HorizontalAlignment = HorizontalAlignment.Center,
+    VerticalAlignment = VerticalAlignment.Center,
+    OnClick = () =&gt;
+    {
+        FormigaPage modal = api.CreatePage(new PageOptions
+        {
+            Title = "Aviso",
+            Width = 340, Height = 190,
+            Parent = mainPage,
+            Outside = false
+        });
+
+        api.CreateText(modal, new TextOptions
+        {
+            Text = "Olá, usuário!",
+            Y = -20, Width = 280,
+            TextAlignment = TextAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center
+        });
+
+        api.CreateButton(modal, new ButtonOptions
+        {
+            Text = "OK",
+            Y = 36, Width = 110, Height = 36,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            OnClick = () =&gt; api.DeletePage(modal)
+        });
+    }
+});</pre>
+
+                    <h3>2. Editor de texto simples com Abrir e Exportar .txt</h3>
+                    <pre class="doc_code">FormigaRichBox editor = api.CreateRichBox(mainPage, new RichBoxOptions
+{
+    X = 20, Y = 70, Width = 520, Height = 260,
+    Placeholder = "Digite ou arraste um arquivo .txt aqui..."
+});
+
+api.OnFileDrop(editor, args =&gt;
+{
+    if (args.DroppedFiles.Count &gt; 0)
+        editor.Text = args.DroppedFiles[0].ReadAllText();
+}, acceptedExtensions: new[] { ".txt", ".md" });
+
+api.CreateButton(mainPage, new ButtonOptions
+{
+    Text = "Exportar .txt",
+    Icon = "save",
+    X = 20, Y = 20, Width = 160, Height = 36,
+    OnClick = () =&gt; api.ExportTextFile(mainPage, editor.Text)
+});</pre>
+
+                    <div class="doc_next_links">
+                        <a href="#simulador">&larr; Anterior: Gerador de Código</a>
+                        <a href="#atalhos">Próximo: Atalhos e Dicas &rarr;</a>
+                    </div>
+                </section>
+
+                <section id="atalhos" class="doc_topic">
+                    <h2>Atalhos de Teclado e Dicas Rápidas</h2>
+                    <table class="doc_table">
+                        <thead>
+                            <tr><th>Atalho / Recurso</th><th>O que faz</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><span class="doc_inline_code">Tab</span></td><td>Alterna o foco entre botões, campos e controles da janela ativa.</td></tr>
+                            <tr><td><span class="doc_inline_code">Enter</span> / <span class="doc_inline_code">Espaço</span></td><td>Aciona o botão ou checkbox que está em foco.</td></tr>
+                            <tr><td><span class="doc_inline_code">Esc</span></td><td>Fecha a janela secundária interna no topo ou fecha menus abertos.</td></tr>
+                            <tr><td><span class="doc_inline_code">Ctrl+A</span>, <span class="doc_inline_code">Ctrl+C</span>, <span class="doc_inline_code">Ctrl+V</span>, <span class="doc_inline_code">Ctrl+X</span></td><td>Seleciona tudo, copia, cola e recorta dentro de <span class="doc_inline_code">FormigaInput</span> e <span class="doc_inline_code">FormigaRichBox</span>.</td></tr>
+                            <tr><td><span class="doc_inline_code">api.DevMode = true</span></td><td>Permite arrastar componentes na tela e copiar suas posições prontas em C#.</td></tr>
+                        </tbody>
+                    </table>
+
+                    <div class="doc_next_links">
+                        <a href="#exemplos-prontos">&larr; Anterior: Receitas Prontas</a>
+                        <a href="./quickStart.html#instalacao">Voltar ao Quick Start &rarr;</a>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script src="./js/docs.js"></script>
+    <script>
+        (function () {
+            var methodEl = document.getElementById('pg-method');
+            var labelEl = document.getElementById('pg-label');
+            var widthEl = document.getElementById('pg-width');
+            var heightEl = document.getElementById('pg-height');
+            var colorEl = document.getElementById('pg-color');
+            var alignEl = document.getElementById('pg-align');
+            var outputEl = document.getElementById('pg-output');
+            var copyBtn = document.getElementById('pg-copy');
+            var statusEl = document.getElementById('pg-status');
+
+            function escapeCs(str) {
+                return (str || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+            }
+
+            function renderCode() {
+                var m = methodEl.value;
+                var label = escapeCs(labelEl.value);
+                var w = parseInt(widthEl.value, 10) || 180;
+                var h = parseInt(heightEl.value, 10) || 42;
+                var color = escapeCs(colorEl.value || '#0A84FF');
+                var align = alignEl.value;
+                var code = '';
+
+                if (m === 'button') {
+                    code = 'FormigaButton btn = api.CreateButton(mainPage, new ButtonOptions\n{\n' +
+                        '    Text = "' + label + '",\n' +
+                        '    Width = ' + w + ',\n' +
+                        '    Height = ' + h + ',\n' +
+                        '    BackgroundColor = FormigaColor.FromHex("' + color + '"),\n' +
+                        '    FontColor = FormigaColor.White,\n' +
+                        '    HorizontalAlignment = HorizontalAlignment.' + align + ',\n' +
+                        '    VerticalAlignment = VerticalAlignment.Center,\n' +
+                        '    OnClick = () => Console.WriteLine("Botão clicado!")\n});';
+                } else if (m === 'page') {
+                    code = 'FormigaPage pagina = api.CreatePage(new PageOptions\n{\n' +
+                        '    Title = "' + label + '",\n' +
+                        '    Width = ' + Math.max(w, 320) + ',\n' +
+                        '    Height = ' + Math.max(h, 200) + ',\n' +
+                        '    BackgroundColor = FormigaColor.FromHex("' + color + '"),\n' +
+                        '    Outside = false,\n' +
+                        '    Resizable = true\n});';
+                } else if (m === 'text') {
+                    code = 'FormigaText texto = api.CreateText(mainPage, new TextOptions\n{\n' +
+                        '    Text = "' + label + '",\n' +
+                        '    Width = ' + w + ',\n' +
+                        '    Height = ' + h + ',\n' +
+                        '    FontSize = 22,\n' +
+                        '    Bold = true,\n' +
+                        '    FontColor = FormigaColor.FromHex("' + color + '"),\n' +
+                        '    TextAlignment = TextAlignment.Center,\n' +
+                        '    HorizontalAlignment = HorizontalAlignment.' + align + ',\n' +
+                        '    VerticalAlignment = VerticalAlignment.Center\n});';
+                } else if (m === 'input') {
+                    code = 'FormigaInput campo = api.CreateInput(mainPage, new InputOptions\n{\n' +
+                        '    InputType = InputType.Text,\n' +
+                        '    Placeholder = "' + label + '",\n' +
+                        '    Width = ' + w + ',\n' +
+                        '    Height = ' + h + ',\n' +
+                        '    HorizontalAlignment = HorizontalAlignment.' + align + ',\n' +
+                        '    OnValueChanged = valor => Console.WriteLine(valor)\n});';
+                } else if (m === 'slider') {
+                    code = 'FormigaSlider slider = api.CreateSlider(mainPage, new SliderOptions\n{\n' +
+                        '    Label = "' + label + '",\n' +
+                        '    Min = 1,\n' +
+                        '    Max = 10,\n' +
+                        '    Value = 5,\n' +
+                        '    Step = 1,\n' +
+                        '    Width = ' + Math.max(w, 220) + ',\n' +
+                        '    AccentColor = FormigaColor.FromHex("' + color + '"),\n' +
+                        '    HorizontalAlignment = HorizontalAlignment.' + align + ',\n' +
+                        '    OnValueChanged = valor => Console.WriteLine(valor)\n});';
+                } else if (m === 'filepicker') {
+                    code = 'FormigaFilePicker picker = api.CreateFilePicker(mainPage, new FilePickerOptions\n{\n' +
+                        '    Title = "' + label + '",\n' +
+                        '    Width = ' + Math.max(w, 320) + ',\n' +
+                        '    Height = ' + Math.max(h, 112) + ',\n' +
+                        '    AccentColor = FormigaColor.FromHex("' + color + '"),\n' +
+                        '    HorizontalAlignment = HorizontalAlignment.' + align + ',\n' +
+                        '    OnFileSelected = arquivo => Console.WriteLine(arquivo.FileName)\n});';
+                } else if (m === 'animate') {
+                    code = 'FormigaAnimation anim = api.Animate(alvo, new FromToAnimationOptions\n{\n' +
+                        '    Property = AnimationProperty.Opacity,\n' +
+                        '    From = 0.2f,\n' +
+                        '    To = 1.0f,\n' +
+                        '    DurationSeconds = 0.6f,\n' +
+                        '    Easing = AnimationEasing.EaseOutCubic,\n' +
+                        '    Continuous = true,\n' +
+                        '    AutoReverse = true\n});';
+                } else if (m === 'theme') {
+                    code = '// Troca para um tema pronto:\napi.ThemeApp(ThemePreset.MacOsMojaveDark);\n\n' +
+                        '// Ou cria um tema personalizado:\nFormigaTheme tema = FormigaTheme.FromPreset(ThemePreset.MacOsMojaveLight);\n' +
+                        'tema.Name = "' + label + '";\n' +
+                        'tema.AccentColor = FormigaColor.FromHex("' + color + '");\n' +
+                        'api.ThemeApp(tema);';
+                }
+
+                outputEl.textContent = code;
+            }
+
+            [methodEl, labelEl, widthEl, heightEl, colorEl, alignEl].forEach(function (el) {
+                el.addEventListener('input', renderCode);
+                el.addEventListener('change', renderCode);
+            });
+
+            copyBtn.addEventListener('click', function () {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(outputEl.textContent).then(function () {
+                        statusEl.textContent = 'Código copiado!';
+                        setTimeout(function () { statusEl.textContent = ''; }, 2000);
+                    });
+                }
+            });
+
+            renderCode();
+        })();
+    </script>
+</body>
+</html>

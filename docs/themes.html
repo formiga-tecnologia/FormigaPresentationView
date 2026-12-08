@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./css/style.css">
+    <title>Themes &amp; Styles - Formiga Presentation View</title>
+</head>
+<body>
+    <menu class="menu_base">
+        <ul>
+            <li><a href="../index.html">Formiga Presentation View</a></li>
+            <li>Documentation
+                <ol style="visibility: hidden;">
+                    <ul>
+                        <li><a href="./quickStart.html#instalacao">Quick Start</a></li>
+                        <li><a href="./pages.html#create-page">Pages</a></li>
+                        <li><a href="./components.html#button">Components</a></li>
+                        <li><a href="./events.html#on-event">Events &amp; Animations</a></li>
+                        <li><a href="./files.html#open-file">Files &amp; Dialogs</a></li>
+                        <li><a href="./themes.html#theme-app">Themes &amp; Styles</a></li>
+                    </ul>
+                </ol>
+            </li>
+            <li><a href="./team.html#equipe">Team</a></li>
+            <li><a href="./playground.html#simulador">Playground</a></li>
+        </ul>
+    </menu>
+
+    <main class="doc_page">
+        <div class="doc_header">
+            <h1>Themes &amp; Styles</h1>
+            <p>Troque o visual inteiro do seu aplicativo em tempo real ou personalize cores, fontes, sombras e ícones de cada componente.</p>
+        </div>
+
+        <div class="doc_layout">
+            <aside class="doc_topics_nav">
+                <h4>Tópicos desta página</h4>
+                <ul>
+                    <li><a href="#theme-app">ThemeApp (Temas Globais)</a></li>
+                    <li><a href="#theme-view">ThemeView (Estilos Individuais)</a></li>
+                    <li><a href="#cores-estilos">FormigaColor e Tipografia</a></li>
+                    <li><a href="#icones">Ícones Vetoriais Integrados</a></li>
+                </ul>
+            </aside>
+
+            <div class="doc_content">
+                <section id="theme-app" class="doc_topic">
+                    <h2>ThemeApp — Aplicando Temas Globais</h2>
+                    <p>O método <span class="doc_inline_code">ThemeApp</span> muda o tema de todas as janelas e componentes abertos instantaneamente, sem precisar reiniciar o programa.</p>
+
+                    <div class="doc_signature">void ThemeApp(ThemePreset preset)
+void ThemeApp(FormigaTheme theme)</div>
+
+                    <h3>Temas prontos (ThemePreset)</h3>
+                    <table class="doc_table">
+                        <thead>
+                            <tr><th>Preset</th><th>Visual</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><span class="doc_inline_code">ThemePreset.MacOsMojaveLight</span></td><td>Tema claro moderno inspirado no macOS Mojave (padrão).</td></tr>
+                            <tr><td><span class="doc_inline_code">ThemePreset.MacOsMojaveDark</span></td><td>Tema escuro confortável para ambientes com pouca luz.</td></tr>
+                            <tr><td><span class="doc_inline_code">ThemePreset.WindowsVistaAero</span></td><td>Visual clássico com brilho vítreo inspirado no Windows Vista Aero.</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h3>Exemplo: alternando temas ao vivo ou criando um tema próprio</h3>
+                    <pre class="doc_code">// Aplicar um tema pronto
+api.ThemeApp(ThemePreset.WindowsVistaAero);
+api.ThemeApp(ThemePreset.MacOsMojaveDark);
+
+// Criar um tema personalizado a partir de um preset
+FormigaTheme meuTema = FormigaTheme.FromPreset(ThemePreset.MacOsMojaveLight);
+meuTema.Name = "Meu Tema Verde";
+meuTema.AccentColor = FormigaColor.FromHex("#2E7D32");
+meuTema.ButtonBackgroundStart = FormigaColor.FromHex("#388E3C");
+meuTema.ButtonBackgroundEnd = FormigaColor.FromHex("#1B5E20");
+meuTema.ControlCornerRadius = 10f;
+
+api.ThemeApp(meuTema);</pre>
+
+                    <div class="doc_next_links">
+                        <a href="./files.html#write-text">&larr; Files &amp; Dialogs</a>
+                        <a href="#theme-view">Próximo: ThemeView &rarr;</a>
+                    </div>
+                </section>
+
+                <section id="theme-view" class="doc_topic">
+                    <h2>ThemeView — Estilo Personalizado por Componente ou Janela</h2>
+                    <p>Quando você quiser destacar apenas um botão, cartão ou janela sem alterar o resto da aplicação, use <span class="doc_inline_code">ThemeView</span> com um <span class="doc_inline_code">ViewStyle</span>. Qualquer propriedade deixada como <span class="doc_inline_code">null</span> continua herdando o tema global.</p>
+
+                    <div class="doc_signature">void ThemeView(FormigaView view, ViewStyle style)
+void ThemeView(FormigaPage page, ViewStyle style)</div>
+
+                    <h3>Propriedades de ViewStyle</h3>
+                    <ul>
+                        <li>Cores: <span class="doc_inline_code">BackgroundColor</span>, <span class="doc_inline_code">BackgroundGradientEnd</span>, <span class="doc_inline_code">HoverBackgroundColor</span>, <span class="doc_inline_code">PressedBackgroundColor</span>, <span class="doc_inline_code">ForegroundColor</span>, <span class="doc_inline_code">BorderColor</span>, <span class="doc_inline_code">FocusRingColor</span>.</li>
+                        <li>Forma e texto: <span class="doc_inline_code">BorderWidth</span>, <span class="doc_inline_code">CornerRadius</span>, <span class="doc_inline_code">Opacity</span>, <span class="doc_inline_code">FontSize</span>, <span class="doc_inline_code">FontFamily</span>, <span class="doc_inline_code">FontBold</span>, <span class="doc_inline_code">GlossyHighlight</span>.</li>
+                        <li>Sombra: <span class="doc_inline_code">Shadow</span> (<span class="doc_inline_code">new ShadowStyle { OffsetX, OffsetY, BlurRadius, Color }</span>).</li>
+                    </ul>
+
+                    <h3>Exemplo</h3>
+                    <pre class="doc_code">api.ThemeView(botaoConfirmar, new ViewStyle
+{
+    BackgroundColor = FormigaColor.FromHex("#2E7D32"),
+    HoverBackgroundColor = FormigaColor.FromHex("#388E3C"),
+    PressedBackgroundColor = FormigaColor.FromHex("#1B5E20"),
+    ForegroundColor = FormigaColor.White,
+    CornerRadius = 12f,
+    FontBold = true
+});</pre>
+
+                    <div class="doc_next_links">
+                        <a href="#theme-app">&larr; Anterior: ThemeApp</a>
+                        <a href="#cores-estilos">Próximo: FormigaColor &rarr;</a>
+                    </div>
+                </section>
+
+                <section id="cores-estilos" class="doc_topic">
+                    <h2>FormigaColor e Helpers de Cor</h2>
+                    <p>A estrutura <span class="doc_inline_code">FormigaColor</span> representa cores RGBA de forma simples e compatível com o renderizador SkiaSharp.</p>
+
+                    <pre class="doc_code">// Por código hexadecimal (#RRGGBB ou #AARRGGBB)
+FormigaColor azul = FormigaColor.FromHex("#0A84FF");
+
+// Por valores RGB ou RGBA (0 a 255)
+FormigaColor cinzaSuave = new FormigaColor(91, 91, 91, 255);
+
+// Ajustar transparência (alpha)
+FormigaColor azulTranslucido = azul.WithAlpha(128);
+
+// Misturar duas cores (t de 0.0f a 1.0f)
+FormigaColor meioTermo = FormigaColor.Lerp(FormigaColor.White, azul, 0.5f);
+
+// Cores prontas
+var branco = FormigaColor.White;
+var preto = FormigaColor.Black;
+var transparente = FormigaColor.Transparent;</pre>
+
+                    <div class="doc_next_links">
+                        <a href="#theme-view">&larr; Anterior: ThemeView</a>
+                        <a href="#icones">Próximo: Ícones Integrados &rarr;</a>
+                    </div>
+                </section>
+
+                <section id="icones" class="doc_topic">
+                    <h2>Ícones Vetoriais Integrados</h2>
+                    <p>O renderizador do Formiga já inclui <strong>20 ícones vetoriais</strong> nítidos em qualquer resolução, prontos para usar na propriedade <span class="doc_inline_code">Icon</span> de <span class="doc_inline_code">ToolBarItem</span>, <span class="doc_inline_code">MenuOption</span> e <span class="doc_inline_code">ButtonOptions</span>:</p>
+
+                    <table class="doc_table">
+                        <thead>
+                            <tr><th>Categoria</th><th>Nomes aceitos em <span class="doc_inline_code">Icon</span></th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Arquivos</td><td><span class="doc_inline_code">"new"</span>, <span class="doc_inline_code">"open"</span>, <span class="doc_inline_code">"save"</span>, <span class="doc_inline_code">"file"</span>, <span class="doc_inline_code">"upload"</span>, <span class="doc_inline_code">"image"</span></td></tr>
+                            <tr><td>Ações</td><td><span class="doc_inline_code">"copy"</span>, <span class="doc_inline_code">"trash"</span>, <span class="doc_inline_code">"check"</span>, <span class="doc_inline_code">"refresh"</span>, <span class="doc_inline_code">"reset"</span></td></tr>
+                            <tr><td>Visualização</td><td><span class="doc_inline_code">"eye"</span>, <span class="doc_inline_code">"eye-off"</span>, <span class="doc_inline_code">"zoom-in"</span>, <span class="doc_inline_code">"zoom-out"</span></td></tr>
+                            <tr><td>Interface</td><td><span class="doc_inline_code">"controls"</span>, <span class="doc_inline_code">"settings"</span>, <span class="doc_inline_code">"theme"</span>, <span class="doc_inline_code">"info"</span>, <span class="doc_inline_code">"calendar"</span></td></tr>
+                        </tbody>
+                    </table>
+
+                    <div class="doc_next_links">
+                        <a href="#cores-estilos">&larr; Anterior: FormigaColor</a>
+                        <a href="./playground.html#simulador">Experimentar no Playground &rarr;</a>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script src="./js/docs.js"></script>
+</body>
+</html>

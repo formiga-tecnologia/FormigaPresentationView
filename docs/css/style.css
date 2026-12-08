@@ -40,12 +40,50 @@ body{
     margin-left: 4vh;
     list-style: none;
     cursor: pointer;
+    position: relative;
+    padding-bottom: 1.5vh;
+}
+.menu_base a{
+    color: inherit;
+    text-decoration: none;
+}
+.menu_base ul li:hover{
+    color: #2c2c2c;
+}
+.menu_base ul li ol{
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background-color: #FFF;
+    padding: 1.2vh 2vh;
+    margin: 0;
+    min-width: 24vh;
+    border: 1px solid #e4e4e4;
+    z-index: 100;
+}
+.menu_base ul li:hover > ol{
+    visibility: visible !important;
+}
+.menu_base ul li ol ul{
+    padding: 0;
+    margin: 0;
+}
+.menu_base ul li ol li:first-child{
+    margin-left: 0;
 }
 .menu_base ul li ol li{
     float: none;
-    padding: 0;
+    padding: 0.7vh 0;
     margin-left: 0;
-    text-align: center;
+    text-align: left;
+    white-space: nowrap;
+}
+.menu_base ul li ol li a{
+    display: block;
+    color: #858585;
+}
+.menu_base ul li ol li a:hover{
+    color: #2c2c2c;
 }
 
 button{
@@ -54,6 +92,7 @@ button{
     color: white;
     border: none;
     border-radius: 1vh;
+    cursor: pointer;
 }
 
 button:active{
@@ -90,4 +129,200 @@ hr{
 }
 .Divide_class article h3{
     color: #2c2c2c;
+}
+.Divide_class article a{
+    color: #5b5b5b;
+    font-size: 0.9em;
+}
+
+/* Adicoes pontuais para paginas de documentacao e topicos via ancora (#) */
+.doc_page{
+    max-width: 1080px;
+    margin: 5vh auto 8vh auto;
+    padding: 0 2vh;
+    color: #5b5b5b;
+}
+.doc_header{
+    margin-bottom: 3vh;
+}
+.doc_header h1{
+    font-weight: lighter;
+    color: #5b5b5b;
+    margin-bottom: 0.8vh;
+}
+.doc_header p{
+    color: #858585;
+    margin-top: 0;
+}
+.doc_layout{
+    display: flex;
+    gap: 3vh;
+    align-items: flex-start;
+}
+.doc_topics_nav{
+    width: 240px;
+    flex-shrink: 0;
+    background-color: #FFF;
+    border: 1px solid #e4e4e4;
+    padding: 2vh;
+}
+.doc_topics_nav h4{
+    margin: 0 0 1.4vh 0;
+    color: #2c2c2c;
+    font-size: 0.95em;
+}
+.doc_topics_nav ul{
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.doc_topics_nav li{
+    margin-bottom: 0.8vh;
+}
+.doc_topics_nav a{
+    display: block;
+    padding: 0.8vh 1vh;
+    color: #858585;
+    text-decoration: none;
+    border-radius: 0.6vh;
+    font-size: 0.92em;
+}
+.doc_topics_nav a:hover,
+.doc_topics_nav a.active_topic{
+    background-color: #f4f4f4;
+    color: #2c2c2c;
+}
+.doc_content{
+    flex: 1;
+    min-width: 0;
+}
+.doc_topic{
+    display: none;
+    background-color: #FFF;
+    border: 1px solid #e4e4e4;
+    padding: 3.2vh 3.6vh;
+    scroll-margin-top: 24vh;
+}
+.doc_topic:target{
+    display: block;
+}
+.doc_topic h2{
+    margin-top: 0;
+    font-weight: lighter;
+    color: #2c2c2c;
+    border-bottom: 1px solid #ececec;
+    padding-bottom: 1.2vh;
+}
+.doc_topic h3{
+    color: #2c2c2c;
+    margin-top: 2.6vh;
+    margin-bottom: 1vh;
+    font-size: 1.05em;
+}
+.doc_topic p,
+.doc_topic li{
+    line-height: 1.6;
+}
+.doc_topic a{
+    color: #2c2c2c;
+}
+.doc_signature{
+    background-color: #f4f4f4;
+    border-left: 3px solid #858585;
+    padding: 1.2vh 1.6vh;
+    margin: 1.4vh 0;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.9em;
+    color: #2c2c2c;
+    overflow-x: auto;
+}
+.doc_code{
+    background-color: #f4f4f4;
+    border: 1px solid #e4e4e4;
+    padding: 1.6vh 2vh;
+    overflow-x: auto;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.88em;
+    color: #2c2c2c;
+    line-height: 1.5;
+}
+.doc_table{
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.6vh 0;
+    font-size: 0.92em;
+}
+.doc_table th,
+.doc_table td{
+    border: 1px solid #e4e4e4;
+    padding: 1vh 1.2vh;
+    text-align: left;
+    vertical-align: top;
+}
+.doc_table th{
+    background-color: #f4f4f4;
+    color: #2c2c2c;
+}
+.doc_tip{
+    background-color: #f4f4f4;
+    border: 1px solid #e4e4e4;
+    padding: 1.4vh 1.8vh;
+    margin: 1.8vh 0;
+    font-size: 0.93em;
+}
+.doc_inline_code{
+    background-color: #f4f4f4;
+    padding: 0.15vh 0.5vh;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.9em;
+    color: #2c2c2c;
+}
+.playground_form{
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.6vh;
+    margin: 2vh 0;
+}
+.playground_field{
+    display: flex;
+    flex-direction: column;
+    gap: 0.5vh;
+}
+.playground_field label{
+    font-size: 0.9em;
+    color: #2c2c2c;
+}
+.playground_field input,
+.playground_field select{
+    padding: 0.9vh 1vh;
+    border: 1px solid #d4d4d4;
+    background-color: #FFF;
+    color: #2c2c2c;
+    font-size: 0.92em;
+}
+.playground_actions{
+    display: flex;
+    gap: 1.2vh;
+    align-items: center;
+    margin: 1.6vh 0;
+}
+.doc_next_links{
+    display: flex;
+    justify-content: space-between;
+    margin-top: 3vh;
+    padding-top: 1.6vh;
+    border-top: 1px solid #ececec;
+    font-size: 0.92em;
+}
+@media (max-width: 820px){
+    .doc_layout{
+        flex-direction: column;
+    }
+    .doc_topics_nav{
+        width: auto;
+        align-self: stretch;
+    }
+    .playground_form{
+        grid-template-columns: 1fr;
+    }
 }

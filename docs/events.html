@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./css/style.css">
+    <title>Events &amp; Animations - Formiga Presentation View</title>
+</head>
+<body>
+    <menu class="menu_base">
+        <ul>
+            <li><a href="../index.html">Formiga Presentation View</a></li>
+            <li>Documentation
+                <ol style="visibility: hidden;">
+                    <ul>
+                        <li><a href="./quickStart.html#instalacao">Quick Start</a></li>
+                        <li><a href="./pages.html#create-page">Pages</a></li>
+                        <li><a href="./components.html#button">Components</a></li>
+                        <li><a href="./events.html#on-event">Events &amp; Animations</a></li>
+                        <li><a href="./files.html#open-file">Files &amp; Dialogs</a></li>
+                        <li><a href="./themes.html#theme-app">Themes &amp; Styles</a></li>
+                    </ul>
+                </ol>
+            </li>
+            <li><a href="./team.html#equipe">Team</a></li>
+            <li><a href="./playground.html#simulador">Playground</a></li>
+        </ul>
+    </menu>
+
+    <main class="doc_page">
+        <div class="doc_header">
+            <h1>Events &amp; Animations</h1>
+            <p>Como responder às ações do usuário (cliques, teclado, botão direito, arquivos arrastados) e animar componentes de forma suave.</p>
+        </div>
+
+        <div class="doc_layout">
+            <aside class="doc_topics_nav">
+                <h4>Tópicos desta página</h4>
+                <ul>
+                    <li><a href="#on-event">OnEvent e ViewEventType</a></li>
+                    <li><a href="#right-click">OnRightClick &amp; Menu Dinâmico</a></li>
+                    <li><a href="#file-drop">OnFileDrop (Arrastar Arquivos)</a></li>
+                    <li><a href="#animacoes">Animate, AnimateOnEvent e Stop</a></li>
+                    <li><a href="#opacidade">SetOpacity e Transformações</a></li>
+                </ul>
+            </aside>
+
+            <div class="doc_content">
+                <section id="on-event" class="doc_topic">
+                    <h2>OnEvent — Respondendo a Interações</h2>
+                    <p>O método <span class="doc_inline_code">OnEvent</span> liga qualquer ação sua a um evento de um componente. Ele retorna um <span class="doc_inline_code">Guid</span> caso você queira cancelar a inscrição depois, e o próprio framework limpa eventos automaticamente quando o componente ou janela é fechado.</p>
+
+                    <div class="doc_signature">Guid OnEvent(FormigaView view, ViewEventType eventType, Action&lt;ViewEventArgs&gt; handler)</div>
+
+                    <h3>Todos os eventos disponíveis em ViewEventType</h3>
+                    <table class="doc_table">
+                        <thead>
+                            <tr><th>Evento</th><th>Quando é disparado</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><span class="doc_inline_code">OnClick</span> / <span class="doc_inline_code">OnRightClick</span></td><td>Ao clicar com o botão esquerdo ou direito sobre o componente.</td></tr>
+                            <tr><td><span class="doc_inline_code">OnHover</span> / <span class="doc_inline_code">OnHoverExit</span></td><td>Quando o mouse entra ou sai da área do componente.</td></tr>
+                            <tr><td><span class="doc_inline_code">OnFocus</span> / <span class="doc_inline_code">OnBlur</span></td><td>Quando o componente ganha ou perde foco (clique ou tecla <span class="doc_inline_code">Tab</span>).</td></tr>
+                            <tr><td><span class="doc_inline_code">OnKeyDown</span></td><td>Ao pressionar uma tecla enquanto o componente está em foco (<span class="doc_inline_code">args.KeyCode</span>).</td></tr>
+                            <tr><td><span class="doc_inline_code">OnValueChanged</span></td><td>Quando o valor de um input, checkbox, slider ou lista é alterado.</td></tr>
+                            <tr><td><span class="doc_inline_code">OnResize</span> / <span class="doc_inline_code">OnClose</span></td><td>Quando o tamanho muda ou o elemento/janela é encerrado.</td></tr>
+                            <tr><td><span class="doc_inline_code">OnDragStart</span>, <span class="doc_inline_code">OnDragOver</span>, <span class="doc_inline_code">OnDrop</span>, <span class="doc_inline_code">OnDragEnd</span></td><td>Ciclo completo de arrastar e soltar componentes internos.</td></tr>
+                            <tr><td><span class="doc_inline_code">OnFileDragOver</span> / <span class="doc_inline_code">OnFileDrop</span></td><td>Quando o usuário arrasta ou solta arquivos do computador sobre o componente.</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h3>Exemplo</h3>
+                    <pre class="doc_code">Guid subId = api.OnEvent(botao, ViewEventType.OnHover, args =&gt;
+{
+    legenda.Text = $"Mouse em ({args.PointerPosition.X:0}, {args.PointerPosition.Y:0})";
+});
+
+api.OnEvent(botao, ViewEventType.OnHoverExit, _ =&gt;
+{
+    legenda.Text = "Passe o mouse sobre o botão";
+});
+
+// Para cancelar manualmente um evento específico:
+// api.Application.EventManager.Unsubscribe(subId);</pre>
+
+                    <div class="doc_next_links">
+                        <a href="./components.html#delete-update">&larr; Components</a>
+                        <a href="#right-click">Próximo: OnRightClick &rarr;</a>
+                    </div>
+                </section>
+
+                <section id="right-click" class="doc_topic">
+                    <h2>OnRightClick e OnRightClickMenu</h2>
+                    <p>Permitem responder ao clique com o botão direito do mouse em um componente específico, inclusive montando menus de contexto diferentes conforme o estado atual da tela.</p>
+
+                    <div class="doc_signature">Guid OnRightClick(FormigaView view, Action&lt;ViewEventArgs&gt; handler)
+Guid OnRightClickMenu(FormigaView view, Func&lt;ViewEventArgs, ContextMenuOptions&gt; menuFactory)</div>
+
+                    <h3>Exemplo com OnRightClickMenu (menu dinâmico)</h3>
+                    <pre class="doc_code">api.OnRightClickMenu(painel, args =&gt; new ContextMenuOptions
+{
+    Items = new List&lt;MenuOption&gt;
+    {
+        new MenuOption
+        {
+            Text = painel.IsVisible ? "Ocultar painel" : "Mostrar painel",
+            Icon = "eye-off",
+            OnClick = () =&gt; painel.IsVisible = !painel.IsVisible
+        },
+        new MenuOption
+        {
+            Text = "Restaurar opacidade",
+            Icon = "reset",
+            OnClick = () =&gt; api.SetOpacity(painel, 1f)
+        }
+    }
+});</pre>
+
+                    <h3>Exemplo com OnRightClick + args.ShowContextMenu</h3>
+                    <pre class="doc_code">api.OnRightClick(botao, args =&gt;
+{
+    args.ShowContextMenu(new[]
+    {
+        new MenuOption { Text = "Renomear", OnClick = () =&gt; botao.Text = "Renomeado!" },
+        new MenuOption { Text = "Excluir", Icon = "trash", OnClick = () =&gt; api.DeleteView(botao) }
+    });
+});</pre>
+
+                    <div class="doc_next_links">
+                        <a href="#on-event">&larr; Anterior: OnEvent</a>
+                        <a href="#file-drop">Próximo: OnFileDrop &rarr;</a>
+                    </div>
+                </section>
+
+                <section id="file-drop" class="doc_topic">
+                    <h2>OnFileDrop — Recebendo Arquivos Arrastados do Computador</h2>
+                    <p>Você pode aceitar arquivos arrastados do explorador de arquivos do Windows, Linux ou macOS tanto na <strong>janela inteira</strong> quanto em um <strong>componente específico</strong> (como um painel ou editor de texto).</p>
+
+                    <div class="doc_signature">void OnFileDrop(FormigaPage page, Action&lt;FileDropEventArgs&gt; handler)
+Guid OnFileDrop(FormigaView view, Action&lt;ViewEventArgs&gt; handler, IEnumerable&lt;string&gt;? acceptedExtensions = null)</div>
+
+                    <h3>Exemplo na janela e em um componente</h3>
+                    <pre class="doc_code">// 1) Qualquer lugar da janela
+api.OnFileDrop(mainPage, args =&gt;
+{
+    foreach (FormigaFileInfo arquivo in args.Files)
+    {
+        Console.WriteLine($"Recebido na janela: {arquivo.FileName} ({arquivo.FormattedSize})");
+    }
+});
+
+// 2) Apenas sobre um RichBox aceitando .txt e .md
+api.OnFileDrop(editor, args =&gt;
+{
+    if (args.DroppedFiles.Count &gt; 0)
+    {
+        editor.Text = args.DroppedFiles[0].ReadAllText();
+    }
+}, acceptedExtensions: new[] { ".txt", ".md" });</pre>
+
+                    <div class="doc_next_links">
+                        <a href="#right-click">&larr; Anterior: OnRightClick</a>
+                        <a href="#animacoes">Próximo: Animações &rarr;</a>
+                    </div>
+                </section>
+
+                <section id="animacoes" class="doc_topic">
+                    <h2>Animate, AnimateOnEvent, StopAnimation e StopAnimations</h2>
+                    <p>O motor de animações "from &rarr; to" anima propriedades visuais de um componente (uma única vez, em loop ou com vai-e-volta automático) sem travar a interface.</p>
+
+                    <div class="doc_signature">FormigaAnimation Animate(FormigaView target, FromToAnimationOptions options)
+FormigaAnimation Animate(FromToAnimationOptions options)
+Guid AnimateOnEvent(FormigaView target, ViewEventType triggerEvent, FromToAnimationOptions options, FormigaView? eventSource = null)
+bool StopAnimation(FormigaAnimation animation)
+int StopAnimations(FormigaView view, AnimationProperty? property = null)</div>
+
+                    <h3>Propriedades animáveis (AnimationProperty)</h3>
+                    <p><span class="doc_inline_code">X</span>, <span class="doc_inline_code">Y</span>, <span class="doc_inline_code">Width</span>, <span class="doc_inline_code">Height</span>, <span class="doc_inline_code">Opacity</span>, <span class="doc_inline_code">Scale</span>, <span class="doc_inline_code">Rotation</span>, <span class="doc_inline_code">OffsetX</span>, <span class="doc_inline_code">OffsetY</span> e <span class="doc_inline_code">Custom</span> (usando <span class="doc_inline_code">OnUpdate</span>).</p>
+
+                    <h3>Curvas de aceleração (AnimationEasing)</h3>
+                    <p><span class="doc_inline_code">Linear</span>, <span class="doc_inline_code">EaseInQuad</span>, <span class="doc_inline_code">EaseOutQuad</span>, <span class="doc_inline_code">EaseInOutQuad</span>, <span class="doc_inline_code">EaseInCubic</span>, <span class="doc_inline_code">EaseOutCubic</span>, <span class="doc_inline_code">EaseInOutCubic</span>, <span class="doc_inline_code">EaseInOutSine</span> e <span class="doc_inline_code">BounceOut</span>.</p>
+
+                    <h3>Opções de FromToAnimationOptions</h3>
+                    <table class="doc_table">
+                        <thead>
+                            <tr><th>Propriedade</th><th>Padrão</th><th>Descrição</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><span class="doc_inline_code">Property</span></td><td><span class="doc_inline_code">Opacity</span></td><td>Qual propriedade será animada.</td></tr>
+                            <tr><td><span class="doc_inline_code">From</span> / <span class="doc_inline_code">To</span></td><td><span class="doc_inline_code">0f</span> / <span class="doc_inline_code">1f</span></td><td>Valor inicial e valor final da animação.</td></tr>
+                            <tr><td><span class="doc_inline_code">DurationSeconds</span> / <span class="doc_inline_code">DelaySeconds</span></td><td><span class="doc_inline_code">0.35f</span> / <span class="doc_inline_code">0f</span></td><td>Duração e atraso inicial em segundos.</td></tr>
+                            <tr><td><span class="doc_inline_code">Easing</span></td><td><span class="doc_inline_code">EaseOutCubic</span></td><td>Suavização do movimento.</td></tr>
+                            <tr><td><span class="doc_inline_code">Continuous</span> / <span class="doc_inline_code">RepeatCount</span> / <span class="doc_inline_code">AutoReverse</span></td><td><span class="doc_inline_code">false</span> / <span class="doc_inline_code">1</span> / <span class="doc_inline_code">false</span></td><td>Permite repetir infinitamente ou ir e voltar suavemente.</td></tr>
+                            <tr><td><span class="doc_inline_code">OnUpdate</span> / <span class="doc_inline_code">OnComplete</span></td><td><span class="doc_inline_code">null</span></td><td>Callbacks chamados a cada quadro e ao concluir.</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h3>Exemplo prático</h3>
+                    <pre class="doc_code">// 1) Animação contínua de pulso (vai e volta)
+FormigaAnimation pulso = api.Animate(selo, new FromToAnimationOptions
+{
+    Property = AnimationProperty.Scale,
+    From = 0.95f,
+    To = 1.06f,
+    DurationSeconds = 0.9f,
+    Easing = AnimationEasing.EaseInOutSine,
+    Continuous = true,
+    AutoReverse = true
+});
+
+// 2) Animação disparada automaticamente ao passar o mouse
+api.AnimateOnEvent(botao, ViewEventType.OnHover, new FromToAnimationOptions
+{
+    Property = AnimationProperty.OffsetY,
+    From = 0f,
+    To = -4f,
+    DurationSeconds = 0.18f,
+    Easing = AnimationEasing.EaseOutQuad
+});
+
+// Controles da animação:
+// pulso.Pause(); pulso.Resume(); pulso.Restart();
+// api.StopAnimation(pulso);
+// api.StopAnimations(botao);</pre>
+
+                    <div class="doc_next_links">
+                        <a href="#file-drop">&larr; Anterior: OnFileDrop</a>
+                        <a href="#opacidade">Próximo: SetOpacity e Transformações &rarr;</a>
+                    </div>
+                </section>
+
+                <section id="opacidade" class="doc_topic">
+                    <h2>SetOpacity e Transformações Visuais</h2>
+                    <p>Altere transparência, escala, rotação ou deslocamento visual de qualquer componente em tempo de execução.</p>
+
+                    <div class="doc_signature">api.SetOpacity(FormigaView view, float opacity); // 0.0f (invisível) até 1.0f (opaco)</div>
+
+                    <h3>Exemplo</h3>
+                    <pre class="doc_code">// Deixa o cartão semi-transparente
+api.SetOpacity(card, 0.7f);
+
+// Outras transformações diretas em qualquer FormigaView:
+imagem.Scale = 1.15f;
+imagem.RotationDegrees = 12f;
+imagem.RenderOffsetX = 4f;
+imagem.RenderOffsetY = -4f;</pre>
+
+                    <div class="doc_next_links">
+                        <a href="#animacoes">&larr; Anterior: Animações</a>
+                        <a href="./files.html#open-file">Ir para Files &amp; Dialogs &rarr;</a>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script src="./js/docs.js"></script>
+</body>
+</html>

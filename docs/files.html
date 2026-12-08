@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./css/style.css">
+    <title>Files &amp; Dialogs - Formiga Presentation View</title>
+</head>
+<body>
+    <menu class="menu_base">
+        <ul>
+            <li><a href="../index.html">Formiga Presentation View</a></li>
+            <li>Documentation
+                <ol style="visibility: hidden;">
+                    <ul>
+                        <li><a href="./quickStart.html#instalacao">Quick Start</a></li>
+                        <li><a href="./pages.html#create-page">Pages</a></li>
+                        <li><a href="./components.html#button">Components</a></li>
+                        <li><a href="./events.html#on-event">Events &amp; Animations</a></li>
+                        <li><a href="./files.html#open-file">Files &amp; Dialogs</a></li>
+                        <li><a href="./themes.html#theme-app">Themes &amp; Styles</a></li>
+                    </ul>
+                </ol>
+            </li>
+            <li><a href="./team.html#equipe">Team</a></li>
+            <li><a href="./playground.html#simulador">Playground</a></li>
+        </ul>
+    </menu>
+
+    <main class="doc_page">
+        <div class="doc_header">
+            <h1>Files &amp; Dialogs</h1>
+            <p>Abra janelas nativas do sistema operacional para abrir e salvar arquivos ou exporte textos e bytes diretamente para o disco.</p>
+        </div>
+
+        <div class="doc_layout">
+            <aside class="doc_topics_nav">
+                <h4>Tópicos desta página</h4>
+                <ul>
+                    <li><a href="#open-file">OpenFileDialog</a></li>
+                    <li><a href="#save-file">SaveFileDialog</a></li>
+                    <li><a href="#export-text">ExportTextFile</a></li>
+                    <li><a href="#export-bytes">ExportBytesFile</a></li>
+                    <li><a href="#write-text">WriteTextFile</a></li>
+                </ul>
+            </aside>
+
+            <div class="doc_content">
+                <section id="open-file" class="doc_topic">
+                    <h2>OpenFileDialog — Abrir Arquivos do Computador</h2>
+                    <p>Abre a janela nativa "Abrir Arquivo" do Windows, Linux ou macOS sem bloquear o aplicativo. Quando o usuário escolhe um ou mais arquivos (ou cancela), o callback <span class="doc_inline_code">onResult</span> é chamado na thread principal.</p>
+
+                    <div class="doc_signature">void OpenFileDialog(FormigaPage? ownerPage, OpenFileDialogOptions? options, Action&lt;FileDialogResult&gt; onResult)</div>
+
+                    <h3>Opções de OpenFileDialogOptions</h3>
+                    <table class="doc_table">
+                        <thead>
+                            <tr><th>Propriedade</th><th>Descrição</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><span class="doc_inline_code">DefaultDirectory</span></td><td>Pasta inicial sugerida ao usuário (opcional).</td></tr>
+                            <tr><td><span class="doc_inline_code">AllowMultiple</span></td><td>Permite selecionar vários arquivos ao mesmo tempo (padrão: <span class="doc_inline_code">false</span>).</td></tr>
+                            <tr><td><span class="doc_inline_code">Filters</span></td><td>Lista de <span class="doc_inline_code">FileDialogFilter(nome, padrao)</span>, ex.: <span class="doc_inline_code">new FileDialogFilter("Textos", "txt;md")</span>.</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h3>Lendo o resultado (FileDialogResult e FormigaFileInfo)</h3>
+                    <pre class="doc_code">api.OpenFileDialog(mainPage, new OpenFileDialogOptions
+{
+    AllowMultiple = false,
+    Filters = new List&lt;FileDialogFilter&gt;
+    {
+        new FileDialogFilter("Arquivos de Texto", "txt;md;csv"),
+        new FileDialogFilter("Todos os arquivos", "*")
+    }
+}, resultado =&gt;
+{
+    if (resultado.Success &amp;&amp; resultado.FirstFile is not null)
+    {
+        FormigaFileInfo arquivo = resultado.FirstFile;
+        string texto = arquivo.ReadAllText();
+        Console.WriteLine($"{arquivo.FileName} - {arquivo.FormattedSize}");
+    }
+});</pre>
+
+                    <div class="doc_next_links">
+                        <a href="./events.html#opacidade">&larr; Events &amp; Animations</a>
+                        <a href="#save-file">Próximo: SaveFileDialog &rarr;</a>
+                    </div>
+                </section>
+
+                <section id="save-file" class="doc_topic">
+                    <h2>SaveFileDialog — Escolher Onde Salvar um Arquivo</h2>
+                    <p>Abre a janela nativa "Salvar Como" para o usuário escolher a pasta e o nome do arquivo, retornando o caminho escolhido para você gravar como desejar.</p>
+
+                    <div class="doc_signature">void SaveFileDialog(FormigaPage? ownerPage, SaveFileDialogOptions? options, Action&lt;FileDialogResult&gt; onResult)</div>
+
+                    <h3>Opções de SaveFileDialogOptions</h3>
+                    <ul>
+                        <li><span class="doc_inline_code">DefaultDirectory</span>: pasta inicial sugerida.</li>
+                        <li><span class="doc_inline_code">DefaultFileName</span>: nome sugerido (padrão: <span class="doc_inline_code">"documento.txt"</span>).</li>
+                        <li><span class="doc_inline_code">DefaultExtension</span>: extensão garantida automaticamente se o usuário não digitar (padrão: <span class="doc_inline_code">".txt"</span>).</li>
+                        <li><span class="doc_inline_code">Filters</span>: filtros de extensão exibidos no seletor.</li>
+                    </ul>
+
+                    <h3>Exemplo</h3>
+                    <pre class="doc_code">api.SaveFileDialog(mainPage, new SaveFileDialogOptions
+{
+    DefaultFileName = "relatorio.txt",
+    DefaultExtension = ".txt"
+}, resultado =&gt;
+{
+    if (resultado.Success &amp;&amp; resultado.FirstPath is not null)
+    {
+        Console.WriteLine($"Usuário escolheu salvar em: {resultado.FirstPath}");
+    }
+});</pre>
+
+                    <div class="doc_next_links">
+                        <a href="#open-file">&larr; Anterior: OpenFileDialog</a>
+                        <a href="#export-text">Próximo: ExportTextFile &rarr;</a>
+                    </div>
+                </section>
+
+                <section id="export-text" class="doc_topic">
+                    <h2>ExportTextFile — Salvar Texto com Um Comando</h2>
+                    <p>Combina a janela "Salvar Como" e a gravação do texto em disco em uma única chamada, informando no final se deu certo, quantos bytes foram gravados ou se o usuário cancelou.</p>
+
+                    <div class="doc_signature">void ExportTextFile(
+    FormigaPage? ownerPage,
+    string content,
+    SaveFileDialogOptions? options = null,
+    Action&lt;FileExportResult&gt;? onCompleted = null,
+    Encoding? encoding = null)</div>
+
+                    <h3>Exemplo</h3>
+                    <pre class="doc_code">api.ExportTextFile(
+    mainPage,
+    content: editor.Text,
+    options: new SaveFileDialogOptions
+    {
+        DefaultFileName = "minhas-notas.txt",
+        DefaultExtension = ".txt"
+    },
+    onCompleted: res =&gt;
+    {
+        if (res.Success)
+            status.Text = $"Salvo em {res.FilePath} ({res.BytesWritten} bytes)";
+        else if (res.Cancelled)
+            status.Text = "Exportação cancelada.";
+        else
+            status.Text = $"Erro: {res.ErrorMessage}";
+    });</pre>
+
+                    <div class="doc_next_links">
+                        <a href="#save-file">&larr; Anterior: SaveFileDialog</a>
+                        <a href="#export-bytes">Próximo: ExportBytesFile &rarr;</a>
+                    </div>
+                </section>
+
+                <section id="export-bytes" class="doc_topic">
+                    <h2>ExportBytesFile — Exportar Arquivos Binários</h2>
+                    <p>Funciona da mesma forma que <span class="doc_inline_code">ExportTextFile</span>, mas grava um array de bytes (<span class="doc_inline_code">byte[]</span>) — ideal para imagens, PDFs ou arquivos compactados.</p>
+
+                    <div class="doc_signature">void ExportBytesFile(
+    FormigaPage? ownerPage,
+    byte[] data,
+    SaveFileDialogOptions? options = null,
+    Action&lt;FileExportResult&gt;? onCompleted = null)</div>
+
+                    <h3>Exemplo</h3>
+                    <pre class="doc_code">byte[] dadosBinarios = File.ReadAllBytes("app/Assets/formiga_badge.png");
+
+api.ExportBytesFile(mainPage, dadosBinarios, new SaveFileDialogOptions
+{
+    DefaultFileName = "copia_badge.png",
+    DefaultExtension = ".png",
+    Filters = new List&lt;FileDialogFilter&gt;
+    {
+        new FileDialogFilter("Imagem PNG", "png")
+    }
+}, res =&gt;
+{
+    if (res.Success)
+        Console.WriteLine($"Arquivo salvo em: {res.FilePath}");
+});</pre>
+
+                    <div class="doc_next_links">
+                        <a href="#export-text">&larr; Anterior: ExportTextFile</a>
+                        <a href="#write-text">Próximo: WriteTextFile &rarr;</a>
+                    </div>
+                </section>
+
+                <section id="write-text" class="doc_topic">
+                    <h2>WriteTextFile — Gravação Direta sem Abrir Diálogo</h2>
+                    <p>Quando você já sabe o caminho de destino (por exemplo, para salvar novamente o arquivo já aberto), use <span class="doc_inline_code">WriteTextFile</span> para gravar direto no disco garantindo a extensão padrão e criando pastas se necessário.</p>
+
+                    <div class="doc_signature">FileExportResult WriteTextFile(
+    string filePath,
+    string content,
+    string? defaultExtension = ".txt",
+    Encoding? encoding = null)</div>
+
+                    <h3>Exemplo</h3>
+                    <pre class="doc_code">FileExportResult res = api.WriteTextFile("saida/log_sessao", "Sessão concluída com sucesso.", ".txt");
+if (res.Success)
+{
+    Console.WriteLine($"Gravado em {res.FilePath} ({res.BytesWritten} bytes)");
+}</pre>
+
+                    <div class="doc_next_links">
+                        <a href="#export-bytes">&larr; Anterior: ExportBytesFile</a>
+                        <a href="./themes.html#theme-app">Ir para Themes &amp; Styles &rarr;</a>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script src="./js/docs.js"></script>
+</body>
+</html>

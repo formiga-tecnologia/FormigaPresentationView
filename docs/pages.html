@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./css/style.css">
+    <title>Pages e Janelas - Formiga Presentation View</title>
+</head>
+<body>
+    <menu class="menu_base">
+        <ul>
+            <li><a href="../index.html">Formiga Presentation View</a></li>
+            <li>Documentation
+                <ol style="visibility: hidden;">
+                    <ul>
+                        <li><a href="./quickStart.html#instalacao">Quick Start</a></li>
+                        <li><a href="./pages.html#create-page">Pages</a></li>
+                        <li><a href="./components.html#button">Components</a></li>
+                        <li><a href="./events.html#on-event">Events &amp; Animations</a></li>
+                        <li><a href="./files.html#open-file">Files &amp; Dialogs</a></li>
+                        <li><a href="./themes.html#theme-app">Themes &amp; Styles</a></li>
+                    </ul>
+                </ol>
+            </li>
+            <li><a href="./team.html#equipe">Team</a></li>
+            <li><a href="./playground.html#simulador">Playground</a></li>
+        </ul>
+    </menu>
+
+    <main class="doc_page">
+        <div class="doc_header">
+            <h1>Pages, Janelas e Layout</h1>
+            <p>Aprenda a criar janelas principais, janelas secundárias internas ou independentes, barras personalizadas, layouts responsivos e o Modo Desenvolvimento.</p>
+        </div>
+
+        <div class="doc_layout">
+            <aside class="doc_topics_nav">
+                <h4>Tópicos desta página</h4>
+                <ul>
+                    <li><a href="#create-page">CreatePage (Criar Janelas)</a></li>
+                    <li><a href="#delete-page">DeletePage e FormigaPage</a></li>
+                    <li><a href="#janelas-internas">Internas vs. Externas</a></li>
+                    <li><a href="#hide-standart-menu">HideStandartMenu</a></li>
+                    <li><a href="#layout-responsivo">Layout Responsivo</a></li>
+                    <li><a href="#dev-mode">Modo Desenvolvimento</a></li>
+                </ul>
+            </aside>
+
+            <div class="doc_content">
+                <section id="create-page" class="doc_topic">
+                    <h2>CreatePage — Criando Janelas</h2>
+                    <p>O método <span class="doc_inline_code">CreatePage</span> cria uma nova janela. A primeira chamada sempre cria a <strong>janela principal</strong> do aplicativo; chamadas seguintes criam <strong>janelas secundárias</strong> vinculadas a uma janela pai.</p>
+
+                    <h3>Assinaturas</h3>
+                    <div class="doc_signature">FormigaPage CreatePage(PageOptions options)
+
+FormigaPage CreatePage(
+    string title,
+    int width = 800,
+    int height = 540,
+    WindowDisplayMode displayMode = WindowDisplayMode.Normal,
+    FormigaColor? backgroundColor = null,
+    bool outside = false,
+    FormigaPage? parent = null,
+    bool resize = true)</div>
+
+                    <h3>Opções disponíveis em PageOptions</h3>
+                    <table class="doc_table">
+                        <thead>
+                            <tr>
+                                <th>Propriedade</th>
+                                <th>Padrão</th>
+                                <th>Descrição</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="doc_inline_code">Title</span></td>
+                                <td><span class="doc_inline_code">"Formiga Window"</span></td>
+                                <td>Texto exibido na barra de título da janela.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="doc_inline_code">Width</span> / <span class="doc_inline_code">Height</span></td>
+                                <td><span class="doc_inline_code">800</span> / <span class="doc_inline_code">540</span></td>
+                                <td>Largura e altura iniciais em pixels lógicos.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="doc_inline_code">X</span> / <span class="doc_inline_code">Y</span></td>
+                                <td><span class="doc_inline_code">null</span></td>
+                                <td>Posição inicial opcional. Quando nula, centraliza automaticamente.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="doc_inline_code">DisplayMode</span></td>
+                                <td><span class="doc_inline_code">Normal</span></td>
+                                <td>Estado inicial: <span class="doc_inline_code">Normal</span>, <span class="doc_inline_code">Maximized</span> ou <span class="doc_inline_code">Minimized</span>.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="doc_inline_code">BackgroundColor</span></td>
+                                <td><span class="doc_inline_code">null</span></td>
+                                <td>Cor de fundo própria (se nula, usa a cor do tema global).</td>
+                            </tr>
+                            <tr>
+                                <td><span class="doc_inline_code">Outside</span></td>
+                                <td><span class="doc_inline_code">false</span></td>
+                                <td><span class="doc_inline_code">false</span> abre dentro da janela pai; <span class="doc_inline_code">true</span> abre como janela nativa solta.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="doc_inline_code">Resizable</span> / <span class="doc_inline_code">Resize</span></td>
+                                <td><span class="doc_inline_code">true</span></td>
+                                <td>Define se o usuário pode redimensionar a janela pelas bordas.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="doc_inline_code">MinWidth</span> / <span class="doc_inline_code">MinHeight</span></td>
+                                <td><span class="doc_inline_code">220</span> / <span class="doc_inline_code">140</span></td>
+                                <td>Tamanho mínimo permitido ao redimensionar.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="doc_inline_code">DimParentBackdrop</span></td>
+                                <td><span class="doc_inline_code">true</span></td>
+                                <td>Escurece suavemente o fundo da janela pai enquanto a janela interna estiver aberta.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="doc_inline_code">Parent</span></td>
+                                <td><span class="doc_inline_code">null</span></td>
+                                <td>Janela pai (se nula e já houver janela principal, conecta-se automaticamente a ela).</td>
+                            </tr>
+                            <tr>
+                                <td><span class="doc_inline_code">HideStandartMenu</span></td>
+                                <td><span class="doc_inline_code">null</span></td>
+                                <td>Oculta a barra padrão do SO nesta janela específica (se nula, herda a configuração global).</td>
+                            </tr>
+                            <tr>
+                                <td><span class="doc_inline_code">Style</span></td>
+                                <td><span class="doc_inline_code">null</span></td>
+                                <td>Permite aplicar um <span class="doc_inline_code">ViewStyle</span> personalizado direto na página.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3>Exemplo prático</h3>
+                    <pre class="doc_code">// Criando usando PageOptions (recomendado)
+FormigaPage mainPage = api.CreatePage(new PageOptions
+{
+    Title = "Minha Aplicação",
+    Width = 960,
+    Height = 640,
+    MinWidth = 640,
+    MinHeight = 420,
+    DisplayMode = WindowDisplayMode.Normal
+});
+
+// Sobrecarga rápida
+FormigaPage ajuda = api.CreatePage(
+    title: "Ajuda",
+    width: 380,
+    height: 240,
+    outside: false,
+    parent: mainPage);</pre>
+
+                    <div class="doc_next_links">
+                        <a href="./quickStart.html#estrutura">&larr; Quick Start</a>
+                        <a href="#delete-page">Próximo: DeletePage e FormigaPage &rarr;</a>
+                    </div>
+                </section>
+
+                <section id="delete-page" class="doc_topic">
+                    <h2>DeletePage e Recursos de FormigaPage</h2>
+                    <p>Use <span class="doc_inline_code">DeletePage</span> para fechar qualquer janela de forma limpa. Todos os componentes, eventos e janelas filhas abertas a partir dela são encerrados automaticamente em cascata.</p>
+
+                    <div class="doc_signature">api.DeletePage(FormigaPage page);</div>
+
+                    <h3>Exemplo: fechar uma tela ao clicar em "OK"</h3>
+                    <pre class="doc_code">api.CreateButton(janelaAviso, new ButtonOptions
+{
+    Text = "OK",
+    Width = 110,
+    Height = 36,
+    HorizontalAlignment = HorizontalAlignment.Center,
+    VerticalAlignment = VerticalAlignment.Bottom,
+    Margin = new Thickness(0, 0, 0, 20),
+    OnClick = () =&gt; api.DeletePage(janelaAviso)
+});</pre>
+
+                    <h3>Propriedades e eventos úteis em FormigaPage</h3>
+                    <ul>
+                        <li><span class="doc_inline_code">page.Title</span>, <span class="doc_inline_code">page.Width</span>, <span class="doc_inline_code">page.Height</span>, <span class="doc_inline_code">page.BackgroundColor</span>: podem ser alterados em tempo de execução com redesenho automático.</li>
+                        <li><span class="doc_inline_code">page.Views</span> e <span class="doc_inline_code">page.EnumerateAllViews()</span>: listam os componentes da janela (incluindo itens dentro de painéis).</li>
+                        <li><span class="doc_inline_code">page.ChildPages</span>: lista as janelas secundárias abertas a partir desta página.</li>
+                        <li><span class="doc_inline_code">page.Closed</span>: evento disparado quando a janela é fechada.</li>
+                        <li><span class="doc_inline_code">page.LayoutRecalculated</span>: evento disparado sempre que a janela muda de tamanho, ideal para ajustar fontes ou tamanhos dinamicamente.</li>
+                        <li><span class="doc_inline_code">page.MarkDirty()</span>: marca a página para redesenhar no próximo quadro.</li>
+                    </ul>
+
+                    <div class="doc_next_links">
+                        <a href="#create-page">&larr; Anterior: CreatePage</a>
+                        <a href="#janelas-internas">Próximo: Internas vs. Externas &rarr;</a>
+                    </div>
+                </section>
+
+                <section id="janelas-internas" class="doc_topic">
+                    <h2>Janelas Internas vs. Janelas Externas (Outside)</h2>
+                    <p>Ao criar uma janela secundária, você escolhe se ela vive dentro da janela principal ou se abre solta na área de trabalho do sistema operacional.</p>
+
+                    <table class="doc_table">
+                        <thead>
+                            <tr>
+                                <th>Modo</th>
+                                <th>Configuração</th>
+                                <th>Comportamento</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Janela Interna (Padrão)</strong></td>
+                                <td><span class="doc_inline_code">Outside = false</span></td>
+                                <td>Abre dentro da janela pai com animação suave. Pode ser arrastada, minimizada, maximizada e redimensionada sem sair dos limites da janela pai. Pressionar <span class="doc_inline_code">Esc</span> fecha a janela no topo.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Janela Externa Independente</strong></td>
+                                <td><span class="doc_inline_code">Outside = true</span></td>
+                                <td>Abre como uma janela real do Windows, Linux ou macOS que pode ser levada para qualquer lugar da tela ou outro monitor. Fecha junto se a janela pai for fechada.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3>Comparação em código</h3>
+                    <pre class="doc_code">// Janela interna (modal / painel flutuante interno)
+FormigaPage interna = api.CreatePage(new PageOptions
+{
+    Title = "Configurações",
+    Width = 420,
+    Height = 300,
+    Parent = mainPage,
+    Outside = false,
+    DimParentBackdrop = true
+});
+
+// Janela externa independente (pode sair da janela principal)
+FormigaPage externa = api.CreatePage(new PageOptions
+{
+    Title = "Inspetor de Ferramentas",
+    Width = 360,
+    Height = 460,
+    Parent = mainPage,
+    Outside = true
+});</pre>
+
+                    <div class="doc_next_links">
+                        <a href="#delete-page">&larr; Anterior: DeletePage</a>
+                        <a href="#hide-standart-menu">Próximo: HideStandartMenu &rarr;</a>
+                    </div>
+                </section>
+
+                <section id="hide-standart-menu" class="doc_topic">
+                    <h2>Barra de Título Personalizada (HideStandartMenu)</h2>
+                    <p>Com <span class="doc_inline_code">HideStandartMenu = true</span>, o Formiga remove a barra de título padrão do sistema operacional e integra os botões de <strong>Minimizar</strong>, <strong>Maximizar/Restaurar</strong> e <strong>Fechar</strong> diretamente no canto direito da sua <span class="doc_inline_code">FormigaMenuBar</span>.</p>
+
+                    <h3>O que você ganha com isso</h3>
+                    <ul>
+                        <li>Visual unificado em Windows, Linux e macOS sem barra duplicada.</li>
+                        <li>Você pode clicar e arrastar na área livre da barra de menu para mover a janela.</li>
+                        <li>Duplo clique na barra de menu maximiza ou restaura a janela.</li>
+                        <li>Redimensionamento pelas bordas continua funcionando normalmente.</li>
+                    </ul>
+
+                    <h3>Três formas de ativar</h3>
+                    <pre class="doc_code">// 1) Na configuração inicial para todas as janelas
+using var api = new FormigaAPI(new FormigaAppConfig
+{
+    HideStandartMenu = true
+});
+
+// 2) Diretamente na propriedade da API
+api.HideStandartMenu = true;
+
+// 3) Apenas para uma janela específica
+FormigaPage tela = api.CreatePage(new PageOptions
+{
+    Title = "Editor",
+    HideStandartMenu = true
+});</pre>
+
+                    <div class="doc_next_links">
+                        <a href="#janelas-internas">&larr; Anterior: Internas vs. Externas</a>
+                        <a href="#layout-responsivo">Próximo: Layout Responsivo &rarr;</a>
+                    </div>
+                </section>
+
+                <section id="layout-responsivo" class="doc_topic">
+                    <h2>Layout Cartesiano e Responsivo (LayoutConfig)</h2>
+                    <p>Todo componente tem uma propriedade <span class="doc_inline_code">Layout</span> (<span class="doc_inline_code">LayoutConfig</span>) que permite posicionar elementos tanto com pixels fixos quanto de forma proporcional ao tamanho da janela.</p>
+
+                    <h3>Propriedades principais de LayoutConfig</h3>
+                    <table class="doc_table">
+                        <thead>
+                            <tr>
+                                <th>Propriedade</th>
+                                <th>Descrição</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="doc_inline_code">X</span>, <span class="doc_inline_code">Y</span></td>
+                                <td>Posição em pixels (ou deslocamento a partir do alinhamento escolhido).</td>
+                            </tr>
+                            <tr>
+                                <td><span class="doc_inline_code">XPercent</span>, <span class="doc_inline_code">YPercent</span></td>
+                                <td>Posição proporcional à largura/altura disponível (de <span class="doc_inline_code">0.0f</span> a <span class="doc_inline_code">1.0f</span>).</td>
+                            </tr>
+                            <tr>
+                                <td><span class="doc_inline_code">Width</span>, <span class="doc_inline_code">Height</span></td>
+                                <td>Largura e altura fixas em pixels.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="doc_inline_code">WidthPercent</span>, <span class="doc_inline_code">HeightPercent</span></td>
+                                <td>Tamanho proporcional ao container (ex.: <span class="doc_inline_code">0.6f</span> = 60% da largura da janela).</td>
+                            </tr>
+                            <tr>
+                                <td><span class="doc_inline_code">MinWidth</span>, <span class="doc_inline_code">MaxWidth</span>, <span class="doc_inline_code">MinHeight</span>, <span class="doc_inline_code">MaxHeight</span></td>
+                                <td>Limites mínimos e máximos ao redimensionar a tela.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="doc_inline_code">HorizontalAlignment</span></td>
+                                <td><span class="doc_inline_code">Left</span>, <span class="doc_inline_code">Center</span>, <span class="doc_inline_code">Right</span> ou <span class="doc_inline_code">Stretch</span>.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="doc_inline_code">VerticalAlignment</span></td>
+                                <td><span class="doc_inline_code">Top</span>, <span class="doc_inline_code">Center</span>, <span class="doc_inline_code">Bottom</span> ou <span class="doc_inline_code">Stretch</span>.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="doc_inline_code">Margin</span> / <span class="doc_inline_code">Padding</span></td>
+                                <td>Espaçamento externo e interno usando <span class="doc_inline_code">new Thickness(esq, topo, dir, base)</span>.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="doc_inline_code">AutoSize</span></td>
+                                <td>Ajusta automaticamente o tamanho ao conteúdo do texto ou botão.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3>Exemplo: painel responsivo que acompanha a janela</h3>
+                    <pre class="doc_code">FormigaPanel card = api.CreatePanel(mainPage, new PanelOptions
+{
+    HorizontalAlignment = HorizontalAlignment.Center,
+    VerticalAlignment = VerticalAlignment.Center
+});
+card.Layout.WidthPercent = 0.65f;
+card.Layout.HeightPercent = 0.55f;
+card.Layout.MinWidth = 360f;
+card.Layout.MinHeight = 220f;
+api.UpdateView();</pre>
+
+                    <div class="doc_next_links">
+                        <a href="#hide-standart-menu">&larr; Anterior: HideStandartMenu</a>
+                        <a href="#dev-mode">Próximo: Modo Desenvolvimento &rarr;</a>
+                    </div>
+                </section>
+
+                <section id="dev-mode" class="doc_topic">
+                    <h2>Modo Desenvolvimento (DevMode)</h2>
+                    <p>O <strong>DevMode</strong> ajuda você a ajustar a posição dos componentes visualmente enquanto o aplicativo está rodando, sem precisar ficar adivinhando coordenadas no código.</p>
+
+                    <h3>Como ativar</h3>
+                    <pre class="doc_code">// Opção 1: na inicialização
+using var api = new FormigaAPI(new FormigaAppConfig
+{
+    DevMode = true
+});
+
+// Opção 2: em qualquer momento via propriedade
+api.DevMode = true;</pre>
+
+                    <h3>Recursos quando DevMode = true</h3>
+                    <ul>
+                        <li><strong>Destaque azul ao passar o mouse:</strong> mostra a borda, alças de canto e uma etiqueta com <span class="doc_inline_code">X</span> e <span class="doc_inline_code">Y</span> em tempo real.</li>
+                        <li><strong>Arrastar para reposicionar:</strong> clique e arraste qualquer botão, texto ou painel na tela sem acionar acidentalmente o clique normal.</li>
+                        <li><strong>Janela externa DevMode:</strong> abre automaticamente listando todas as páginas e componentes com suas coordenadas atualizadas ao vivo.</li>
+                        <li><strong>Copiar e Copiar Tudo:</strong> copia as coordenadas prontas em C# (<span class="doc_inline_code">X = ...f, Y = ...f</span>) para colar direto no seu código.</li>
+                        <li><strong>Colar:</strong> aplica coordenadas da área de transferência diretamente em um componente selecionado.</li>
+                        <li><strong>Ocultar / Mostrar / Mostrar Todos:</strong> esconde ou reexibe elementos durante os testes de layout.</li>
+                    </ul>
+
+                    <div class="doc_next_links">
+                        <a href="#layout-responsivo">&larr; Anterior: Layout Responsivo</a>
+                        <a href="./components.html#button">Ir para Components &rarr;</a>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script src="./js/docs.js"></script>
+</body>
+</html>
