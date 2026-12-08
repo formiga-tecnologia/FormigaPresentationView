@@ -112,6 +112,7 @@ public sealed partial class DevModeManager
             Y = suggestedPos?.Y,
             Outside = true,
             Resizable = true,
+            HideStandartMenu = false,
             IsDevToolWindow = true,
             Parent = _windowManager.MainPage,
             BackgroundColor = FormigaColor.FromHex("#181C24")

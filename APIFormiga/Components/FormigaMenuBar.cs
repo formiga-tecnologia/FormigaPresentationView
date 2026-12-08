@@ -3,6 +3,15 @@ using FormigaPresentationView.APIFormiga.ThemeManager;
 
 namespace FormigaPresentationView.APIFormiga.Components;
 
+/// <summary>Botões de controle de janela exibidos no final da barra de menu quando <c>HideStandartMenu = true</c>.</summary>
+public enum MenuBarWindowButton
+{
+    None = 0,
+    Minimize = 1,
+    Maximize = 2,
+    Close = 3
+}
+
 /// <summary>
 /// Opção individual (botão) exibida dentro de um menu suspenso da barra de menus ou menu de contexto.
 /// </summary>
@@ -47,6 +56,13 @@ public sealed class MenuBarOptions
     public FormigaColor? HoverColor { get; set; }
     public FormigaColor? DropdownBackgroundColor { get; set; }
     public float Opacity { get; set; } = 1f;
+
+    /// <summary>
+    /// Controla explicitamente a exibição dos botões Minimizar, Maximizar e Fechar ao final da barra.
+    /// Quando nulo (padrão), exibe automaticamente quando a janela nativa possui <c>HideStandartMenu = true</c>.
+    /// </summary>
+    public bool? ShowWindowControls { get; set; }
+
     public List<MenuBarItem> Items { get; set; } = new();
 }
 
@@ -61,17 +77,37 @@ public sealed class FormigaMenuBar : FormigaView
     private FormigaColor? _textColor;
     private FormigaColor? _hoverColor;
     private FormigaColor? _dropdownBackgroundColor;
+    private bool? _showWindowControls;
 
     public const float OptionHeight = 30f;
     public const float SeparatorHeight = 10f;
     public const float DropdownPaddingY = 5f;
     public const float MinDropdownWidth = 210f;
+    public const float WindowButtonWidth = 38f;
 
     public IList<MenuBarItem> Items => _items;
 
     public int OpenMenuIndex { get; internal set; } = -1;
     public int HoveredTopIndex { get; internal set; } = -1;
     public int HoveredOptionIndex { get; internal set; } = -1;
+    public MenuBarWindowButton HoveredWindowButton { get; internal set; } = MenuBarWindowButton.None;
+    public MenuBarWindowButton PressedWindowButton { get; internal set; } = MenuBarWindowButton.None;
+
+    /// <summary>
+    /// Controla se os botões de janela (Minimizar, Maximizar/Restaurar e Fechar) são exibidos no final da barra.
+    /// Quando nulo, acompanha automaticamente <c>OwnerPage.HideStandartMenu</c> em janelas nativas.
+    /// </summary>
+    public bool? ShowWindowControls
+    {
+        get => _showWindowControls;
+        set { _showWindowControls = value; Invalidate(); }
+    }
+
+    /// <summary>
+    /// Indica se os botões de janela e a região arrastável estão ativos nesta barra de menu.
+    /// </summary>
+    public bool HasWindowControls =>
+        _showWindowControls ?? (OwnerPage is { IsNativeWindow: true, HideStandartMenu: true });
 
     /// <summary>Indica se existe algum submenu expandido neste momento.</summary>
     public bool IsExpanded =>
@@ -128,6 +164,7 @@ public sealed class FormigaMenuBar : FormigaView
         _textColor = options.TextColor;
         _hoverColor = options.HoverColor;
         _dropdownBackgroundColor = options.DropdownBackgroundColor;
+        _showWindowControls = options.ShowWindowControls;
         Opacity = options.Opacity;
 
         if (options.Items is not null)
@@ -256,9 +293,77 @@ public sealed class FormigaMenuBar : FormigaView
         return new RectF(0, 0, 0, 0);
     }
 
+    /// <summary>
+    /// Calcula os retângulos dos botões Minimizar, Maximizar/Restaurar e Fechar
+    /// posicionados no final (canto direito) da barra de menu.
+    /// </summary>
+    public (RectF MinimizeRect, RectF MaximizeRect, RectF CloseRect) GetWindowButtonRects()
+    {
+        if (!HasWindowControls || Bounds.Width <= 0f || Bounds.Height <= 0f)
+            return (default, default, default);
+
+        float btnW = MathF.Min(WindowButtonWidth, MathF.Max(24f, Bounds.Width / 6f));
+        float btnH = MathF.Max(18f, Bounds.Height - 1f);
+        float y = Bounds.Y;
+
+        var closeRect = new RectF(Bounds.Right - btnW, y, btnW, btnH);
+        var maximizeRect = new RectF(closeRect.X - btnW, y, btnW, btnH);
+        var minimizeRect = new RectF(maximizeRect.X - btnW, y, btnW, btnH);
+
+        return (minimizeRect, maximizeRect, closeRect);
+    }
+
+    /// <summary>Retorna qual botão de controle de janela está sob (x, y), ou <see cref="MenuBarWindowButton.None"/>.</summary>
+    public MenuBarWindowButton HitTestWindowButton(float x, float y)
+    {
+        if (!HasWindowControls || IsDisposed || !IsVisible || !Bounds.Contains(x, y))
+            return MenuBarWindowButton.None;
+
+        var (minRect, maxRect, closeRect) = GetWindowButtonRects();
+        if (closeRect.Contains(x, y))
+            return MenuBarWindowButton.Close;
+        if (maxRect.Contains(x, y))
+            return MenuBarWindowButton.Maximize;
+        if (minRect.Contains(x, y))
+            return MenuBarWindowButton.Minimize;
+
+        return MenuBarWindowButton.None;
+    }
+
+    /// <summary>
+    /// Retorna <c>true</c> quando o ponto (x, y) está na área arrastável da barra de menu
+    /// (ou seja, dentro da barra, fora dos itens de menu e fora dos botões Minimizar/Maximizar/Fechar).
+    /// </summary>
+    public bool IsDragRegion(float x, float y)
+    {
+        if (!HasWindowControls || IsDisposed || !IsVisible || !Bounds.Contains(x, y))
+            return false;
+
+        if (HitTestWindowButton(x, y) != MenuBarWindowButton.None)
+            return false;
+
+        if (HitTestTopItem(x, y) >= 0)
+            return false;
+
+        return true;
+    }
+
     /// <summary>Retorna o índice do item de topo sob (x, y), ou -1.</summary>
     public int HitTestTopItem(float x, float y)
     {
+        float maxRight = float.MaxValue;
+        if (HasWindowControls)
+        {
+            if (HitTestWindowButton(x, y) != MenuBarWindowButton.None)
+                return -1;
+
+            var (minRect, _, _) = GetWindowButtonRects();
+            maxRight = minRect.X - 2f;
+        }
+
+        if (x >= maxRight)
+            return -1;
+
         for (int i = 0; i < _items.Count; i++)
         {
             if (GetTopItemRect(i).Contains(x, y))

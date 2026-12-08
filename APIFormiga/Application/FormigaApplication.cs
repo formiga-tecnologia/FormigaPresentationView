@@ -29,6 +29,7 @@ public sealed class FormigaApplication : IDisposable
     private bool _isRunning;
     private bool _isDisposed;
     private bool _autoHidConsole;
+    private bool _hideStandartMenu;
 
     public IPlatformAdapter Platform { get; }
     public IFileDialogService FileDialogService { get; }
@@ -58,6 +59,31 @@ public sealed class FormigaApplication : IDisposable
     /// </summary>
     public bool HideConsoleOnStart { get; set; } = true;
 
+    /// <summary>
+    /// Oculta a barra de título padrão do sistema operacional nas janelas nativas (Windows, Linux e macOS),
+    /// exibindo Minimizar, Maximizar/Restaurar e Fechar no final da barra de menu superior (<see cref="FormigaMenuBar"/>)
+    /// com suporte a arrastar a janela clicando e arrastando na barra de menu.
+    /// Padrão: <c>false</c>.
+    /// </summary>
+    public bool HideStandartMenu
+    {
+        get => _hideStandartMenu;
+        set
+        {
+            if (_hideStandartMenu == value)
+                return;
+
+            _hideStandartMenu = value;
+            WindowManager.DefaultHideStandartMenu = value;
+
+            foreach (FormigaPage page in WindowManager.OpenPages.ToArray())
+            {
+                if (page.IsNativeWindow && !page.IsDevToolWindow && !page.IsClosed)
+                    page.HideStandartMenu = value;
+            }
+        }
+    }
+
     public bool IsRunning => _isRunning;
 
     public FormigaApplication(
@@ -86,6 +112,7 @@ public sealed class FormigaApplication : IDisposable
         {
             HideConsoleOnStart = config.HideConsoleOnStart;
             DevModeManager.IsEnabled = config.DevMode;
+            HideStandartMenu = config.HideStandartMenu;
         }
 
         ThemeManager.ThemeChanged += OnThemeChanged;
@@ -402,6 +429,31 @@ public sealed class FormigaApplication : IDisposable
                     }
                     break;
 
+                case SDL.EventType.WindowMaximized:
+                    if (_hostsBySdlId.TryGetValue(e.Window.WindowID, out NativeWindowHost? maxHost))
+                    {
+                        maxHost.SyncNativeDisplayMode(WindowDisplayMode.Maximized);
+                        maxHost.HandleNativeResize();
+                        WindowManager.RecalculateLayout(maxHost.Page);
+                    }
+                    break;
+
+                case SDL.EventType.WindowMinimized:
+                    if (_hostsBySdlId.TryGetValue(e.Window.WindowID, out NativeWindowHost? minHost))
+                    {
+                        minHost.SyncNativeDisplayMode(WindowDisplayMode.Minimized);
+                    }
+                    break;
+
+                case SDL.EventType.WindowRestored:
+                    if (_hostsBySdlId.TryGetValue(e.Window.WindowID, out NativeWindowHost? restoreHost))
+                    {
+                        restoreHost.SyncNativeWindowStateFromFlags();
+                        restoreHost.HandleNativeResize();
+                        WindowManager.RecalculateLayout(restoreHost.Page);
+                    }
+                    break;
+
                 case SDL.EventType.WindowMouseLeave:
                     InputManager.HandleWindowMouseLeave();
                     break;
@@ -419,6 +471,11 @@ public sealed class FormigaApplication : IDisposable
                 case SDL.EventType.MouseMotion:
                     if (_hostsBySdlId.TryGetValue(e.Motion.WindowID, out NativeWindowHost? motionHost))
                     {
+                        if (motionHost.IsManualDragging)
+                        {
+                            motionHost.UpdateManualDrag();
+                            break;
+                        }
                         InputManager.HandlePointerMove(motionHost.Page, e.Motion.X, e.Motion.Y);
                     }
                     break;
@@ -427,7 +484,19 @@ public sealed class FormigaApplication : IDisposable
                     if (_hostsBySdlId.TryGetValue(e.Button.WindowID, out NativeWindowHost? downHost))
                     {
                         if (e.Button.Button == 1)
+                        {
+                            if (downHost.Page.HideStandartMenu
+                                && !downHost.IsNativeHitTestActive
+                                && downHost.IsPointInMenuBarDragRegion(e.Button.X, e.Button.Y))
+                            {
+                                if (e.Button.Clicks >= 2)
+                                    WindowManager.ToggleMaximizePage(downHost.Page);
+                                else
+                                    downHost.BeginManualDrag();
+                                break;
+                            }
                             InputManager.HandlePointerDown(downHost.Page, e.Button.X, e.Button.Y, e.Button.Clicks);
+                        }
                         else if (e.Button.Button == 3)
                             InputManager.HandleRightClick(downHost.Page, e.Button.X, e.Button.Y);
                     }
@@ -436,6 +505,11 @@ public sealed class FormigaApplication : IDisposable
                 case SDL.EventType.MouseButtonUp:
                     if (e.Button.Button == 1 && _hostsBySdlId.TryGetValue(e.Button.WindowID, out NativeWindowHost? upHost))
                     {
+                        if (upHost.IsManualDragging)
+                        {
+                            upHost.EndManualDrag();
+                            break;
+                        }
                         InputManager.HandlePointerUp(upHost.Page, e.Button.X, e.Button.Y);
                     }
                     break;
@@ -592,7 +666,7 @@ public sealed class FormigaApplication : IDisposable
         if (_nativeHosts.ContainsKey(page.Id))
             return;
 
-        var host = new NativeWindowHost(page);
+        var host = new NativeWindowHost(page, () => ThemeManager.CurrentTheme.TitleBarHeight);
         _nativeHosts[page.Id] = host;
         _hostsBySdlId[host.SdlWindowId] = host;
     }

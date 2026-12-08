@@ -22,6 +22,9 @@ public sealed class App
             // realce azul ao passar o mouse, arraste de componentes e janela externa "DevMode"
             DevMode = false,
             HideConsoleOnStart = true,
+            // Defina HideStandartMenu = true para ocultar a barra de título padrão do SO (Windows, Linux e macOS),
+            // exibindo Minimizar, Maximizar e Fechar ao final do menu superior e permitindo arrastar a janela por ele
+            HideStandartMenu = true,
             InitialTheme = ThemePreset.MacOsMojaveLight
         });
     }

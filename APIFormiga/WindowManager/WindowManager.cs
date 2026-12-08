@@ -22,6 +22,9 @@ public sealed class WindowManager
     /// <summary>Janela principal da aplicação.</summary>
     public FormigaPage? MainPage { get; private set; }
 
+    /// <summary>Valor padrão de <see cref="FormigaPage.HideStandartMenu"/> herdado por novas janelas nativas.</summary>
+    public bool DefaultHideStandartMenu { get; set; }
+
     /// <summary>Todas as páginas atualmente abertas.</summary>
     public IReadOnlyList<FormigaPage> OpenPages => _pages;
 
@@ -61,7 +64,7 @@ public sealed class WindowManager
         if (!isMain && options.Parent is not null && options.Parent.IsClosed)
             throw new InvalidOperationException("Não é possível criar uma janela filha dentro de uma janela já encerrada.");
 
-        var page = new FormigaPage(options, isMain);
+        var page = new FormigaPage(options, isMain, DefaultHideStandartMenu);
 
         if (isMain)
         {
@@ -263,6 +266,43 @@ public sealed class WindowManager
             : WindowDisplayMode.Minimized;
 
         RecalculateLayout(page);
+    }
+
+    /// <summary>Minimiza qualquer página (nativa do SO ou janela interna).</summary>
+    public void MinimizePage(FormigaPage page)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        if (page.IsClosed)
+            return;
+
+        if (page.IsEmbeddedChild)
+        {
+            ToggleMinimizeEmbeddedPage(page);
+            return;
+        }
+
+        page.RequestNativeMinimize();
+    }
+
+    /// <summary>Alterna entre maximizado e normal para qualquer página (nativa do SO ou janela interna).</summary>
+    public void ToggleMaximizePage(FormigaPage page)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        if (page.IsClosed)
+            return;
+
+        if (page.IsEmbeddedChild)
+        {
+            ToggleMaximizeEmbeddedPage(page);
+            return;
+        }
+
+        if (!page.Resizable)
+            return;
+
+        page.DisplayMode = page.DisplayMode == WindowDisplayMode.Maximized
+            ? WindowDisplayMode.Normal
+            : WindowDisplayMode.Maximized;
     }
 
     /// <summary>Recalcula o layout de todos os componentes da página e de suas filhas internas.</summary>

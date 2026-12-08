@@ -412,7 +412,34 @@ public sealed class InputManager
         {
             pressed.IsPressed = false;
 
-            if (pressed is FormigaToolBar pressedTb)
+            if (pressed is FormigaMenuBar pressedMb && pressedMb.PressedWindowButton != MenuBarWindowButton.None)
+            {
+                MenuBarWindowButton pressedBtn = pressedMb.PressedWindowButton;
+                pressedMb.PressedWindowButton = MenuBarWindowButton.None;
+                pressedMb.Invalidate();
+
+                if (!wasDevDragging)
+                {
+                    PointF local = ScreenToContent(pressedMb, x, y);
+                    if (pressedMb.HitTestWindowButton(local.X, local.Y) == pressedBtn)
+                    {
+                        FormigaPage targetPage = pressedMb.OwnerPage ?? rootPage;
+                        switch (pressedBtn)
+                        {
+                            case MenuBarWindowButton.Minimize:
+                                _windowManager.MinimizePage(targetPage);
+                                break;
+                            case MenuBarWindowButton.Maximize:
+                                _windowManager.ToggleMaximizePage(targetPage);
+                                break;
+                            case MenuBarWindowButton.Close:
+                                _windowManager.DeletePage(targetPage);
+                                break;
+                        }
+                    }
+                }
+            }
+            else if (pressed is FormigaToolBar pressedTb)
             {
                 int pressedIdx = pressedTb.PressedItemIndex;
                 pressedTb.PressedItemIndex = -1;
@@ -443,7 +470,10 @@ public sealed class InputManager
         }
 
         State.Sanitize();
-        UpdateHover(HitTestView(rootPage, x, y), State.PointerPosition);
+        if (!rootPage.IsClosed)
+            UpdateHover(HitTestView(rootPage, x, y), State.PointerPosition);
+        else
+            UpdateHover(null, State.PointerPosition);
     }
 
     /// <summary>
@@ -1178,9 +1208,23 @@ public sealed class InputManager
             State.LastClickView = view;
             State.LastClickTimeUtc = DateTimeOffset.UtcNow;
 
-            // MenuBar abre imediatamente no pointer down
+            // MenuBar: botões de controle de janela (Minimizar/Maximizar/Fechar), menus suspensos e duplo clique na área arrastável
             if (view is FormigaMenuBar menuBar)
             {
+                MenuBarWindowButton winBtn = menuBar.HitTestWindowButton(local.X, local.Y);
+                if (winBtn != MenuBarWindowButton.None)
+                {
+                    menuBar.CloseMenu();
+                    if (ReferenceEquals(State.ActiveMenuBar, menuBar))
+                        State.ActiveMenuBar = null;
+
+                    menuBar.PressedWindowButton = winBtn;
+                    menuBar.IsPressed = true;
+                    State.PressedView = menuBar;
+                    menuBar.Invalidate();
+                    return;
+                }
+
                 int topIdx = menuBar.HitTestTopItem(local.X, local.Y);
                 if (topIdx >= 0 && menuBar.Items[topIdx].IsEnabled)
                 {
@@ -1203,6 +1247,15 @@ public sealed class InputManager
                         menuBar.CloseMenu();
                         State.ActiveMenuBar = null;
                         item.OnClick?.Invoke();
+                    }
+                    return;
+                }
+
+                if (menuBar.IsDragRegion(local.X, local.Y))
+                {
+                    if (isDoubleClick)
+                    {
+                        _windowManager.ToggleMaximizePage(menuBar.OwnerPage ?? ownerPage);
                     }
                     return;
                 }
@@ -1491,12 +1544,18 @@ public sealed class InputManager
             {
                 if (view is FormigaMenuBar mb)
                 {
+                    PointF mbLocal = ReferenceEquals(hitView, mb) ? ScreenToContent(mb, x, y) : default;
                     int nextTop = ReferenceEquals(hitView, mb)
-                        ? mb.HitTestTopItem(ScreenToContent(mb, x, y).X, ScreenToContent(mb, x, y).Y)
+                        ? mb.HitTestTopItem(mbLocal.X, mbLocal.Y)
                         : -1;
-                    if (mb.HoveredTopIndex != nextTop)
+                    MenuBarWindowButton nextWinBtn = ReferenceEquals(hitView, mb)
+                        ? mb.HitTestWindowButton(mbLocal.X, mbLocal.Y)
+                        : MenuBarWindowButton.None;
+
+                    if (mb.HoveredTopIndex != nextTop || mb.HoveredWindowButton != nextWinBtn)
                     {
                         mb.HoveredTopIndex = nextTop;
+                        mb.HoveredWindowButton = nextWinBtn;
                         mb.Invalidate();
                     }
                 }
@@ -1682,6 +1741,12 @@ public sealed class InputManager
         if (previous is not null && !previous.IsDisposed)
         {
             previous.IsHovered = false;
+            if (previous is FormigaMenuBar prevMb && (prevMb.HoveredTopIndex != -1 || prevMb.HoveredWindowButton != MenuBarWindowButton.None))
+            {
+                prevMb.HoveredTopIndex = -1;
+                prevMb.HoveredWindowButton = MenuBarWindowButton.None;
+                prevMb.Invalidate();
+            }
             DispatchViewEvent(previous, ViewEventType.OnHoverExit, pointer);
         }
 

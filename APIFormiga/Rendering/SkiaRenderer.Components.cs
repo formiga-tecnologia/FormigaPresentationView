@@ -125,6 +125,18 @@ public sealed partial class SkiaRenderer
         FormigaColor baseText = menuBar.TextColor ?? style?.ForegroundColor ?? theme.TitleBarTextColor;
         FormigaColor hoverBg = menuBar.HoverColor ?? style?.HoverBackgroundColor ?? theme.AccentColor.WithAlpha(35);
 
+        bool hasWindowControls = menuBar.HasWindowControls;
+        var (minRect, maxRect, closeRect) = hasWindowControls
+            ? menuBar.GetWindowButtonRects()
+            : default;
+
+        if (hasWindowControls)
+        {
+            canvas.Save();
+            float itemsClipRight = MathF.Max(barRect.Left, minRect.X - 4f);
+            canvas.ClipRect(new SKRect(barRect.Left, barRect.Top, itemsClipRight, barRect.Bottom));
+        }
+
         for (int i = 0; i < menuBar.Items.Count; i++)
         {
             MenuBarItem item = menuBar.Items[i];
@@ -150,6 +162,139 @@ public sealed partial class SkiaRenderer
             using var textPaint = new SKPaint { Color = textColor.ToSKColor(), IsAntialias = true };
             float baselineY = itemRect.CenterY - (metrics.Ascent + metrics.Descent) * 0.5f;
             canvas.DrawText(item.Text, itemRect.CenterX, baselineY, SKTextAlign.Center, font, textPaint);
+        }
+
+        if (hasWindowControls)
+        {
+            canvas.Restore();
+            DrawMenuBarWindowControls(canvas, menuBar, minRect, maxRect, closeRect, baseText, theme);
+        }
+    }
+
+    private static void DrawMenuBarWindowControls(
+        SKCanvas canvas,
+        FormigaMenuBar menuBar,
+        RectF minRect,
+        RectF maxRect,
+        RectF closeRect,
+        FormigaColor baseText,
+        FormigaTheme theme)
+    {
+        bool isMaximized = menuBar.OwnerPage is { DisplayMode: WindowDisplayMode.Maximized };
+        bool canMaximize = menuBar.OwnerPage?.Resizable ?? true;
+
+        SKColor normalHoverBg = theme.IsDark
+            ? new SKColor(255, 255, 255, 28)
+            : new SKColor(0, 0, 0, 20);
+        SKColor normalPressBg = theme.IsDark
+            ? new SKColor(255, 255, 255, 48)
+            : new SKColor(0, 0, 0, 36);
+
+        // 1. Botão Minimizar
+        bool minHovered = menuBar.HoveredWindowButton == MenuBarWindowButton.Minimize;
+        bool minPressed = menuBar.PressedWindowButton == MenuBarWindowButton.Minimize;
+        if (minHovered || minPressed)
+        {
+            using var bgPaint = new SKPaint
+            {
+                Color = minPressed ? normalPressBg : normalHoverBg,
+                IsAntialias = true
+            };
+            canvas.DrawRect(ToSKRect(minRect), bgPaint);
+        }
+
+        using (var minIconPaint = new SKPaint
+        {
+            Color = baseText.ToSKColor(),
+            Style = SKPaintStyle.Stroke,
+            StrokeWidth = 1.4f,
+            StrokeCap = SKStrokeCap.Round,
+            IsAntialias = true
+        })
+        {
+            float cx = minRect.CenterX;
+            float cy = minRect.CenterY + 1f;
+            canvas.DrawLine(cx - 5f, cy, cx + 5f, cy, minIconPaint);
+        }
+
+        // 2. Botão Maximizar / Restaurar
+        bool maxHovered = canMaximize && menuBar.HoveredWindowButton == MenuBarWindowButton.Maximize;
+        bool maxPressed = canMaximize && menuBar.PressedWindowButton == MenuBarWindowButton.Maximize;
+        if (maxHovered || maxPressed)
+        {
+            using var bgPaint = new SKPaint
+            {
+                Color = maxPressed ? normalPressBg : normalHoverBg,
+                IsAntialias = true
+            };
+            canvas.DrawRect(ToSKRect(maxRect), bgPaint);
+        }
+
+        using (var maxIconPaint = new SKPaint
+        {
+            Color = (canMaximize ? baseText : baseText.WithAlpha(90)).ToSKColor(),
+            Style = SKPaintStyle.Stroke,
+            StrokeWidth = 1.3f,
+            IsAntialias = true
+        })
+        {
+            float cx = maxRect.CenterX;
+            float cy = maxRect.CenterY;
+            if (isMaximized)
+            {
+                // Ícone de restaurar (dois quadrados sobrepostos)
+                const float size = 7.5f;
+                float frontLeft = cx - 4.8f;
+                float frontTop = cy - 2.3f;
+                canvas.DrawRect(new SKRect(frontLeft, frontTop, frontLeft + size, frontTop + size), maxIconPaint);
+
+                float backLeft = frontLeft + 2.2f;
+                float backTop = frontTop - 2.2f;
+                using var backPath = new SKPath();
+                backPath.MoveTo(backLeft, frontTop);
+                backPath.LineTo(backLeft, backTop);
+                backPath.LineTo(backLeft + size, backTop);
+                backPath.LineTo(backLeft + size, backTop + size);
+                backPath.LineTo(frontLeft + size, backTop + size);
+                canvas.DrawPath(backPath, maxIconPaint);
+            }
+            else
+            {
+                // Ícone de maximizar (quadrado nítido)
+                const float half = 4.6f;
+                canvas.DrawRect(new SKRect(cx - half, cy - half, cx + half, cy + half), maxIconPaint);
+            }
+        }
+
+        // 3. Botão Fechar
+        bool closeHovered = menuBar.HoveredWindowButton == MenuBarWindowButton.Close;
+        bool closePressed = menuBar.PressedWindowButton == MenuBarWindowButton.Close;
+        if (closeHovered || closePressed)
+        {
+            using var bgPaint = new SKPaint
+            {
+                Color = closePressed
+                    ? new SKColor(197, 15, 31, 255)
+                    : new SKColor(232, 17, 35, 255),
+                IsAntialias = true
+            };
+            canvas.DrawRect(ToSKRect(closeRect), bgPaint);
+        }
+
+        using (var closeIconPaint = new SKPaint
+        {
+            Color = (closeHovered || closePressed) ? SKColors.White : baseText.ToSKColor(),
+            Style = SKPaintStyle.Stroke,
+            StrokeWidth = 1.4f,
+            StrokeCap = SKStrokeCap.Round,
+            IsAntialias = true
+        })
+        {
+            float cx = closeRect.CenterX;
+            float cy = closeRect.CenterY;
+            const float half = 4.6f;
+            canvas.DrawLine(cx - half, cy - half, cx + half, cy + half, closeIconPaint);
+            canvas.DrawLine(cx + half, cy - half, cx - half, cy + half, closeIconPaint);
         }
     }
 

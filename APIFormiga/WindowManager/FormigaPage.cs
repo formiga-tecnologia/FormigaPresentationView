@@ -20,6 +20,7 @@ public sealed class FormigaPage : IDisposable
     private int _width;
     private int _height;
     private bool _resizable;
+    private bool _hideStandartMenu;
     private WindowDisplayMode _displayMode;
     private FormigaColor? _backgroundColor;
     private ViewStyle? _style;
@@ -57,6 +58,23 @@ public sealed class FormigaPage : IDisposable
     {
         get => Resizable;
         set => Resizable = value;
+    }
+
+    /// <summary>
+    /// Quando verdadeiro em janelas nativas, oculta a barra de título padrão do sistema operacional
+    /// e integra os controles Minimizar, Maximizar/Restaurar e Fechar + arraste da janela na barra de menu superior.
+    /// Atualiza imediatamente em tempo de execução.
+    /// </summary>
+    public bool HideStandartMenu
+    {
+        get => _hideStandartMenu;
+        set
+        {
+            if (_hideStandartMenu == value) return;
+            _hideStandartMenu = value;
+            HideStandartMenuChanged?.Invoke(this);
+            MarkDirty();
+        }
     }
 
     /// <summary>Largura mínima ao redimensionar a janela.</summary>
@@ -220,9 +238,11 @@ public sealed class FormigaPage : IDisposable
     internal event Action<FormigaPage>? SizeChanged;
     internal event Action<FormigaPage>? ResizableChanged;
     internal event Action<FormigaPage>? DisplayModeChanged;
+    internal event Action<FormigaPage>? HideStandartMenuChanged;
+    internal event Action<FormigaPage>? MinimizeRequested;
     internal event Action<FormigaPage>? Invalidated;
 
-    public FormigaPage(PageOptions options, bool isMainWindow)
+    public FormigaPage(PageOptions options, bool isMainWindow, bool defaultHideStandartMenu = false)
     {
         ArgumentNullException.ThrowIfNull(options);
 
@@ -230,6 +250,7 @@ public sealed class FormigaPage : IDisposable
         IsDevToolWindow = options.IsDevToolWindow;
         Outside = options.Outside;
         _resizable = options.Resizable;
+        _hideStandartMenu = options.HideStandartMenu ?? (!options.IsDevToolWindow && defaultHideStandartMenu);
         MinWidth = Math.Max(180, options.MinWidth);
         MinHeight = Math.Max(90, options.MinHeight);
         DimParentBackdrop = options.DimParentBackdrop;
@@ -372,6 +393,29 @@ public sealed class FormigaPage : IDisposable
         MarkDirty();
     }
 
+    /// <summary>Sincroniza o estado de exibição (Normal/Maximized/Minimized) vindo do sistema operacional sem loop.</summary>
+    internal void SyncNativeDisplayMode(WindowDisplayMode mode)
+    {
+        if (_displayMode == mode) return;
+        _displayMode = mode;
+        NeedsLayout = true;
+        MarkDirty();
+    }
+
+    /// <summary>Solicita minimização da janela nativa mesmo que o estado interno já esteja marcado como Minimized.</summary>
+    internal void RequestNativeMinimize()
+    {
+        if (_displayMode != WindowDisplayMode.Minimized)
+        {
+            DisplayMode = WindowDisplayMode.Minimized;
+        }
+        else
+        {
+            MinimizeRequested?.Invoke(this);
+            MarkDirty();
+        }
+    }
+
     /// <summary>Marca a janela (e seu ancestral nativo, se interna) para redesenho imediato.</summary>
     public void MarkDirty()
     {
@@ -422,6 +466,8 @@ public sealed class FormigaPage : IDisposable
         SizeChanged = null;
         ResizableChanged = null;
         DisplayModeChanged = null;
+        HideStandartMenuChanged = null;
+        MinimizeRequested = null;
         Invalidated = null;
         GC.SuppressFinalize(this);
     }

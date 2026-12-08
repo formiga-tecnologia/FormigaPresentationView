@@ -368,6 +368,12 @@ api.StopApp();     // Fecha todas as janelas e encerra a aplicação
 ### Modo Desenvolvimento (`DevMode`)
 Permite inspecionar e ajustar visualmente o layout da aplicação em tempo de execução. Por padrão vem desativado (`DevMode = false`) e **só entra em ação quando habilitado**.
 
+### Ocultar Barra Padrão do SO (`HideStandartMenu`)
+Configurável via `FormigaAppConfig { HideStandartMenu = true }`, `api.HideStandartMenu = true` ou por janela em `PageOptions { HideStandartMenu = true }` (funciona em **Windows, Linux e macOS**):
+- Oculta a barra de título padrão do sistema operacional (`SDL.WindowFlags.Borderless`), mantendo visível apenas o menu superior (`FormigaMenuBar`) e o conteúdo abaixo.
+- Exibe os botões **Minimizar**, **Maximizar/Restaurar** e **Fechar** integrados ao final da barra de menu superior.
+- Permite **clicar e arrastar** a área livre da barra de menu para mover a janela (e duplo clique para maximizar/restaurar), além de redimensionar pelas bordas nativamente em qualquer sistema operacional.
+
 ```csharp
 // Via objeto de configuração inicial:
 using var api = new FormigaAPI(new FormigaAppConfig

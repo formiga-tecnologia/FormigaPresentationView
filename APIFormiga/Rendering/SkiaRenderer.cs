@@ -71,6 +71,19 @@ public sealed partial class SkiaRenderer : IDisposable
             DrawPageFileDropHighlight(canvas, new RectF(4f, 4f, rootPage.Width - 8f, rootPage.Height - 8f), theme);
         }
 
+        // 7. Borda sutil externa em janelas nativas sem moldura do SO (HideStandartMenu = true)
+        if (rootPage.IsNativeWindow && rootPage.HideStandartMenu && rootPage.DisplayMode != WindowDisplayMode.Maximized)
+        {
+            using var borderPaint = new SKPaint
+            {
+                Color = theme.SurfaceBorderColor.WithAlpha(190).ToSKColor(),
+                Style = SKPaintStyle.Stroke,
+                StrokeWidth = 1f,
+                IsAntialias = false
+            };
+            canvas.DrawRect(new SKRect(0.5f, 0.5f, rootPage.Width - 0.5f, rootPage.Height - 0.5f), borderPaint);
+        }
+
         canvas.Restore();
     }
 

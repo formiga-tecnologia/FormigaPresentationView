@@ -45,6 +45,18 @@ public sealed class FormigaAPI : IDisposable
     }
 
     /// <summary>
+    /// Oculta a barra de título padrão do sistema operacional nas janelas nativas (Windows, Linux e macOS),
+    /// exibindo os controles Minimizar, Maximizar/Restaurar e Fechar no final da barra de menu superior
+    /// (<see cref="FormigaMenuBar"/>) com arraste da janela por clique-e-arraste.
+    /// Padrão: <c>false</c>.
+    /// </summary>
+    public bool HideStandartMenu
+    {
+        get => Application.HideStandartMenu;
+        set => Application.HideStandartMenu = value;
+    }
+
+    /// <summary>
     /// Cria uma nova janela (principal ou secundária).
     /// Por padrão, janelas secundárias abrem dentro da janela pai e ficam contidas nela;
     /// passe <c>outside: true</c> para permitir que ela seja movida para fora como janela independente.

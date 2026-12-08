@@ -20,6 +20,14 @@ public sealed class FormigaAppConfig
     /// </summary>
     public bool HideConsoleOnStart { get; set; } = true;
 
+    /// <summary>
+    /// Oculta a barra de título padrão do sistema operacional nas janelas nativas (Windows, Linux e macOS),
+    /// exibindo os botões Minimizar, Maximizar/Restaurar e Fechar integrados ao final da barra de menu superior
+    /// (<c>FormigaMenuBar</c>) com suporte a arrastar a janela clicando e arrastando pela barra de menu.
+    /// Padrão: <c>false</c>.
+    /// </summary>
+    public bool HideStandartMenu { get; set; }
+
     /// <summary>Tema inicial opcional.</summary>
     public ThemePreset? InitialTheme { get; set; }
 }

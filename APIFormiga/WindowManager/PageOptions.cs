@@ -57,6 +57,14 @@ public sealed class PageOptions
     /// <summary>Página pai (se nula e já existir janela principal, associa-se automaticamente à janela principal).</summary>
     public FormigaPage? Parent { get; set; }
 
+    /// <summary>
+    /// Oculta a barra de título padrão do sistema operacional nesta janela nativa,
+    /// integrando os botões Minimizar, Maximizar e Fechar ao final do <c>FormigaMenuBar</c>
+    /// com suporte a arrastar a janela pela barra de menu.
+    /// Quando nulo (padrão), herda a configuração global <c>HideStandartMenu</c> da aplicação.
+    /// </summary>
+    public bool? HideStandartMenu { get; set; }
+
     /// <summary>Sobrescrita opcional de estilo da janela.</summary>
     public ViewStyle? Style { get; set; }
 
