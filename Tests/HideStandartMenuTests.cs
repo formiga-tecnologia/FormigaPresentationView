@@ -209,9 +209,9 @@ public sealed class HideStandartMenuTests
     }
 
     [Theory]
-    [InlineData(ThemePreset.MacOsMojaveLight)]
-    [InlineData(ThemePreset.MacOsMojaveDark)]
-    [InlineData(ThemePreset.WindowsVistaAero)]
+    [InlineData(ThemePreset.Light)]
+    [InlineData(ThemePreset.Dark)]
+    [InlineData(ThemePreset.Glass)]
     public void SkiaRenderer_RendersMenuBarWindowControlsAndRedCloseHover_ForAllThemes(ThemePreset preset)
     {
         using var api = new FormigaAPI(new FormigaAppConfig

@@ -219,7 +219,7 @@ public static class MainPage
 
         api.CreateButton(mainPage, new ButtonOptions
         {
-            Text = "Vista Aero",
+            Text = "Tema Glass",
             X = -170,
             Y = 82,
             Width = 150,
@@ -228,14 +228,14 @@ public static class MainPage
             VerticalAlignment = VerticalAlignment.Center,
             OnClick = () =>
             {
-                api.ThemeApp(ThemePreset.WindowsVistaAero);
-                title.Text = "Tema ativo: Windows Vista Aero";
+                api.ThemeApp(ThemePreset.Glass);
+                title.Text = "Tema ativo: Glass";
             }
         });
 
         api.CreateButton(mainPage, new ButtonOptions
         {
-            Text = "Mojave Light",
+            Text = "Tema Light",
             X = 0,
             Y = 82,
             Width = 150,
@@ -244,14 +244,14 @@ public static class MainPage
             VerticalAlignment = VerticalAlignment.Center,
             OnClick = () =>
             {
-                api.ThemeApp(ThemePreset.MacOsMojaveLight);
-                title.Text = "Tema ativo: macOS Mojave Light";
+                api.ThemeApp(ThemePreset.Light);
+                title.Text = "Tema ativo: Light";
             }
         });
 
         api.CreateButton(mainPage, new ButtonOptions
         {
-            Text = "Mojave Dark",
+            Text = "Tema Dark",
             X = 170,
             Y = 82,
             Width = 150,
@@ -260,8 +260,8 @@ public static class MainPage
             VerticalAlignment = VerticalAlignment.Center,
             OnClick = () =>
             {
-                api.ThemeApp(ThemePreset.MacOsMojaveDark);
-                title.Text = "Tema ativo: macOS Mojave Dark";
+                api.ThemeApp(ThemePreset.Dark);
+                title.Text = "Tema ativo: Dark";
             }
         });
 
@@ -346,7 +346,9 @@ if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
 }
 
 $InstallRoot = Join-Path $env:LOCALAPPDATA "FormigaPresentationView\template"
-if (Test-Path $InstallRoot) {
+$IsUpgrade = Test-Path $InstallRoot
+if ($IsUpgrade) {
+    Write-Host "==> Instalacao anterior detectada em $InstallRoot. Atualizando para a nova versao..." -ForegroundColor Yellow
     try { dotnet new uninstall $InstallRoot 2>$null | Out-Null } catch {}
     Remove-Item -Recurse -Force $InstallRoot
 }
@@ -358,6 +360,9 @@ Copy-Item -Force (Join-Path $LibsDir "FormigaPresentationView.dll") (Join-Path $
 if (Test-Path (Join-Path $LibsDir "FormigaPresentationView.xml")) {
     Copy-Item -Force (Join-Path $LibsDir "FormigaPresentationView.xml") (Join-Path $InstallRoot "libs")
 }
+if (Test-Path (Join-Path $LibsDir "FormigaPresentationView.pdb")) {
+    Copy-Item -Force (Join-Path $LibsDir "FormigaPresentationView.pdb") (Join-Path $InstallRoot "libs")
+}
 
 Write-Host "==> Registrando template 'dotnet new formiga'..." -ForegroundColor Cyan
 dotnet new install $InstallRoot --force
@@ -366,7 +371,11 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Write-Host ""
-Write-Host "Instalacao concluida com sucesso!" -ForegroundColor Green
+if ($IsUpgrade) {
+    Write-Host "Atualizacao para a nova versao concluida com sucesso!" -ForegroundColor Green
+} else {
+    Write-Host "Instalacao concluida com sucesso!" -ForegroundColor Green
+}
 Write-Host "Agora voce pode criar projetos do zero em qualquer pasta (sem precisar de IDE):" -ForegroundColor White
 Write-Host "  dotnet new formiga -n MeuApp" -ForegroundColor Yellow
 Write-Host "  cd MeuApp" -ForegroundColor Yellow
@@ -393,17 +402,40 @@ pause
     Remove o template global `dotnet new formiga` do Windows.
 #>
 $ErrorActionPreference = "Stop"
-$InstallRoot = Join-Path $env:LOCALAPPDATA "FormigaPresentationView\template"
+$BaseInstallDir = Join-Path $env:LOCALAPPDATA "FormigaPresentationView"
+$InstallRoot = Join-Path $BaseInstallDir "template"
+
+Write-Host "==> Removendo template global 'dotnet new formiga'..." -ForegroundColor Cyan
 
 if (Get-Command dotnet -ErrorAction SilentlyContinue) {
-    try { dotnet new uninstall $InstallRoot } catch {}
+    try { dotnet new uninstall $InstallRoot 2>$null | Out-Null } catch {}
 }
 
 if (Test-Path $InstallRoot) {
+    Write-Host "==> Removendo arquivos instalados em $InstallRoot..." -ForegroundColor Cyan
     Remove-Item -Recurse -Force $InstallRoot
 }
 
-Write-Host "Template FormigaPresentationView removido." -ForegroundColor Green
+if ((Test-Path $BaseInstallDir) -and -not (Get-ChildItem -Path $BaseInstallDir -Force)) {
+    Remove-Item -Force $BaseInstallDir
+}
+
+Write-Host ""
+Write-Host "Desinstalacao do FormigaPresentationView concluida com sucesso!" -ForegroundColor Green
+'@
+
+    $uninstallBat = @'
+@echo off
+setlocal
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0uninstall.ps1"
+if errorlevel 1 (
+    echo.
+    echo A desinstalacao falhou. Verifique as mensagens acima.
+    pause
+    exit /b 1
+)
+echo.
+pause
 '@
 
     $newProjectPs1 = @'
@@ -510,6 +542,7 @@ if errorlevel 1 (
         "install.ps1"     = $installPs1
         "install.bat"     = $installBat
         "uninstall.ps1"   = $uninstallPs1
+        "uninstall.bat"   = $uninstallBat
         "new-project.ps1" = $newProjectPs1
         "new-project.bat" = $newProjectBat
         "run.ps1"         = $runPs1
@@ -537,6 +570,7 @@ fi
 INSTALL_ROOT="${XDG_DATA_HOME:-$HOME/.local/share}/FormigaPresentationView/template"
 
 if [ -d "$INSTALL_ROOT" ]; then
+    echo "==> Instalacao anterior detectada em $INSTALL_ROOT. Atualizando para a nova versao..."
     dotnet new uninstall "$INSTALL_ROOT" >/dev/null 2>&1 || true
     rm -rf "$INSTALL_ROOT"
 fi
@@ -698,7 +732,7 @@ cd MeuApp
 dotnet run
 ```
 
-> Para desinstalar o template posteriormente, execute `.\uninstall.ps1`.
+> Para desinstalar o template posteriormente, dê **duplo clique** em `uninstall.bat` ou execute `.\uninstall.ps1`.
 
 ---
 
@@ -743,8 +777,8 @@ FormigaPresentationView-__PLATFORM__/
 |-- App.cs                            # Configuracao da FormigaAPI
 |-- app/Page/MainPage.cs              # Tela inicial de exemplo
 |-- template/                         # Template para `dotnet new formiga`
-|-- install.bat / install.ps1         # Instalador do template global
-|-- uninstall.ps1                     # Desinstalador do template
+|-- install.bat / install.ps1         # Instalador/atualizador do template global
+|-- uninstall.bat / uninstall.ps1     # Desinstalador do template global
 |-- new-project.bat / new-project.ps1 # Criador rapido de projetos do zero
 `-- run.bat / run.ps1                 # Execucao imediata do projeto inicial
 ```
@@ -942,7 +976,7 @@ $Platforms = @(
             "FormigaBundle.native.win-arm64.libSkiaSharp.dll.gz"
         )
         OutputType        = "WinExe"
-        InitialTheme      = "WindowsVistaAero"
+        InitialTheme      = "Glass"
         ArchSummary       = "x64, x86 e ARM64"
         InstallDotnetHint = '`winget install Microsoft.DotNet.SDK.9` ou baixe em https://dotnet.microsoft.com/download/dotnet/9.0'
         ExtraNotes        = @'
@@ -966,7 +1000,7 @@ $Platforms = @(
             "FormigaBundle.native.osx.libSkiaSharp.dylib.gz"
         )
         OutputType        = "Exe"
-        InitialTheme      = "MacOsMojaveLight"
+        InitialTheme      = "Light"
         ArchSummary       = "Apple Silicon ARM64 e Intel x64"
         InstallDotnetHint = '`brew install --cask dotnet-sdk` ou baixe em https://dotnet.microsoft.com/download/dotnet/9.0'
         ExtraNotes        = @'
@@ -995,7 +1029,7 @@ $Platforms = @(
             "FormigaBundle.native.linux-arm64.libSkiaSharp.so.gz"
         )
         OutputType        = "Exe"
-        InitialTheme      = "MacOsMojaveLight"
+        InitialTheme      = "Light"
         ArchSummary       = "x64 e ARM64 - X11/Wayland"
         InstallDotnetHint = 'Instale via gerenciador da sua distro (`apt`/`dnf`/`pacman`) ou em https://dotnet.microsoft.com/download/dotnet/9.0'
         ExtraNotes        = @'

@@ -304,6 +304,10 @@ public sealed class FormigaPage : IDisposable
         {
             if (view is FormigaPanel panel)
                 panel.SyncOwnerPage(this);
+            else if (view is FormigaSideBar sideBar)
+                sideBar.SyncOwnerPage(this);
+            else if (view is FormigaTabGroup tabGroup)
+                tabGroup.SyncOwnerPage(this);
             else
                 view.OwnerPage = this;
 
@@ -313,30 +317,45 @@ public sealed class FormigaPage : IDisposable
         }
     }
 
-    /// <summary>Enumera todos os componentes da página, incluindo filhos dentro de painéis.</summary>
+    /// <summary>Enumera todos os componentes da página, incluindo filhos dentro de painéis, barras laterais e guias.</summary>
     public IEnumerable<FormigaView> EnumerateAllViews()
     {
         foreach (FormigaView view in _views)
         {
             if (view.IsDisposed) continue;
-            yield return view;
-            if (view is FormigaPanel panel)
-            {
-                foreach (FormigaView desc in EnumeratePanelChildren(panel))
-                    yield return desc;
-            }
+            foreach (FormigaView item in EnumerateViewTree(view))
+                yield return item;
         }
     }
 
-    private static IEnumerable<FormigaView> EnumeratePanelChildren(FormigaPanel panel)
+    private static IEnumerable<FormigaView> EnumerateViewTree(FormigaView view)
     {
-        foreach (FormigaView child in panel.Children)
+        yield return view;
+
+        if (view is FormigaPanel panel)
         {
-            if (child.IsDisposed) continue;
-            yield return child;
-            if (child is FormigaPanel subPanel)
+            foreach (FormigaView child in panel.Children)
             {
-                foreach (FormigaView desc in EnumeratePanelChildren(subPanel))
+                if (child.IsDisposed) continue;
+                foreach (FormigaView desc in EnumerateViewTree(child))
+                    yield return desc;
+            }
+        }
+        else if (view is FormigaSideBar sideBar)
+        {
+            foreach (FormigaView child in sideBar.Children)
+            {
+                if (child.IsDisposed) continue;
+                foreach (FormigaView desc in EnumerateViewTree(child))
+                    yield return desc;
+            }
+        }
+        else if (view is FormigaTabGroup tabGroup)
+        {
+            foreach (TabPageItem tab in tabGroup.Tabs)
+            {
+                if (tab.ContentPanel.IsDisposed) continue;
+                foreach (FormigaView desc in EnumerateViewTree(tab.ContentPanel))
                     yield return desc;
             }
         }

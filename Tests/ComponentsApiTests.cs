@@ -348,9 +348,9 @@ public sealed class ComponentsApiTests
     }
 
     [Theory]
-    [InlineData(ThemePreset.MacOsMojaveLight)]
-    [InlineData(ThemePreset.MacOsMojaveDark)]
-    [InlineData(ThemePreset.WindowsVistaAero)]
+    [InlineData(ThemePreset.Light)]
+    [InlineData(ThemePreset.Dark)]
+    [InlineData(ThemePreset.Glass)]
     public void ControlPage_RendersAllComponentsAndOverlaysAcrossAllThemes(ThemePreset preset)
     {
         using var api = new FormigaAPI();

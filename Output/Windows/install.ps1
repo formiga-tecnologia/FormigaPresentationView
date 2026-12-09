@@ -15,7 +15,9 @@ if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
 }
 
 $InstallRoot = Join-Path $env:LOCALAPPDATA "FormigaPresentationView\template"
-if (Test-Path $InstallRoot) {
+$IsUpgrade = Test-Path $InstallRoot
+if ($IsUpgrade) {
+    Write-Host "==> Instalacao anterior detectada em $InstallRoot. Atualizando para a nova versao..." -ForegroundColor Yellow
     try { dotnet new uninstall $InstallRoot 2>$null | Out-Null } catch {}
     Remove-Item -Recurse -Force $InstallRoot
 }
@@ -27,6 +29,9 @@ Copy-Item -Force (Join-Path $LibsDir "FormigaPresentationView.dll") (Join-Path $
 if (Test-Path (Join-Path $LibsDir "FormigaPresentationView.xml")) {
     Copy-Item -Force (Join-Path $LibsDir "FormigaPresentationView.xml") (Join-Path $InstallRoot "libs")
 }
+if (Test-Path (Join-Path $LibsDir "FormigaPresentationView.pdb")) {
+    Copy-Item -Force (Join-Path $LibsDir "FormigaPresentationView.pdb") (Join-Path $InstallRoot "libs")
+}
 
 Write-Host "==> Registrando template 'dotnet new formiga'..." -ForegroundColor Cyan
 dotnet new install $InstallRoot --force
@@ -35,7 +40,11 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Write-Host ""
-Write-Host "Instalacao concluida com sucesso!" -ForegroundColor Green
+if ($IsUpgrade) {
+    Write-Host "Atualizacao para a nova versao concluida com sucesso!" -ForegroundColor Green
+} else {
+    Write-Host "Instalacao concluida com sucesso!" -ForegroundColor Green
+}
 Write-Host "Agora voce pode criar projetos do zero em qualquer pasta (sem precisar de IDE):" -ForegroundColor White
 Write-Host "  dotnet new formiga -n MeuApp" -ForegroundColor Yellow
 Write-Host "  cd MeuApp" -ForegroundColor Yellow

@@ -42,7 +42,7 @@ cd MeuApp
 dotnet run
 ```
 
-> Para desinstalar o template posteriormente, execute `.\uninstall.ps1`.
+> Para desinstalar o template posteriormente, dÃª **duplo clique** em `uninstall.bat` ou execute `.\uninstall.ps1`.
 
 ---
 
@@ -87,8 +87,8 @@ FormigaPresentationView-Windows/
 |-- App.cs                            # Configuracao da FormigaAPI
 |-- app/Page/MainPage.cs              # Tela inicial de exemplo
 |-- template/                         # Template para `dotnet new formiga`
-|-- install.bat / install.ps1         # Instalador do template global
-|-- uninstall.ps1                     # Desinstalador do template
+|-- install.bat / install.ps1         # Instalador/atualizador do template global
+|-- uninstall.bat / uninstall.ps1     # Desinstalador do template global
 |-- new-project.bat / new-project.ps1 # Criador rapido de projetos do zero
 `-- run.bat / run.ps1                 # Execucao imediata do projeto inicial
 ```

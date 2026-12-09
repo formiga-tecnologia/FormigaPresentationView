@@ -14,15 +14,16 @@ public sealed class GreetingEvents
 {
     private static readonly ThemePreset[] Presets =
     [
-        ThemePreset.MacOsMojaveLight,
-        ThemePreset.WindowsVistaAero,
-        ThemePreset.MacOsMojaveDark
+        ThemePreset.Light,
+        ThemePreset.Glass,
+        ThemePreset.Dark
     ];
 
     private readonly FormigaAPI _api;
     private FormigaPage? _activeGreetingDialog;
     private FormigaPage? _activeControlPage;
     private FormigaPage? _activeTextStudioPage;
+    private FormigaPage? _activeWorkspaceShowcasePage;
     private int _currentPresetIndex;
 
     public GreetingEvents(FormigaAPI api)
@@ -65,6 +66,24 @@ public sealed class GreetingEvents
 
         _activeTextStudioPage = TextStudioPage.Create(_api, parentPage, outside);
         return _activeTextStudioPage;
+    }
+
+    /// <summary>
+    /// Abre a página de demonstração dos novos componentes (Lista, Barra Lateral, Guias e Visão de Tabela).
+    /// </summary>
+    public FormigaPage HandleOpenWorkspaceShowcasePage(FormigaPage parentPage, bool outside = false)
+    {
+        if (_activeWorkspaceShowcasePage is not null && !_activeWorkspaceShowcasePage.IsClosed)
+        {
+            if (_activeWorkspaceShowcasePage.DisplayMode == WindowDisplayMode.Minimized)
+                _activeWorkspaceShowcasePage.DisplayMode = WindowDisplayMode.Normal;
+
+            _api.UpdateView();
+            return _activeWorkspaceShowcasePage;
+        }
+
+        _activeWorkspaceShowcasePage = WorkspaceShowcasePage.Create(_api, parentPage, outside);
+        return _activeWorkspaceShowcasePage;
     }
 
     /// <summary>Aplica diretamente um tema escolhido pelo menu.</summary>
@@ -110,7 +129,7 @@ public sealed class GreetingEvents
     }
 
     /// <summary>
-    /// Alterna em tempo real entre os temas macOS Mojave Light, Windows Vista Aero e macOS Mojave Dark.
+    /// Alterna em tempo real entre os temas Light, Glass e Dark.
     /// </summary>
     public void HandleCycleTheme(FormigaButton themeButton, FormigaText subtitleText)
     {

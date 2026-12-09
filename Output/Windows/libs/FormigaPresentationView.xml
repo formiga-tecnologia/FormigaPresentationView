@@ -148,6 +148,39 @@
             do sistema operacional e também aceitando Drag and Drop de arquivos diretamente do computador.
             </summary>
         </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.CreateList(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.Components.ListOptions,FormigaPresentationView.APIFormiga.Components.FormigaPanel)">
+            <summary>
+            Cria e adiciona um componente de lista vertical rolável (<see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaList"/>)
+            com suporte a seleção simples ou múltipla, ícones, subtítulos, badges e divisores.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.CreateSideBar(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.Components.SideBarOptions,FormigaPresentationView.APIFormiga.Components.FormigaPanel)">
+            <summary>
+            Cria e adiciona uma barra lateral (<see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaSideBar"/>) que pode se fixar
+            à esquerda, à direita ou operar em modo flutuante (arrastável pelo cabeçalho).
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.AddToSideBar``1(FormigaPresentationView.APIFormiga.Components.FormigaSideBar,``0)">
+            <summary>Insere um componente filho dentro de uma <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaSideBar"/>.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.CreateTabGroup(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.Components.TabGroupOptions,FormigaPresentationView.APIFormiga.Components.FormigaPanel)">
+            <summary>
+            Cria e adiciona um agrupamento de guias (<see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaTabGroup"/>) com suporte
+            dinâmico à orientação horizontal ou vertical.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.AddToTab``1(FormigaPresentationView.APIFormiga.Components.FormigaTabGroup,System.Int32,``0)">
+            <summary>Insere um componente filho dentro de uma guia específica pelo índice em <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaTabGroup"/>.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.AddToTab``1(FormigaPresentationView.APIFormiga.Components.FormigaTabGroup,FormigaPresentationView.APIFormiga.Components.TabPageItem,``0)">
+            <summary>Insere um componente filho dentro de uma guia específica em <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaTabGroup"/>.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.CreateTableView(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.Components.TableViewOptions,FormigaPresentationView.APIFormiga.Components.FormigaPanel)">
+            <summary>
+            Cria e adiciona uma visão de tabela (<see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaTableView"/>) com cores de linhas (grade)
+            e cores de preenchimento customizáveis, ordenação por coluna e barras de rolagem.
+            </summary>
+        </member>
         <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.SetOpacity(FormigaPresentationView.APIFormiga.Components.FormigaView,System.Single)">
             <summary>
             Altera dinamicamente a opacidade de qualquer componente (0.0 = transparente, 1.0 = opaco).
@@ -251,7 +284,7 @@
             </summary>
         </member>
         <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.ThemeApp(FormigaPresentationView.APIFormiga.ThemeManager.FormigaTheme)">
-            <summary>Aplica um tema global personalizado à aplicação (claro, escuro, Vista Aero, macOS Mojave, etc.).</summary>
+            <summary>Aplica um tema global personalizado à aplicação (Light, Dark, Glass ou tema customizado).</summary>
         </member>
         <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.ThemeApp(FormigaPresentationView.APIFormiga.ThemeManager.ThemePreset)">
             <summary>Aplica um tema global pronto (preset) à aplicação.</summary>
@@ -808,6 +841,30 @@
             Caixa de texto padrão de linha única (especialização direta de <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaInput"/> em modo Texto).
             </summary>
         </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.ListSelectionMode">
+            <summary>Modo de seleção suportado pelo componente <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaList"/>.</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Components.ListSelectionMode.Single">
+            <summary>Permite selecionar apenas um item por vez.</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Components.ListSelectionMode.Multiple">
+            <summary>Permite marcar ou desmarcar múltiplos itens simultaneamente.</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Components.ListSelectionMode.None">
+            <summary>Apenas exibição (sem seleção ativa).</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.ListItem">
+            <summary>Item individual exibido em uma <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaList"/>.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.ListOptions">
+            <summary>Opções de criação de uma lista via API <c>CreateList</c>.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.FormigaList">
+            <summary>
+            Componente de lista vertical rolável com suporte a ícones, subtítulos, badges,
+            seleção simples ou múltipla, cores customizáveis, divisores e navegação por teclado.
+            </summary>
+        </member>
         <member name="T:FormigaPresentationView.APIFormiga.Components.MenuBarWindowButton">
             <summary>Botões de controle de janela exibidos no final da barra de menu quando <c>HideStandartMenu = true</c>.</summary>
         </member>
@@ -1072,6 +1129,46 @@
         <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaRichBox.ScrollBy(System.Single)">
             <summary>Rola o texto verticalmente pelo deslocamento informado.</summary>
         </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.SideBarDockMode">
+            <summary>Modo de fixação/posicionamento da barra lateral (<see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaSideBar"/>).</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Components.SideBarDockMode.Left">
+            <summary>Fixada na borda esquerda do contêiner.</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Components.SideBarDockMode.Right">
+            <summary>Fixada na borda direita do contêiner.</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Components.SideBarDockMode.Floating">
+            <summary>Flutuante e livremente reposicionável por clique-e-arraste no cabeçalho.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.SideBarHeaderAction">
+            <summary>Botões de controle rápido exibidos no cabeçalho da barra lateral.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.SideBarItem">
+            <summary>Item de navegação clicável exibido na <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaSideBar"/>.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.SideBarOptions">
+            <summary>Opções de criação de uma barra lateral via API <c>CreateSideBar</c>.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.FormigaSideBar">
+            <summary>
+            Barra lateral versátil que pode ser fixada na <b>Esquerda</b>, na <b>Direita</b> ou em modo
+            <b>Flutuante</b> (arrastável pelo cabeçalho), suportando itens de navegação, recolhimento
+            e hospedagem de componentes filhos.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaSideBar.DockMode">
+            <summary>Modo de fixação atual: Esquerda, Direita ou Flutuante.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaSideBar.ComputeDockedBounds(FormigaPresentationView.APIFormiga.Layout.RectF)">
+            <summary>Calcula os limites finais da barra lateral dentro do contêiner informado.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaSideBar.MoveFloating(System.Single,System.Single,FormigaPresentationView.APIFormiga.Layout.RectF)">
+            <summary>Move a barra lateral quando estiver em modo Flutuante, mantendo-a dentro do contêiner.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaSideBar.GetChildrenContainerRect">
+            <summary>Retângulo disponível para hospedar componentes filhos adicionados à barra lateral.</summary>
+        </member>
         <member name="T:FormigaPresentationView.APIFormiga.Components.SliderOptions">
             <summary>Opções de criação do controlador numérico / slider (ex.: 1 a 10) via API <c>CreateSlider</c>.</summary>
         </member>
@@ -1104,6 +1201,97 @@
         </member>
         <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaSlider.SetValueFromPointerX(System.Single)">
             <summary>Atualiza o valor do controlador com base na coordenada X do mouse.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.TabOrientation">
+            <summary>Orientação da faixa de guias em um <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaTabGroup"/>.</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Components.TabOrientation.Horizontal">
+            <summary>Guias alinhadas horizontalmente no topo do agrupamento.</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Components.TabOrientation.Vertical">
+            <summary>Guias empilhadas verticalmente na lateral esquerda do agrupamento.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.TabPageItem">
+            <summary>Representa uma guia individual dentro de um <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaTabGroup"/>.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.TabPageItem.ContentPanel">
+            <summary>Painel interno que hospeda os componentes desta guia.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.TabPageItem.AddChild(FormigaPresentationView.APIFormiga.Components.FormigaView)">
+            <summary>Adiciona um componente filho ao painel interno desta guia.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.TabPageItem.RemoveChild(FormigaPresentationView.APIFormiga.Components.FormigaView)">
+            <summary>Remove um componente filho desta guia.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.TabGroupOptions">
+            <summary>Opções de criação de um agrupamento de guias via API <c>CreateTabGroup</c>.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.FormigaTabGroup">
+            <summary>
+            Agrupamento de guias (abas) com suporte dinâmico à orientação <b>Horizontal</b> ou <b>Vertical</b>.
+            Cada guia possui um <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaPanel"/> gerenciado onde qualquer componente pode ser inserido.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaTabGroup.Orientation">
+            <summary>Orientação atual das guias (<see cref="F:FormigaPresentationView.APIFormiga.Components.TabOrientation.Horizontal"/> ou <see cref="F:FormigaPresentationView.APIFormiga.Components.TabOrientation.Vertical"/>).</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.TableGridLinesVisibility">
+            <summary>Visibilidade das linhas de grade da <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaTableView"/>.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.TableColumn">
+            <summary>Definição de coluna da <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaTableView"/>.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.TableCell">
+            <summary>Célula individual de uma linha da <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaTableView"/> com preenchimento e texto customizáveis.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.TableRow">
+            <summary>Linha da <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaTableView"/> com cores de preenchimento e linha de grade customizáveis.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.TableViewOptions">
+            <summary>Opções de criação de uma visão de tabela via API <c>CreateTableView</c>.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.FormigaTableView">
+            <summary>
+            Visão de Tabela interativa com cores de linhas (grade horizontal, vertical, cabeçalho e por linha)
+            e cores de preenchimento (cabeçalho, linhas pares/ímpares, linha individual, célula individual, hover e seleção)
+            totalmente customizáveis, ordenação por coluna e barras de rolagem.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaTableView.GridLineColor">
+            <summary>Cor padrão das linhas da grade (usada quando HorizontalLineColor / VerticalLineColor não estão definidas).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaTableView.HorizontalLineColor">
+            <summary>Cor customizada das linhas horizontais entre registros.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaTableView.VerticalLineColor">
+            <summary>Cor customizada das linhas verticais entre colunas.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaTableView.HeaderLineColor">
+            <summary>Cor customizada da linha separadora do cabeçalho.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaTableView.HeaderFillColor">
+            <summary>Cor de preenchimento do cabeçalho da tabela.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaTableView.RowFillColor">
+            <summary>Cor de preenchimento das linhas (linhas pares quando zebrado está ativo).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaTableView.AlternateRowFillColor">
+            <summary>Cor de preenchimento das linhas alternadas (ímpares).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaTableView.SelectedRowFillColor">
+            <summary>Cor de preenchimento da linha selecionada.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaTableView.HoverRowFillColor">
+            <summary>Cor de preenchimento ao passar o mouse sobre uma linha.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaTableView.SetRowFillColor(System.Int32,System.Nullable{FormigaPresentationView.APIFormiga.ThemeManager.FormigaColor})">
+            <summary>Define a cor de preenchimento de uma linha específica.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaTableView.SetRowGridLineColor(System.Int32,System.Nullable{FormigaPresentationView.APIFormiga.ThemeManager.FormigaColor})">
+            <summary>Define a cor da linha de grade inferior de uma linha específica.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaTableView.SetCellFillColor(System.Int32,System.Int32,System.Nullable{FormigaPresentationView.APIFormiga.ThemeManager.FormigaColor})">
+            <summary>Define a cor de preenchimento de uma célula específica.</summary>
         </member>
         <member name="T:FormigaPresentationView.APIFormiga.Components.TextOptions">
             <summary>
@@ -1994,8 +2182,8 @@
         <member name="T:FormigaPresentationView.APIFormiga.Rendering.SkiaRenderer">
             <summary>
             Renderizador 2D multiplataforma baseado em SkiaSharp.
-            Desenha janelas principais, janelas internas (MDI) com visual inspirado em macOS Mojave
-            ou Windows Vista Aero, bordas arredondadas, sombras, transparências, animações e componentes.
+            Desenha janelas principais, janelas internas (MDI) nos estilos Minimal ou Classic (Glass),
+            bordas arredondadas, sombras, transparências, animações e componentes.
             </summary>
         </member>
         <member name="M:FormigaPresentationView.APIFormiga.Rendering.SkiaRenderer.DrawVectorIcon(SkiaSharp.SKCanvas,System.String,FormigaPresentationView.APIFormiga.Layout.RectF,SkiaSharp.SKColor)">
@@ -2020,7 +2208,7 @@
             </summary>
         </member>
         <member name="M:FormigaPresentationView.APIFormiga.ThemeManager.FormigaTheme.FromPreset(FormigaPresentationView.APIFormiga.ThemeManager.ThemePreset,System.String)">
-            <summary>Cria um tema pré-configurado inspirado no macOS Mojave ou Windows Vista Aero.</summary>
+            <summary>Cria um tema pré-configurado genérico (Light, Dark ou Glass).</summary>
         </member>
         <member name="T:FormigaPresentationView.APIFormiga.ThemeManager.ThemeManager">
             <summary>
@@ -2065,14 +2253,23 @@
         <member name="T:FormigaPresentationView.APIFormiga.ThemeManager.WindowChromeStyle">
             <summary>Estilo visual da barra de título e controles das janelas internas.</summary>
         </member>
-        <member name="F:FormigaPresentationView.APIFormiga.ThemeManager.WindowChromeStyle.MacOsMojave">
-            <summary>Estilo inspirado no macOS Mojave (botões semáforo à esquerda e vidro fosco).</summary>
+        <member name="F:FormigaPresentationView.APIFormiga.ThemeManager.WindowChromeStyle.Minimal">
+            <summary>Estilo minimalista (controles circulares à esquerda e título centralizado).</summary>
         </member>
-        <member name="F:FormigaPresentationView.APIFormiga.ThemeManager.WindowChromeStyle.WindowsVistaAero">
-            <summary>Estilo inspirado no Windows Vista Aero (reflexo vítreo brilhante e controles à direita).</summary>
+        <member name="F:FormigaPresentationView.APIFormiga.ThemeManager.WindowChromeStyle.Classic">
+            <summary>Estilo clássico vítreo (reflexo brilhante e controles retangulares à direita).</summary>
         </member>
         <member name="T:FormigaPresentationView.APIFormiga.ThemeManager.ThemePreset">
             <summary>Temas integrados prontos para uso.</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.ThemeManager.ThemePreset.Light">
+            <summary>Tema claro moderno com superfície limpa.</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.ThemeManager.ThemePreset.Dark">
+            <summary>Tema escuro moderno de alto contraste suave.</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.ThemeManager.ThemePreset.Glass">
+            <summary>Tema vítreo translúcido com brilho suave.</summary>
         </member>
         <member name="T:FormigaPresentationView.APIFormiga.ThemeManager.ShadowStyle">
             <summary>Configuração de sombra projetada.</summary>
@@ -2209,7 +2406,7 @@
             <summary>Adiciona um componente à página e agenda recálculo de layout e renderização.</summary>
         </member>
         <member name="M:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.EnumerateAllViews">
-            <summary>Enumera todos os componentes da página, incluindo filhos dentro de painéis.</summary>
+            <summary>Enumera todos os componentes da página, incluindo filhos dentro de painéis, barras laterais e guias.</summary>
         </member>
         <member name="M:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.RemoveView(FormigaPresentationView.APIFormiga.Components.FormigaView)">
             <summary>Remove um componente da página.</summary>

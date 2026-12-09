@@ -121,6 +121,7 @@ public sealed class FormigaAPI : IDisposable
 
         if (options.OnClick is not null)
         {
+            button.PendingOptionsClick = null;
             OnEvent(button, ViewEventType.OnClick, _ => options.OnClick());
         }
 
@@ -256,6 +257,7 @@ public sealed class FormigaAPI : IDisposable
         ArgumentNullException.ThrowIfNull(panel);
         ArgumentNullException.ThrowIfNull(child);
 
+        BindPendingButtonClick(child);
         panel.AddChild(child);
         if (panel.OwnerPage is not null)
         {
@@ -424,6 +426,126 @@ public sealed class FormigaAPI : IDisposable
         Application.BindFilePicker(picker);
         AttachView(page, picker, parentPanel);
         return picker;
+    }
+
+    /// <summary>
+    /// Cria e adiciona um componente de lista vertical rolável (<see cref="FormigaList"/>)
+    /// com suporte a seleção simples ou múltipla, ícones, subtítulos, badges e divisores.
+    /// </summary>
+    public FormigaList CreateList(FormigaPage page, ListOptions options, FormigaPanel? parentPanel = null)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(options);
+
+        var list = new FormigaList(options);
+        AttachView(page, list, parentPanel);
+        return list;
+    }
+
+    /// <summary>
+    /// Cria e adiciona uma barra lateral (<see cref="FormigaSideBar"/>) que pode se fixar
+    /// à esquerda, à direita ou operar em modo flutuante (arrastável pelo cabeçalho).
+    /// </summary>
+    public FormigaSideBar CreateSideBar(FormigaPage page, SideBarOptions options, FormigaPanel? parentPanel = null)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(options);
+
+        var sideBar = new FormigaSideBar(options);
+        AttachView(page, sideBar, parentPanel);
+        return sideBar;
+    }
+
+    /// <summary>Insere um componente filho dentro de uma <see cref="FormigaSideBar"/>.</summary>
+    public T AddToSideBar<T>(FormigaSideBar sideBar, T child) where T : FormigaView
+    {
+        ArgumentNullException.ThrowIfNull(sideBar);
+        ArgumentNullException.ThrowIfNull(child);
+
+        BindPendingButtonClick(child);
+        sideBar.AddChild(child);
+        if (sideBar.OwnerPage is not null)
+        {
+            Application.WindowManager.RecalculateLayout(sideBar.OwnerPage);
+            if (!sideBar.OwnerPage.IsDevToolWindow)
+                Application.DevModeManager.NotifySceneStructureChanged();
+        }
+
+        return child;
+    }
+
+    /// <summary>
+    /// Cria e adiciona um agrupamento de guias (<see cref="FormigaTabGroup"/>) com suporte
+    /// dinâmico à orientação horizontal ou vertical.
+    /// </summary>
+    public FormigaTabGroup CreateTabGroup(FormigaPage page, TabGroupOptions options, FormigaPanel? parentPanel = null)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(options);
+
+        var tabGroup = new FormigaTabGroup(options);
+        AttachView(page, tabGroup, parentPanel);
+        return tabGroup;
+    }
+
+    /// <summary>Insere um componente filho dentro de uma guia específica pelo índice em <see cref="FormigaTabGroup"/>.</summary>
+    public T AddToTab<T>(FormigaTabGroup tabGroup, int tabIndex, T child) where T : FormigaView
+    {
+        ArgumentNullException.ThrowIfNull(tabGroup);
+        ArgumentNullException.ThrowIfNull(child);
+
+        BindPendingButtonClick(child);
+        tabGroup.AddChildToTab(tabIndex, child);
+        if (tabGroup.OwnerPage is not null)
+        {
+            Application.WindowManager.RecalculateLayout(tabGroup.OwnerPage);
+            if (!tabGroup.OwnerPage.IsDevToolWindow)
+                Application.DevModeManager.NotifySceneStructureChanged();
+        }
+
+        return child;
+    }
+
+    /// <summary>Insere um componente filho dentro de uma guia específica em <see cref="FormigaTabGroup"/>.</summary>
+    public T AddToTab<T>(FormigaTabGroup tabGroup, TabPageItem tab, T child) where T : FormigaView
+    {
+        ArgumentNullException.ThrowIfNull(tabGroup);
+        ArgumentNullException.ThrowIfNull(tab);
+        ArgumentNullException.ThrowIfNull(child);
+
+        BindPendingButtonClick(child);
+        tabGroup.AddChildToTab(tab, child);
+        if (tabGroup.OwnerPage is not null)
+        {
+            Application.WindowManager.RecalculateLayout(tabGroup.OwnerPage);
+            if (!tabGroup.OwnerPage.IsDevToolWindow)
+                Application.DevModeManager.NotifySceneStructureChanged();
+        }
+
+        return child;
+    }
+
+    private void BindPendingButtonClick(FormigaView view)
+    {
+        if (view is FormigaButton { PendingOptionsClick: { } clickAction } button)
+        {
+            button.PendingOptionsClick = null;
+            OnEvent(button, ViewEventType.OnClick, _ => clickAction());
+        }
+    }
+
+    /// <summary>
+    /// Cria e adiciona uma visão de tabela (<see cref="FormigaTableView"/>) com cores de linhas (grade)
+    /// e cores de preenchimento customizáveis, ordenação por coluna e barras de rolagem.
+    /// </summary>
+    public FormigaTableView CreateTableView(FormigaPage page, TableViewOptions options, FormigaPanel? parentPanel = null)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(options);
+
+        var tableView = new FormigaTableView(options);
+        AttachView(page, tableView, parentPanel);
+        return tableView;
     }
 
     /// <summary>
@@ -644,7 +766,7 @@ public sealed class FormigaAPI : IDisposable
     public void UpdateView() =>
         Application.UpdateView();
 
-    /// <summary>Aplica um tema global personalizado à aplicação (claro, escuro, Vista Aero, macOS Mojave, etc.).</summary>
+    /// <summary>Aplica um tema global personalizado à aplicação (Light, Dark, Glass ou tema customizado).</summary>
     public void ThemeApp(FormigaTheme theme) =>
         Application.ThemeManager.ApplyAppTheme(theme);
 

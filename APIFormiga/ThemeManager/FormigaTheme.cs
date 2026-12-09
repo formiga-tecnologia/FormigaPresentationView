@@ -6,9 +6,9 @@ namespace FormigaPresentationView.APIFormiga.ThemeManager;
 /// </summary>
 public sealed class FormigaTheme
 {
-    public string Name { get; set; } = "macOS Mojave Light";
+    public string Name { get; set; } = "Light";
     public bool IsDark { get; set; }
-    public WindowChromeStyle ChromeStyle { get; set; } = WindowChromeStyle.MacOsMojave;
+    public WindowChromeStyle ChromeStyle { get; set; } = WindowChromeStyle.Minimal;
 
     // Cores da janela principal / superfície
     public FormigaColor WindowBackgroundStart { get; set; } = FormigaColor.FromHex("#F4F6FA");
@@ -61,18 +61,18 @@ public sealed class FormigaTheme
 
     public TypographyStyle Typography { get; set; } = new();
 
-    /// <summary>Cria um tema pré-configurado inspirado no macOS Mojave ou Windows Vista Aero.</summary>
+    /// <summary>Cria um tema pré-configurado genérico (Light, Dark ou Glass).</summary>
     public static FormigaTheme FromPreset(ThemePreset preset, string? defaultFontFamily = null)
     {
         string font = string.IsNullOrWhiteSpace(defaultFontFamily) ? "Segoe UI" : defaultFontFamily;
 
         return preset switch
         {
-            ThemePreset.MacOsMojaveDark => new FormigaTheme
+            ThemePreset.Dark => new FormigaTheme
             {
-                Name = "macOS Mojave Dark",
+                Name = "Dark",
                 IsDark = true,
-                ChromeStyle = WindowChromeStyle.MacOsMojave,
+                ChromeStyle = WindowChromeStyle.Minimal,
                 WindowBackgroundStart = FormigaColor.FromHex("#2B2D31"),
                 WindowBackgroundEnd = FormigaColor.FromHex("#1E1F23"),
                 SurfaceColor = new(44, 46, 52, 238),
@@ -99,11 +99,11 @@ public sealed class FormigaTheme
                 Typography = new TypographyStyle { FontFamily = font }
             },
 
-            ThemePreset.WindowsVistaAero => new FormigaTheme
+            ThemePreset.Glass => new FormigaTheme
             {
-                Name = "Windows Vista Aero",
+                Name = "Glass",
                 IsDark = false,
-                ChromeStyle = WindowChromeStyle.WindowsVistaAero,
+                ChromeStyle = WindowChromeStyle.Classic,
                 WindowBackgroundStart = FormigaColor.FromHex("#DCECF9"),
                 WindowBackgroundEnd = FormigaColor.FromHex("#B8D5EE"),
                 SurfaceColor = new(242, 248, 254, 235),
@@ -133,9 +133,9 @@ public sealed class FormigaTheme
 
             _ => new FormigaTheme
             {
-                Name = "macOS Mojave Light",
+                Name = "Light",
                 IsDark = false,
-                ChromeStyle = WindowChromeStyle.MacOsMojave,
+                ChromeStyle = WindowChromeStyle.Minimal,
                 Typography = new TypographyStyle { FontFamily = font }
             }
         };

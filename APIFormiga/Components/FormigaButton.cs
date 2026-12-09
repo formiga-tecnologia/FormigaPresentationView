@@ -44,6 +44,8 @@ public sealed class FormigaButton : FormigaView
     private float? _fontSize;
     private float? _cornerRadius;
 
+    internal Action? PendingOptionsClick { get; set; }
+
     public override bool CanFocus => true;
 
     public string Text
@@ -134,6 +136,12 @@ public sealed class FormigaButton : FormigaView
         Layout.HorizontalAlignment = options.HorizontalAlignment;
         Layout.VerticalAlignment = options.VerticalAlignment;
         Layout.Margin = options.Margin;
+
+        if (options.OnClick is not null)
+        {
+            PendingOptionsClick = options.OnClick;
+            OnClick += _ => PendingOptionsClick?.Invoke();
+        }
     }
 
     public override SizeF? MeasureContent(FormigaTheme theme)

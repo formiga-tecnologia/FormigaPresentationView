@@ -411,6 +411,10 @@ public sealed class FormigaPanel : FormigaView
         {
             if (child is FormigaPanel subPanel)
                 subPanel.SyncOwnerPage(page);
+            else if (child is FormigaSideBar subSideBar)
+                subSideBar.SyncOwnerPage(page);
+            else if (child is FormigaTabGroup subTabGroup)
+                subTabGroup.SyncOwnerPage(page);
             else
                 child.OwnerPage = page;
         }

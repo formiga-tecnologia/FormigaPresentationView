@@ -69,7 +69,7 @@ public static class MainPage
             subtitle.Text = "Clique no botão abaixo ou abra \"Controles\" no menu superior.";
         });
 
-        // Botão discreto para testar a troca dinâmica de temas (macOS Mojave / Windows Vista Aero)
+        // Botão discreto para testar a troca dinâmica de temas (Light / Glass / Dark)
         FormigaButton? themeButton = null;
         themeButton = GreetingViews.CreateThemeSwitchButton(
             api,
@@ -95,6 +95,15 @@ public static class MainPage
                 },
                 new ToolBarItem
                 {
+                    Id = "openWorkspace",
+                    Icon = "table",
+                    Text = "Workspace",
+                    ShowLabel = true,
+                    Tooltip = "Abrir Lista, Barra Lateral, Guias e Tabela",
+                    OnClick = () => events.HandleOpenWorkspaceShowcasePage(mainPage, outside: false)
+                },
+                new ToolBarItem
+                {
                     Id = "openTextStudio",
                     Icon = "file",
                     Text = "Text Studio",
@@ -114,7 +123,7 @@ public static class MainPage
                 {
                     Id = "cycleTheme",
                     Icon = "theme",
-                    Tooltip = "Alternar tema (Mojave Light / Vista Aero / Mojave Dark)",
+                    Tooltip = "Alternar tema (Light / Glass / Dark)",
                     OnClick = () => events.HandleCycleTheme(themeButton!, subtitle)
                 },
                 new ToolBarItem
@@ -192,6 +201,12 @@ public static class MainPage
                         MenuOption.Separator(),
                         new MenuOption
                         {
+                            Text = "Abrir Workspace (Lista, Lateral, Guias e Tabela)",
+                            Icon = "table",
+                            OnClick = () => events.HandleOpenWorkspaceShowcasePage(mainPage, outside: false)
+                        },
+                        new MenuOption
+                        {
                             Text = "Abrir Text Studio (Opacidade, Animações, Cards e .txt)",
                             Icon = "file",
                             OnClick = () => events.HandleOpenTextStudioPage(mainPage, outside: false)
@@ -205,21 +220,21 @@ public static class MainPage
                     [
                         new MenuOption
                         {
-                            Text = "macOS Mojave Light",
+                            Text = "Light",
                             Icon = "theme",
-                            OnClick = () => events.HandleSelectTheme(ThemePreset.MacOsMojaveLight, themeButton, subtitle)
+                            OnClick = () => events.HandleSelectTheme(ThemePreset.Light, themeButton, subtitle)
                         },
                         new MenuOption
                         {
-                            Text = "Windows Vista Aero",
+                            Text = "Glass",
                             Icon = "theme",
-                            OnClick = () => events.HandleSelectTheme(ThemePreset.WindowsVistaAero, themeButton, subtitle)
+                            OnClick = () => events.HandleSelectTheme(ThemePreset.Glass, themeButton, subtitle)
                         },
                         new MenuOption
                         {
-                            Text = "macOS Mojave Dark",
+                            Text = "Dark",
                             Icon = "theme",
-                            OnClick = () => events.HandleSelectTheme(ThemePreset.MacOsMojaveDark, themeButton, subtitle)
+                            OnClick = () => events.HandleSelectTheme(ThemePreset.Dark, themeButton, subtitle)
                         }
                     ]
                 }
@@ -236,6 +251,12 @@ public static class MainPage
                     Text = "Abrir ControlPage",
                     Icon = "controls",
                     OnClick = () => events.HandleOpenControlPage(mainPage, outside: false)
+                },
+                new MenuOption
+                {
+                    Text = "Abrir Workspace (Lista, Lateral, Guias e Tabela)",
+                    Icon = "table",
+                    OnClick = () => events.HandleOpenWorkspaceShowcasePage(mainPage, outside: false)
                 },
                 new MenuOption
                 {

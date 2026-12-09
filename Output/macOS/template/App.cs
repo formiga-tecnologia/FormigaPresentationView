@@ -15,7 +15,7 @@ public sealed class App
         {
             DevMode = false,
             HideConsoleOnStart = true,
-            InitialTheme = ThemePreset.MacOsMojaveLight
+            InitialTheme = ThemePreset.Light
         });
 
         MainPage.Create(api);

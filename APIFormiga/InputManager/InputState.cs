@@ -40,6 +40,10 @@ public sealed class InputState
     public FormigaView? SelectingTextView { get; internal set; }
     public FormigaPanel? DraggingScrollbarPanel { get; internal set; }
     public FormigaRichBox? DraggingRichBoxScrollbar { get; internal set; }
+    public FormigaList? DraggingListScrollbar { get; internal set; }
+    public FormigaTableView? DraggingTableScrollbar { get; internal set; }
+    public FormigaSideBar? DraggingSideBar { get; internal set; }
+    public PointF SideBarDragOffset { get; internal set; }
     public bool DraggingHorizontalScrollbar { get; internal set; }
     public float ScrollbarDragStartPointer { get; internal set; }
     public float ScrollbarDragStartScroll { get; internal set; }
@@ -109,6 +113,15 @@ public sealed class InputState
 
         if (DraggingRichBoxScrollbar is not null && DraggingRichBoxScrollbar.IsDisposed)
             DraggingRichBoxScrollbar = null;
+
+        if (DraggingListScrollbar is not null && DraggingListScrollbar.IsDisposed)
+            DraggingListScrollbar = null;
+
+        if (DraggingTableScrollbar is not null && DraggingTableScrollbar.IsDisposed)
+            DraggingTableScrollbar = null;
+
+        if (DraggingSideBar is not null && DraggingSideBar.IsDisposed)
+            DraggingSideBar = null;
 
         if (LastClickView is not null && LastClickView.IsDisposed)
             LastClickView = null;

@@ -18,7 +18,7 @@ public sealed class ThemeManager
 
     public ThemeManager(FormigaTheme? initialTheme = null)
     {
-        CurrentTheme = initialTheme ?? FormigaTheme.FromPreset(ThemePreset.MacOsMojaveLight);
+        CurrentTheme = initialTheme ?? FormigaTheme.FromPreset(ThemePreset.Light);
     }
 
     /// <summary>Define o tema global da aplicação (ThemeApp).</summary>

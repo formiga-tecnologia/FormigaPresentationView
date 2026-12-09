@@ -8,8 +8,8 @@ namespace FormigaPresentationView.APIFormiga.Rendering;
 
 /// <summary>
 /// Renderizador 2D multiplataforma baseado em SkiaSharp.
-/// Desenha janelas principais, janelas internas (MDI) com visual inspirado em macOS Mojave
-/// ou Windows Vista Aero, bordas arredondadas, sombras, transparências, animações e componentes.
+/// Desenha janelas principais, janelas internas (MDI) nos estilos Minimal ou Classic (Glass),
+/// bordas arredondadas, sombras, transparências, animações e componentes.
 /// </summary>
 public sealed partial class SkiaRenderer : IDisposable
 {
@@ -95,7 +95,7 @@ public sealed partial class SkiaRenderer : IDisposable
         float titleH = theme.TitleBarHeight;
         RectF titleRect = embeddedPage.GetTitleBarRect(titleH);
 
-        if (theme.ChromeStyle == WindowChromeStyle.MacOsMojave)
+        if (theme.ChromeStyle == WindowChromeStyle.Minimal)
         {
             float diameter = 12f;
             float y = titleRect.Y + (titleH - diameter) * 0.5f;
@@ -109,7 +109,7 @@ public sealed partial class SkiaRenderer : IDisposable
         }
         else
         {
-            // Windows Vista Aero: botões à direita
+            // Estilo Classic: botões à direita
             float btnW = 28f;
             float btnH = 20f;
             float y = titleRect.Y + (titleH - btnH) * 0.5f;
@@ -183,7 +183,7 @@ public sealed partial class SkiaRenderer : IDisposable
         // Fundo do corpo da janela interna
         DrawPageBackground(canvas, outer, child, theme, cornerRadius: 0f, isEmbeddedSurface: true);
 
-        // Barra de título (macOS Mojave ou Windows Vista Aero)
+        // Barra de título (Minimal ou Classic)
         DrawEmbeddedTitleBar(canvas, child, theme);
 
         // Conteúdo interno da janela (se não minimizada)
@@ -269,8 +269,8 @@ public sealed partial class SkiaRenderer : IDisposable
             canvas.DrawRect(skBar, barPaint);
         }
 
-        // Reflexo vítreo superior característico do Windows Vista Aero
-        if (theme.ChromeStyle == WindowChromeStyle.WindowsVistaAero && theme.EnableGlossyHighlight)
+        // Reflexo vítreo superior característico do estilo Classic/Glass
+        if (theme.ChromeStyle == WindowChromeStyle.Classic && theme.EnableGlossyHighlight)
         {
             using var glossPaint = new SKPaint
             {
@@ -296,7 +296,7 @@ public sealed partial class SkiaRenderer : IDisposable
 
         var (closeRect, minRect, maxRect) = GetChromeButtonRects(child, theme);
 
-        if (theme.ChromeStyle == WindowChromeStyle.MacOsMojave)
+        if (theme.ChromeStyle == WindowChromeStyle.Minimal)
         {
             DrawTrafficLight(canvas, closeRect, FormigaColor.FromHex("#FF5F56"), FormigaColor.FromHex("#E0443E"));
             DrawTrafficLight(canvas, minRect, FormigaColor.FromHex("#FFBD2E"), FormigaColor.FromHex("#DEA123"));
@@ -304,9 +304,9 @@ public sealed partial class SkiaRenderer : IDisposable
         }
         else
         {
-            DrawVistaChromeButton(canvas, minRect, "−", FormigaColor.FromHex("#D6EAF9"), FormigaColor.FromHex("#9EC7E8"), FormigaColor.FromHex("#1A3B5C"));
-            DrawVistaChromeButton(canvas, maxRect, "□", FormigaColor.FromHex("#D6EAF9"), FormigaColor.FromHex("#9EC7E8"), FormigaColor.FromHex("#1A3B5C"));
-            DrawVistaChromeButton(canvas, closeRect, "×", FormigaColor.FromHex("#F18276"), FormigaColor.FromHex("#C7382A"), FormigaColor.White);
+            DrawClassicChromeButton(canvas, minRect, "−", FormigaColor.FromHex("#D6EAF9"), FormigaColor.FromHex("#9EC7E8"), FormigaColor.FromHex("#1A3B5C"));
+            DrawClassicChromeButton(canvas, maxRect, "□", FormigaColor.FromHex("#D6EAF9"), FormigaColor.FromHex("#9EC7E8"), FormigaColor.FromHex("#1A3B5C"));
+            DrawClassicChromeButton(canvas, closeRect, "×", FormigaColor.FromHex("#F18276"), FormigaColor.FromHex("#C7382A"), FormigaColor.White);
         }
 
         // Título da janela
@@ -320,7 +320,7 @@ public sealed partial class SkiaRenderer : IDisposable
         SKFontMetrics metrics = font.Metrics;
         float baselineY = bar.CenterY - (metrics.Ascent + metrics.Descent) * 0.5f;
 
-        if (theme.ChromeStyle == WindowChromeStyle.MacOsMojave)
+        if (theme.ChromeStyle == WindowChromeStyle.Minimal)
         {
             canvas.DrawText(child.Title, bar.CenterX, baselineY, SKTextAlign.Center, font, textPaint);
         }
@@ -342,7 +342,7 @@ public sealed partial class SkiaRenderer : IDisposable
         canvas.DrawCircle(cx, cy, r, strokePaint);
     }
 
-    private void DrawVistaChromeButton(
+    private void DrawClassicChromeButton(
         SKCanvas canvas,
         RectF rect,
         string glyph,
@@ -520,6 +520,18 @@ public sealed partial class SkiaRenderer : IDisposable
                 break;
             case FormigaFilePicker filePicker:
                 DrawFilePicker(canvas, filePicker, context);
+                break;
+            case FormigaList list:
+                DrawList(canvas, list, context);
+                break;
+            case FormigaSideBar sideBar:
+                DrawSideBar(canvas, sideBar, context);
+                break;
+            case FormigaTabGroup tabGroup:
+                DrawTabGroup(canvas, tabGroup, context);
+                break;
+            case FormigaTableView tableView:
+                DrawTableView(canvas, tableView, context);
                 break;
         }
 
@@ -771,7 +783,7 @@ public sealed partial class SkiaRenderer : IDisposable
             canvas.DrawRoundRect(rrect, bgPaint);
         }
 
-        // Brilho vítreo superior (estilo Windows Vista Aero / macOS clássico)
+        // Brilho vítreo superior (estilo Glass / clássico)
         bool glossy = style?.GlossyHighlight ?? theme.EnableGlossyHighlight;
         if (glossy)
         {

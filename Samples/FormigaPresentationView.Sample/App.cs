@@ -25,7 +25,7 @@ public sealed class App
             // Defina HideStandartMenu = true para ocultar a barra de título padrão do SO (Windows, Linux e macOS),
             // exibindo Minimizar, Maximizar e Fechar ao final do menu superior e permitindo arrastar a janela por ele
             HideStandartMenu = true,
-            InitialTheme = ThemePreset.MacOsMojaveLight
+            InitialTheme = ThemePreset.Light
         });
     }
 

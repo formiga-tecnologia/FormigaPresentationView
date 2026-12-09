@@ -13,9 +13,9 @@ public sealed class ControlEvents
 {
     private static readonly ThemePreset[] Presets =
     [
-        ThemePreset.MacOsMojaveLight,
-        ThemePreset.WindowsVistaAero,
-        ThemePreset.MacOsMojaveDark
+        ThemePreset.Light,
+        ThemePreset.Glass,
+        ThemePreset.Dark
     ];
 
     private static readonly ImageScaleMode[] ScaleModes =

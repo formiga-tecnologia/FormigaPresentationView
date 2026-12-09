@@ -97,7 +97,7 @@ public sealed class FormigaApplication : IDisposable
         LayoutEngine = new LayoutEngine();
         EventManager = new EventManager();
         ThemeManager = new ThemeManager.ThemeManager(
-            FormigaTheme.FromPreset(config?.InitialTheme ?? ThemePreset.MacOsMojaveLight, Platform.DefaultFontFamily));
+            FormigaTheme.FromPreset(config?.InitialTheme ?? ThemePreset.Light, Platform.DefaultFontFamily));
         WindowManager = new WindowManager.WindowManager(LayoutEngine, EventManager, ThemeManager);
         AnimationEngine = new AnimationEngine();
         Renderer = new SkiaRenderer();

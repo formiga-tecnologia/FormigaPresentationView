@@ -146,6 +146,10 @@ public sealed class WindowManager
 
         if (view is FormigaPanel panelToDelete)
             CleanupPanelDescendants(panelToDelete);
+        else if (view is FormigaSideBar sideBarToDelete)
+            CleanupSideBarDescendants(sideBarToDelete);
+        else if (view is FormigaTabGroup tabGroupToDelete)
+            CleanupTabGroupDescendants(tabGroupToDelete);
 
         FormigaPage? owner = view.OwnerPage;
         bool removed = view.ParentPanel is not null
@@ -164,6 +168,35 @@ public sealed class WindowManager
             _themeManager.RemoveStyle(child.Id);
             if (child is FormigaPanel subPanel)
                 CleanupPanelDescendants(subPanel);
+            else if (child is FormigaSideBar subSideBar)
+                CleanupSideBarDescendants(subSideBar);
+            else if (child is FormigaTabGroup subTabGroup)
+                CleanupTabGroupDescendants(subTabGroup);
+        }
+    }
+
+    private void CleanupSideBarDescendants(FormigaSideBar sideBar)
+    {
+        foreach (FormigaView child in sideBar.Children)
+        {
+            _eventManager.UnsubscribeAllForView(child.Id);
+            _themeManager.RemoveStyle(child.Id);
+            if (child is FormigaPanel subPanel)
+                CleanupPanelDescendants(subPanel);
+            else if (child is FormigaSideBar subSideBar)
+                CleanupSideBarDescendants(subSideBar);
+            else if (child is FormigaTabGroup subTabGroup)
+                CleanupTabGroupDescendants(subTabGroup);
+        }
+    }
+
+    private void CleanupTabGroupDescendants(FormigaTabGroup tabGroup)
+    {
+        foreach (TabPageItem tab in tabGroup.Tabs)
+        {
+            _eventManager.UnsubscribeAllForView(tab.ContentPanel.Id);
+            _themeManager.RemoveStyle(tab.ContentPanel.Id);
+            CleanupPanelDescendants(tab.ContentPanel);
         }
     }
 
@@ -336,10 +369,7 @@ public sealed class WindowManager
         foreach (FormigaView view in page.Views)
         {
             if (view.IsDisposed) continue;
-            SizeF? measured = view.Layout.AutoSize ? view.MeasureContent(theme) : null;
-            view.Bounds = _layoutEngine.CalculateBounds(clientRect, view.Layout, measured);
-            if (view is FormigaPanel panel)
-                LayoutPanelChildren(panel, theme);
+            LayoutSingleView(view, clientRect, theme);
         }
 
         if (page.ActiveContextMenu is { IsOpen: true } cm)
@@ -354,6 +384,60 @@ public sealed class WindowManager
         {
             if (child.IsEmbeddedChild)
                 RecalculateLayout(child);
+        }
+    }
+
+    private void LayoutSingleView(FormigaView view, RectF containerRect, FormigaTheme theme)
+    {
+        if (view is FormigaSideBar sideBar)
+        {
+            sideBar.Bounds = sideBar.ComputeDockedBounds(containerRect);
+            sideBar.UpdateScrollBounds();
+
+            RectF childContainer = sideBar.GetChildrenContainerRect();
+            foreach (FormigaView child in sideBar.Children)
+            {
+                if (child.IsDisposed) continue;
+                child.OwnerPage = sideBar.OwnerPage;
+                LayoutSingleView(child, childContainer, theme);
+            }
+            return;
+        }
+
+        SizeF? measured = view.Layout.AutoSize ? view.MeasureContent(theme) : null;
+        view.Bounds = _layoutEngine.CalculateBounds(containerRect, view.Layout, measured);
+
+        switch (view)
+        {
+            case FormigaPanel panel:
+                LayoutPanelChildren(panel, theme);
+                break;
+            case FormigaTabGroup tabGroup:
+                LayoutTabGroupChildren(tabGroup, theme);
+                break;
+            case FormigaList list:
+                list.UpdateScrollBounds();
+                break;
+            case FormigaTableView table:
+                table.UpdateScrollBounds();
+                break;
+            case FormigaCardList cardList:
+                cardList.UpdateScrollBounds();
+                break;
+        }
+    }
+
+    private void LayoutTabGroupChildren(FormigaTabGroup tabGroup, FormigaTheme theme)
+    {
+        tabGroup.SyncTabVisibility();
+        RectF contentRect = tabGroup.GetContentRect();
+
+        foreach (TabPageItem tab in tabGroup.Tabs)
+        {
+            if (tab.ContentPanel.IsDisposed) continue;
+            tab.ContentPanel.SyncOwnerPage(tabGroup.OwnerPage);
+            tab.ContentPanel.Bounds = contentRect;
+            LayoutPanelChildren(tab.ContentPanel, theme);
         }
     }
 
@@ -374,10 +458,7 @@ public sealed class WindowManager
         {
             if (child.IsDisposed) continue;
             child.OwnerPage = panel.OwnerPage;
-            SizeF? measured = child.Layout.AutoSize ? child.MeasureContent(theme) : null;
-            child.Bounds = _layoutEngine.CalculateBounds(innerRect, child.Layout, measured);
-            if (child is FormigaPanel subPanel)
-                LayoutPanelChildren(subPanel, theme);
+            LayoutSingleView(child, innerRect, theme);
         }
 
         panel.UpdateScrollMetrics();

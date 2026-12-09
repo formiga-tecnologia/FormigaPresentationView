@@ -166,9 +166,9 @@ public sealed class FrameworkCoreTests
     }
 
     [Theory]
-    [InlineData(ThemePreset.MacOsMojaveLight)]
-    [InlineData(ThemePreset.MacOsMojaveDark)]
-    [InlineData(ThemePreset.WindowsVistaAero)]
+    [InlineData(ThemePreset.Light)]
+    [InlineData(ThemePreset.Dark)]
+    [InlineData(ThemePreset.Glass)]
     public void SkiaRenderer_RendersMainAndEmbeddedDialogForAllThemes(ThemePreset preset)
     {
         using var api = new FormigaAPI();

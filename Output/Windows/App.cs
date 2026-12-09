@@ -15,7 +15,7 @@ public sealed class App
         {
             DevMode = false,
             HideConsoleOnStart = true,
-            InitialTheme = ThemePreset.WindowsVistaAero
+            InitialTheme = ThemePreset.Glass
         });
 
         MainPage.Create(api);

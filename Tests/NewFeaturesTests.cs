@@ -503,9 +503,9 @@ public sealed class NewFeaturesTests
     }
 
     [Theory]
-    [InlineData(ThemePreset.MacOsMojaveLight)]
-    [InlineData(ThemePreset.WindowsVistaAero)]
-    [InlineData(ThemePreset.MacOsMojaveDark)]
+    [InlineData(ThemePreset.Light)]
+    [InlineData(ThemePreset.Glass)]
+    [InlineData(ThemePreset.Dark)]
     public void TextWritingStudio_EndToEnd_WritesText_DragsCards_DropsAndExportsTxt_AndRendersAllThemes(ThemePreset preset)
     {
         string tempDir = CreateTempDir();

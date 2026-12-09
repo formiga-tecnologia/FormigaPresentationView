@@ -8,7 +8,7 @@ Biblioteca/framework desktop multiplataforma em **C# (.NET 9)** empacotada como 
 
 - **Empacotado como DLL pronta para reuso**: basta importar `FormigaPresentationView.dll` (modo standalone de arquivo único, sem precisar instalar manualmente SDL3 ou SkiaSharp) ou o pacote NuGet `FormigaPresentationView.<versão>.nupkg` em qualquer novo projeto .NET 9.
 - **Multiplataforma nativo**: funciona em Windows, Linux e macOS com uma única API, sem alterar configurações do sistema operacional.
-- **Visual clássico e moderno**: temas prontos inspirados em **macOS Mojave** (Claro e Escuro) e **Windows Vista Aero**, além de customização completa via `ThemeApp` e `ThemeView`.
+- **Visual clássico e moderno**: temas genéricos prontos **Light**, **Dark** e **Glass**, além de customização completa via `ThemeApp` e `ThemeView`.
 - **Janelas principais e secundárias (hierarquia pai/filho)**:
   - Por padrão (`Outside = false`), janelas secundárias abrem **dentro** da janela pai, podendo ser arrastadas, minimizadas, maximizadas e fechadas sem sair da área da janela principal.
   - Com `Outside = true`, abrem como **janelas nativas independentes** que podem ser movidas livremente para fora da janela principal.
@@ -46,7 +46,7 @@ O empacotamento gera automaticamente em `dist/`:
 | Pasta | Conteúdo | Quando usar |
 |---|---|---|
 | `dist/standalone/FormigaPresentationView.dll` (+ `.xml`) | **DLL única autocontida** com `APIFormiga`, `SDL3-CS`, `SkiaSharp` e binários nativos (Windows, Linux e macOS) embutidos | Copiar e importar **apenas a DLL** em um novo projeto (`<Reference Include="..." />`) sem instalar pacotes extras |
-| `dist/nuget/FormigaPresentationView.1.0.0.nupkg` | Pacote NuGet padrão com dependências transitivas | Instalar via `dotnet add package FormigaPresentationView --source ./dist/nuget` |
+| `dist/nuget/FormigaPresentationView.1.1.0.nupkg` | Pacote NuGet padrão com dependências transitivas | Instalar via `dotnet add package FormigaPresentationView --source ./dist/nuget` |
 | `dist/lib/` | DLL modular + `SDL3-CS.dll` + `SkiaSharp.dll` + `runtimes/` + `FormigaPresentationView.targets` | Importar via `<Import Project="...\FormigaPresentationView.targets" />` |
 
 > Também é possível gerar a DLL standalone diretamente via CLI filtrando plataformas (ex.: apenas Windows x64):
@@ -69,7 +69,7 @@ dotnet run --project Samples/FormigaDllExample/FormigaDllExample.csproj
 ```
 
 O aplicativo de amostra completo (`Samples/FormigaPresentationView.Sample/App.cs`) abre a janela principal exibindo:
-1. O texto **"Hello World"** e o botão **"Say HI"** (além de menu superior, barra de ferramentas e alternância de temas *macOS Mojave Light*, *Windows Vista Aero* e *macOS Mojave Dark*).
+1. O texto **"Hello World"** e o botão **"Say HI"** (além de menu superior, barra de ferramentas e alternância de temas *Light*, *Glass* e *Dark*).
 2. Ao clicar em **"Say HI"**, uma janela secundária interna é aberta exibindo **"Hello User"** e o botão **"OK"**.
 3. Ao clicar em **"OK"** (ou pressionar `Esc` / botão fechar), a tela **"Hello User"** é encerrada via `DeletePage`, mantendo a janela principal aberta.
 
@@ -233,7 +233,7 @@ FormigaAPI.Run(api =>
     });
 }, new FormigaAppConfig
 {
-    InitialTheme = ThemePreset.WindowsVistaAero,
+    InitialTheme = ThemePreset.Glass,
     HideConsoleOnStart = true
 });
 ```
@@ -361,9 +361,9 @@ Configuram temas globais da aplicação ou estilos específicos por componente/p
 
 ```csharp
 // Tema global pronto
-api.ThemeApp(ThemePreset.WindowsVistaAero);
-api.ThemeApp(ThemePreset.MacOsMojaveLight);
-api.ThemeApp(ThemePreset.MacOsMojaveDark);
+api.ThemeApp(ThemePreset.Glass);
+api.ThemeApp(ThemePreset.Light);
+api.ThemeApp(ThemePreset.Dark);
 
 // Tema personalizado para um único componente
 api.ThemeView(btn, new ViewStyle

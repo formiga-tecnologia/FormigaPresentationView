@@ -76,9 +76,9 @@ public static class TextStudioPage
                     Text = "Tema",
                     Options =
                     [
-                        new MenuOption { Text = "macOS Mojave Light", Icon = "theme", OnClick = () => events.ApplyTheme(ThemePreset.MacOsMojaveLight) },
-                        new MenuOption { Text = "Windows Vista Aero", Icon = "theme", OnClick = () => events.ApplyTheme(ThemePreset.WindowsVistaAero) },
-                        new MenuOption { Text = "macOS Mojave Dark", Icon = "theme", OnClick = () => events.ApplyTheme(ThemePreset.MacOsMojaveDark) }
+                        new MenuOption { Text = "Light", Icon = "theme", OnClick = () => events.ApplyTheme(ThemePreset.Light) },
+                        new MenuOption { Text = "Glass", Icon = "theme", OnClick = () => events.ApplyTheme(ThemePreset.Glass) },
+                        new MenuOption { Text = "Dark", Icon = "theme", OnClick = () => events.ApplyTheme(ThemePreset.Dark) }
                     ]
                 }
             ]

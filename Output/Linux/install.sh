@@ -14,6 +14,7 @@ fi
 INSTALL_ROOT="${XDG_DATA_HOME:-$HOME/.local/share}/FormigaPresentationView/template"
 
 if [ -d "$INSTALL_ROOT" ]; then
+    echo "==> Instalacao anterior detectada em $INSTALL_ROOT. Atualizando para a nova versao..."
     dotnet new uninstall "$INSTALL_ROOT" >/dev/null 2>&1 || true
     rm -rf "$INSTALL_ROOT"
 fi

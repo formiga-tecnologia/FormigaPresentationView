@@ -52,18 +52,21 @@ public readonly record struct FormigaColor(byte R, byte G, byte B, byte A = 255)
 /// <summary>Estilo visual da barra de título e controles das janelas internas.</summary>
 public enum WindowChromeStyle
 {
-    /// <summary>Estilo inspirado no macOS Mojave (botões semáforo à esquerda e vidro fosco).</summary>
-    MacOsMojave,
-    /// <summary>Estilo inspirado no Windows Vista Aero (reflexo vítreo brilhante e controles à direita).</summary>
-    WindowsVistaAero
+    /// <summary>Estilo minimalista (controles circulares à esquerda e título centralizado).</summary>
+    Minimal,
+    /// <summary>Estilo clássico vítreo (reflexo brilhante e controles retangulares à direita).</summary>
+    Classic
 }
 
 /// <summary>Temas integrados prontos para uso.</summary>
 public enum ThemePreset
 {
-    MacOsMojaveLight,
-    MacOsMojaveDark,
-    WindowsVistaAero
+    /// <summary>Tema claro moderno com superfície limpa.</summary>
+    Light,
+    /// <summary>Tema escuro moderno de alto contraste suave.</summary>
+    Dark,
+    /// <summary>Tema vítreo translúcido com brilho suave.</summary>
+    Glass
 }
 
 /// <summary>Configuração de sombra projetada.</summary>

@@ -95,6 +95,32 @@ public sealed class InputManager
             return;
         }
 
+        // 5.1. Arraste da barra lateral em modo Flutuante
+        if (State.DraggingSideBar is not null && !State.DraggingSideBar.IsDisposed)
+        {
+            FormigaSideBar sb = State.DraggingSideBar;
+            RectF container = ResolveSideBarContainerRect(sb, rootPage);
+            PointF local = ScreenToContent(sb, x, y);
+            sb.MoveFloating(local.X - container.X - State.SideBarDragOffset.X, local.Y - container.Y - State.SideBarDragOffset.Y, container);
+            if (sb.OwnerPage is not null)
+                _windowManager.RecalculateLayout(sb.OwnerPage);
+            return;
+        }
+
+        // 5.2. Arraste da barra de rolagem vertical da Lista
+        if (State.DraggingListScrollbar is not null && !State.DraggingListScrollbar.IsDisposed)
+        {
+            UpdateListScrollbarDrag(State.DraggingListScrollbar, y);
+            return;
+        }
+
+        // 5.3. Arraste das barras de rolagem da Tabela
+        if (State.DraggingTableScrollbar is not null && !State.DraggingTableScrollbar.IsDisposed)
+        {
+            UpdateTableScrollbarDrag(State.DraggingTableScrollbar, x, y);
+            return;
+        }
+
         // 6. Seleção de texto por clique e arraste em Input / TextBox / RichBox
         if (State.IsPrimaryButtonDown && State.SelectingTextView is not null && !State.SelectingTextView.IsDisposed)
         {
@@ -369,6 +395,24 @@ public sealed class InputManager
             return;
         }
 
+        if (State.DraggingSideBar is not null)
+        {
+            State.DraggingSideBar = null;
+            return;
+        }
+
+        if (State.DraggingListScrollbar is not null)
+        {
+            State.DraggingListScrollbar = null;
+            return;
+        }
+
+        if (State.DraggingTableScrollbar is not null)
+        {
+            State.DraggingTableScrollbar = null;
+            return;
+        }
+
         if (State.SelectingTextView is not null)
         {
             FormigaView textView = State.SelectingTextView;
@@ -578,6 +622,28 @@ public sealed class InputManager
             return;
         }
 
+        if (hovered is FormigaList list && list.HasVerticalScrollbar)
+        {
+            list.ScrollBy(-deltaY * 32f);
+            return;
+        }
+
+        if (hovered is FormigaSideBar sideBar && sideBar.HasVerticalScrollbar)
+        {
+            sideBar.ScrollBy(-deltaY * 32f);
+            return;
+        }
+
+        if (hovered is FormigaTableView tableView && (tableView.HasVerticalScrollbar || tableView.HasHorizontalScrollbar))
+        {
+            float sx = -deltaX * 36f;
+            float sy = -deltaY * 36f;
+            if (MathF.Abs(sx) < 0.01f && tableView.MaxScrollY <= 0f && tableView.MaxScrollX > 0f)
+                sx = sy;
+            tableView.ScrollBy(sx, sy);
+            return;
+        }
+
         FormigaPanel? scrollPanel = FindScrollablePanelAt(rootPage, State.PointerPosition.X, State.PointerPosition.Y);
         if (scrollPanel is not null)
         {
@@ -693,6 +759,68 @@ public sealed class InputManager
             {
                 focusedCombo.IsOpen = !focusedCombo.IsOpen;
                 State.ActiveComboBox = focusedCombo.IsOpen ? focusedCombo : null;
+                return;
+            }
+        }
+
+        // Navegação via teclado em FormigaList
+        if (State.FocusedView is FormigaList focusedList && !focusedList.IsDisposed)
+        {
+            if (keyCode == (uint)SDL.Keycode.Down)
+            {
+                focusedList.SelectNext();
+                return;
+            }
+            if (keyCode == (uint)SDL.Keycode.Up)
+            {
+                focusedList.SelectPrevious();
+                return;
+            }
+            if (keyCode == (uint)SDL.Keycode.Home && focusedList.Items.Count > 0)
+            {
+                focusedList.SelectIndex(0);
+                return;
+            }
+            if (keyCode == (uint)SDL.Keycode.End && focusedList.Items.Count > 0)
+            {
+                focusedList.SelectIndex(focusedList.Items.Count - 1);
+                return;
+            }
+        }
+
+        // Navegação via teclado em FormigaTabGroup
+        if (State.FocusedView is FormigaTabGroup focusedTabs && !focusedTabs.IsDisposed)
+        {
+            bool nextKey = focusedTabs.Orientation == TabOrientation.Vertical
+                ? keyCode == (uint)SDL.Keycode.Down
+                : keyCode == (uint)SDL.Keycode.Right;
+            bool prevKey = focusedTabs.Orientation == TabOrientation.Vertical
+                ? keyCode == (uint)SDL.Keycode.Up
+                : keyCode == (uint)SDL.Keycode.Left;
+
+            if (nextKey)
+            {
+                focusedTabs.SelectNextTab();
+                return;
+            }
+            if (prevKey)
+            {
+                focusedTabs.SelectPreviousTab();
+                return;
+            }
+        }
+
+        // Navegação via teclado em FormigaTableView
+        if (State.FocusedView is FormigaTableView focusedTable && !focusedTable.IsDisposed)
+        {
+            if (keyCode == (uint)SDL.Keycode.Down)
+            {
+                focusedTable.SelectNextRow();
+                return;
+            }
+            if (keyCode == (uint)SDL.Keycode.Up)
+            {
+                focusedTable.SelectPreviousRow();
                 return;
             }
         }
@@ -1344,6 +1472,102 @@ public sealed class InputManager
                 return;
             }
 
+            // Lista: barra de rolagem vertical ou seleção de item (com suporte a duplo clique e multi-seleção)
+            if (view is FormigaList list && !(_devModeManager is { IsEnabled: true } && !ownerPage.IsDevToolWindow))
+            {
+                if (list.HasVerticalScrollbar && list.GetVerticalScrollbarTrackRect().Contains(local))
+                {
+                    StartListScrollbarDrag(list, pointer.Y, local.Y);
+                    return;
+                }
+
+                int itemIdx = list.HitTestItem(local.X, local.Y);
+                if (itemIdx >= 0)
+                {
+                    list.SelectIndex(itemIdx, toggleInMultiMode: list.SelectionMode == ListSelectionMode.Multiple);
+                    if (isDoubleClick)
+                        list.RaiseItemDoubleClick(itemIdx);
+                }
+            }
+
+            // Barra Lateral: botões de fixação/recolher no cabeçalho, arraste em modo Flutuante ou clique em item
+            if (view is FormigaSideBar sideBar && !(_devModeManager is { IsEnabled: true } && !ownerPage.IsDevToolWindow))
+            {
+                SideBarHeaderAction action = sideBar.HitTestHeaderAction(local.X, local.Y);
+                if (action != SideBarHeaderAction.None)
+                {
+                    sideBar.ExecuteHeaderAction(action);
+                    if (sideBar.OwnerPage is not null)
+                        _windowManager.RecalculateLayout(sideBar.OwnerPage);
+                    return;
+                }
+
+                if (sideBar.IsPointInFloatingDragHeader(local.X, local.Y))
+                {
+                    State.DraggingSideBar = sideBar;
+                    State.SideBarDragOffset = new PointF(local.X - sideBar.Bounds.X, local.Y - sideBar.Bounds.Y);
+                    return;
+                }
+
+                int sbItemIdx = sideBar.HitTestItem(local.X, local.Y);
+                if (sbItemIdx >= 0)
+                {
+                    sideBar.SelectItem(sbItemIdx);
+                    return;
+                }
+            }
+
+            // Agrupamento de Guias: fechar guia ou alternar guia ativa (Horizontal/Vertical)
+            if (view is FormigaTabGroup tabGroup && !(_devModeManager is { IsEnabled: true } && !ownerPage.IsDevToolWindow))
+            {
+                int closeIdx = tabGroup.HitTestTabCloseButton(local.X, local.Y);
+                if (closeIdx >= 0)
+                {
+                    tabGroup.CloseTab(closeIdx);
+                    if (tabGroup.OwnerPage is not null)
+                        _windowManager.RecalculateLayout(tabGroup.OwnerPage);
+                    return;
+                }
+
+                int tabIdx = tabGroup.HitTestTabHeader(local.X, local.Y);
+                if (tabIdx >= 0)
+                {
+                    tabGroup.SelectTab(tabIdx);
+                    if (tabGroup.OwnerPage is not null)
+                        _windowManager.RecalculateLayout(tabGroup.OwnerPage);
+                    return;
+                }
+            }
+
+            // Visão de Tabela: barras de rolagem X/Y, ordenação por cabeçalho ou seleção de linha/célula
+            if (view is FormigaTableView tableView && !(_devModeManager is { IsEnabled: true } && !ownerPage.IsDevToolWindow))
+            {
+                if (tableView.HasVerticalScrollbar && tableView.GetVerticalScrollbarTrackRect().Contains(local))
+                {
+                    StartTableScrollbarDrag(tableView, horizontal: false, pointer.Y, local.Y);
+                    return;
+                }
+
+                if (tableView.HasHorizontalScrollbar && tableView.GetHorizontalScrollbarTrackRect().Contains(local))
+                {
+                    StartTableScrollbarDrag(tableView, horizontal: true, pointer.X, local.X);
+                    return;
+                }
+
+                int headerCol = tableView.HitTestHeaderColumn(local.X, local.Y);
+                if (headerCol >= 0)
+                {
+                    tableView.HandleHeaderClick(headerCol);
+                    return;
+                }
+
+                var (rowIdx, colIdx) = tableView.HitTestCell(local.X, local.Y);
+                if (rowIdx >= 0)
+                {
+                    tableView.SelectRow(rowIdx, colIdx);
+                }
+            }
+
             State.PressedView = view;
             view.IsPressed = true;
 
@@ -1398,7 +1622,12 @@ public sealed class InputManager
     {
         for (int i = page.Views.Count - 1; i >= 0; i--)
         {
-            if (page.Views[i] is FormigaPanel panel && TryHandleScrollbarInPanel(panel, screenX, screenY, screenX, screenY))
+            FormigaView view = page.Views[i];
+            if (view is FormigaPanel panel && TryHandleScrollbarInPanel(panel, screenX, screenY, screenX, screenY))
+                return true;
+            if (view is FormigaTabGroup tabGroup
+                && tabGroup.SelectedTab is { ContentPanel: { IsDisposed: false, IsVisible: true } tabPanel }
+                && TryHandleScrollbarInPanel(tabPanel, screenX, screenY, screenX, screenY))
                 return true;
         }
 
@@ -1410,14 +1639,19 @@ public sealed class InputManager
         if (panel.IsDisposed || !panel.IsVisible || !panel.Bounds.Contains(localX, localY))
             return false;
 
-        // Testa primeiro painéis filhos aninhados
+        // Testa primeiro painéis filhos aninhados e painéis de guias ativas
         if (panel.GetViewportRect().Contains(localX, localY))
         {
             float cx = localX + panel.ScrollX;
             float cy = localY + panel.ScrollY;
             for (int i = panel.Children.Count - 1; i >= 0; i--)
             {
-                if (panel.Children[i] is FormigaPanel childPanel && TryHandleScrollbarInPanel(childPanel, screenX, screenY, cx, cy))
+                FormigaView child = panel.Children[i];
+                if (child is FormigaPanel childPanel && TryHandleScrollbarInPanel(childPanel, screenX, screenY, cx, cy))
+                    return true;
+                if (child is FormigaTabGroup childTabs
+                    && childTabs.SelectedTab is { ContentPanel: { IsDisposed: false, IsVisible: true } tabPanel }
+                    && TryHandleScrollbarInPanel(tabPanel, screenX, screenY, cx, cy))
                     return true;
             }
         }
@@ -1489,6 +1723,100 @@ public sealed class InputManager
         float travel = Math.Max(1f, track.Height - thumb.Height);
         float delta = screenY - State.ScrollbarDragStartPointer;
         richBox.ScrollY = State.ScrollbarDragStartScroll + (delta / travel) * richBox.MaxScrollY;
+    }
+
+    private void StartListScrollbarDrag(FormigaList list, float screenY, float localY)
+    {
+        RectF track = list.GetVerticalScrollbarTrackRect();
+        RectF thumb = list.GetVerticalScrollbarThumbRect();
+
+        if (!thumb.Contains(thumb.CenterX, localY))
+        {
+            float travel = Math.Max(1f, track.Height - 4f - thumb.Height);
+            float targetTop = Math.Clamp(localY - (thumb.Height * 0.5f) - (track.Y + 2f), 0f, travel);
+            list.ScrollY = (targetTop / travel) * list.MaxScrollY;
+        }
+
+        State.DraggingListScrollbar = list;
+        State.ScrollbarDragStartPointer = screenY;
+        State.ScrollbarDragStartScroll = list.ScrollY;
+    }
+
+    private void UpdateListScrollbarDrag(FormigaList list, float screenY)
+    {
+        RectF track = list.GetVerticalScrollbarTrackRect();
+        RectF thumb = list.GetVerticalScrollbarThumbRect();
+        float travel = Math.Max(1f, track.Height - 4f - thumb.Height);
+        float delta = screenY - State.ScrollbarDragStartPointer;
+        list.ScrollY = State.ScrollbarDragStartScroll + (delta / travel) * list.MaxScrollY;
+    }
+
+    private void StartTableScrollbarDrag(FormigaTableView table, bool horizontal, float screenCoord, float localCoord)
+    {
+        if (horizontal)
+        {
+            RectF track = table.GetHorizontalScrollbarTrackRect();
+            RectF thumb = table.GetHorizontalScrollbarThumbRect();
+            if (!thumb.Contains(localCoord, thumb.CenterY))
+            {
+                float travel = Math.Max(1f, track.Width - 4f - thumb.Width);
+                float targetLeft = Math.Clamp(localCoord - (thumb.Width * 0.5f) - (track.X + 2f), 0f, travel);
+                table.ScrollX = (targetLeft / travel) * table.MaxScrollX;
+            }
+            State.ScrollbarDragStartScroll = table.ScrollX;
+        }
+        else
+        {
+            RectF track = table.GetVerticalScrollbarTrackRect();
+            RectF thumb = table.GetVerticalScrollbarThumbRect();
+            if (!thumb.Contains(thumb.CenterX, localCoord))
+            {
+                float travel = Math.Max(1f, track.Height - 4f - thumb.Height);
+                float targetTop = Math.Clamp(localCoord - (thumb.Height * 0.5f) - (track.Y + 2f), 0f, travel);
+                table.ScrollY = (targetTop / travel) * table.MaxScrollY;
+            }
+            State.ScrollbarDragStartScroll = table.ScrollY;
+        }
+
+        State.DraggingTableScrollbar = table;
+        State.DraggingHorizontalScrollbar = horizontal;
+        State.ScrollbarDragStartPointer = screenCoord;
+    }
+
+    private void UpdateTableScrollbarDrag(FormigaTableView table, float screenX, float screenY)
+    {
+        if (State.DraggingHorizontalScrollbar)
+        {
+            RectF track = table.GetHorizontalScrollbarTrackRect();
+            RectF thumb = table.GetHorizontalScrollbarThumbRect();
+            float travel = Math.Max(1f, track.Width - 4f - thumb.Width);
+            float delta = screenX - State.ScrollbarDragStartPointer;
+            table.ScrollX = State.ScrollbarDragStartScroll + (delta / travel) * table.MaxScrollX;
+        }
+        else
+        {
+            RectF track = table.GetVerticalScrollbarTrackRect();
+            RectF thumb = table.GetVerticalScrollbarThumbRect();
+            float travel = Math.Max(1f, track.Height - 4f - thumb.Height);
+            float delta = screenY - State.ScrollbarDragStartPointer;
+            table.ScrollY = State.ScrollbarDragStartScroll + (delta / travel) * table.MaxScrollY;
+        }
+    }
+
+    private RectF ResolveSideBarContainerRect(FormigaSideBar sideBar, FormigaPage fallbackPage)
+    {
+        if (sideBar.ParentPanel is not null)
+        {
+            FormigaPanel p = sideBar.ParentPanel;
+            return new RectF(
+                p.Bounds.X + p.Layout.Padding.Left,
+                p.Bounds.Y + p.Layout.Padding.Top,
+                Math.Max(40f, p.Bounds.Width - p.Layout.Padding.Horizontal),
+                Math.Max(40f, p.Bounds.Height - p.Layout.Padding.Vertical));
+        }
+
+        FormigaPage owner = sideBar.OwnerPage ?? fallbackPage;
+        return owner.GetClientRect(_themeManager.CurrentTheme.TitleBarHeight);
     }
 
     private void UpdateScrollbarDrag(FormigaPanel panel, float screenX, float screenY)
@@ -1581,6 +1909,63 @@ public sealed class InputManager
                         cardList.Invalidate();
                     }
                 }
+                else if (view is FormigaList list)
+                {
+                    PointF listLocal = ReferenceEquals(hitView, list) ? ScreenToContent(list, x, y) : default;
+                    int nextItem = ReferenceEquals(hitView, list) ? list.HitTestItem(listLocal.X, listLocal.Y) : -1;
+                    bool nextSb = ReferenceEquals(hitView, list) && list.HasVerticalScrollbar && list.GetVerticalScrollbarTrackRect().Contains(listLocal);
+                    if (list.HoveredItemIndex != nextItem || list.IsVerticalScrollbarHovered != nextSb)
+                    {
+                        list.HoveredItemIndex = nextItem;
+                        list.IsVerticalScrollbarHovered = nextSb;
+                        list.Invalidate();
+                    }
+                }
+                else if (view is FormigaSideBar sideBar)
+                {
+                    PointF sbLocal = ReferenceEquals(hitView, sideBar) ? ScreenToContent(sideBar, x, y) : default;
+                    int nextItem = ReferenceEquals(hitView, sideBar) ? sideBar.HitTestItem(sbLocal.X, sbLocal.Y) : -1;
+                    SideBarHeaderAction nextAction = ReferenceEquals(hitView, sideBar)
+                        ? sideBar.HitTestHeaderAction(sbLocal.X, sbLocal.Y)
+                        : SideBarHeaderAction.None;
+                    if (sideBar.HoveredItemIndex != nextItem || sideBar.HoveredHeaderAction != nextAction)
+                    {
+                        sideBar.HoveredItemIndex = nextItem;
+                        sideBar.HoveredHeaderAction = nextAction;
+                        sideBar.Invalidate();
+                    }
+                }
+                else if (view is FormigaTabGroup tabGroup)
+                {
+                    PointF tgLocal = ReferenceEquals(hitView, tabGroup) ? ScreenToContent(tabGroup, x, y) : default;
+                    int nextTab = ReferenceEquals(hitView, tabGroup) ? tabGroup.HitTestTabHeader(tgLocal.X, tgLocal.Y) : -1;
+                    int nextClose = ReferenceEquals(hitView, tabGroup) ? tabGroup.HitTestTabCloseButton(tgLocal.X, tgLocal.Y) : -1;
+                    if (tabGroup.HoveredTabIndex != nextTab || tabGroup.HoveredCloseTabIndex != nextClose)
+                    {
+                        tabGroup.HoveredTabIndex = nextTab;
+                        tabGroup.HoveredCloseTabIndex = nextClose;
+                        tabGroup.Invalidate();
+                    }
+                }
+                else if (view is FormigaTableView tableView)
+                {
+                    PointF tblLocal = ReferenceEquals(hitView, tableView) ? ScreenToContent(tableView, x, y) : default;
+                    int nextHeader = ReferenceEquals(hitView, tableView) ? tableView.HitTestHeaderColumn(tblLocal.X, tblLocal.Y) : -1;
+                    int nextRow = ReferenceEquals(hitView, tableView) ? tableView.HitTestCell(tblLocal.X, tblLocal.Y).RowIndex : -1;
+                    bool nextV = ReferenceEquals(hitView, tableView) && tableView.HasVerticalScrollbar && tableView.GetVerticalScrollbarTrackRect().Contains(tblLocal);
+                    bool nextH = ReferenceEquals(hitView, tableView) && tableView.HasHorizontalScrollbar && tableView.GetHorizontalScrollbarTrackRect().Contains(tblLocal);
+                    if (tableView.HoveredHeaderIndex != nextHeader
+                        || tableView.HoveredRowIndex != nextRow
+                        || tableView.IsVerticalScrollbarHovered != nextV
+                        || tableView.IsHorizontalScrollbarHovered != nextH)
+                    {
+                        tableView.HoveredHeaderIndex = nextHeader;
+                        tableView.HoveredRowIndex = nextRow;
+                        tableView.IsVerticalScrollbarHovered = nextV;
+                        tableView.IsHorizontalScrollbarHovered = nextH;
+                        tableView.Invalidate();
+                    }
+                }
             }
         }
     }
@@ -1660,6 +2045,42 @@ public sealed class InputManager
             return panel.Bounds.Contains(x, y) ? panel : null;
         }
 
+        if (view is FormigaSideBar sideBar)
+        {
+            if (!sideBar.Bounds.Contains(x, y))
+                return null;
+
+            if (!sideBar.IsCollapsed && sideBar.Children.Count > 0)
+            {
+                for (int i = sideBar.Children.Count - 1; i >= 0; i--)
+                {
+                    FormigaView? childHit = HitTestViewRecursive(sideBar.Children[i], x, y);
+                    if (childHit is not null)
+                        return childHit;
+                }
+            }
+
+            return sideBar;
+        }
+
+        if (view is FormigaTabGroup tabGroup)
+        {
+            if (!tabGroup.Bounds.Contains(x, y))
+                return null;
+
+            if (tabGroup.GetTabStripRect().Contains(x, y))
+                return tabGroup;
+
+            if (tabGroup.SelectedTab is { ContentPanel: { IsDisposed: false, IsVisible: true } activePanel })
+            {
+                FormigaView? contentHit = HitTestViewRecursive(activePanel, x, y);
+                if (contentHit is not null)
+                    return contentHit;
+            }
+
+            return tabGroup;
+        }
+
         return view.HitTest(x, y) ? view : null;
     }
 
@@ -1668,9 +2089,17 @@ public sealed class InputManager
         FormigaPage targetPage = FindTargetPageAt(page, x, y);
         for (int i = targetPage.Views.Count - 1; i >= 0; i--)
         {
-            if (targetPage.Views[i] is FormigaPanel panel)
+            FormigaView view = targetPage.Views[i];
+            if (view is FormigaPanel panel)
             {
                 FormigaPanel? found = FindScrollablePanelRecursive(panel, x, y);
+                if (found is not null)
+                    return found;
+            }
+            else if (view is FormigaTabGroup tabGroup
+                && tabGroup.SelectedTab is { ContentPanel: { IsDisposed: false, IsVisible: true } tabPanel })
+            {
+                FormigaPanel? found = FindScrollablePanelRecursive(tabPanel, x, y);
                 if (found is not null)
                     return found;
             }
@@ -1688,9 +2117,17 @@ public sealed class InputManager
         float cy = y + panel.ScrollY;
         for (int i = panel.Children.Count - 1; i >= 0; i--)
         {
-            if (panel.Children[i] is FormigaPanel childPanel)
+            FormigaView child = panel.Children[i];
+            if (child is FormigaPanel childPanel)
             {
                 FormigaPanel? found = FindScrollablePanelRecursive(childPanel, cx, cy);
+                if (found is not null)
+                    return found;
+            }
+            else if (child is FormigaTabGroup childTabs
+                && childTabs.SelectedTab is { ContentPanel: { IsDisposed: false, IsVisible: true } tabPanel })
+            {
+                FormigaPanel? found = FindScrollablePanelRecursive(tabPanel, cx, cy);
                 if (found is not null)
                     return found;
             }

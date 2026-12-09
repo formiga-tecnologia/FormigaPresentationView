@@ -1912,6 +1912,35 @@ public sealed partial class SkiaRenderer
                 canvas.DrawLine(x + w * 0.32f, y + h * 0.68f, x + w * 0.62f, y + h * 0.68f, stroke);
                 break;
 
+            case "list":
+                canvas.DrawCircle(x + w * 0.22f, y + h * 0.26f, w * 0.06f, fill);
+                canvas.DrawLine(x + w * 0.38f, y + h * 0.26f, x + w * 0.86f, y + h * 0.26f, stroke);
+                canvas.DrawCircle(x + w * 0.22f, cy, w * 0.06f, fill);
+                canvas.DrawLine(x + w * 0.38f, cy, x + w * 0.86f, cy, stroke);
+                canvas.DrawCircle(x + w * 0.22f, y + h * 0.74f, w * 0.06f, fill);
+                canvas.DrawLine(x + w * 0.38f, y + h * 0.74f, x + w * 0.86f, y + h * 0.74f, stroke);
+                break;
+
+            case "sidebar":
+                canvas.DrawRect(x + w * 0.14f, y + h * 0.16f, w * 0.72f, h * 0.68f, stroke);
+                canvas.DrawLine(x + w * 0.40f, y + h * 0.16f, x + w * 0.40f, y + h * 0.84f, stroke);
+                canvas.DrawLine(x + w * 0.20f, y + h * 0.34f, x + w * 0.33f, y + h * 0.34f, stroke);
+                canvas.DrawLine(x + w * 0.20f, y + h * 0.50f, x + w * 0.33f, y + h * 0.50f, stroke);
+                break;
+
+            case "tabs":
+                canvas.DrawRect(x + w * 0.14f, y + h * 0.34f, w * 0.72f, h * 0.50f, stroke);
+                canvas.DrawRect(x + w * 0.14f, y + h * 0.18f, w * 0.28f, h * 0.16f, stroke);
+                canvas.DrawRect(x + w * 0.42f, y + h * 0.18f, w * 0.26f, h * 0.16f, stroke);
+                break;
+
+            case "table":
+                canvas.DrawRect(x + w * 0.14f, y + h * 0.18f, w * 0.72f, h * 0.64f, stroke);
+                canvas.DrawLine(x + w * 0.14f, y + h * 0.38f, x + w * 0.86f, y + h * 0.38f, stroke);
+                canvas.DrawLine(x + w * 0.14f, y + h * 0.60f, x + w * 0.86f, y + h * 0.60f, stroke);
+                canvas.DrawLine(x + w * 0.46f, y + h * 0.18f, x + w * 0.46f, y + h * 0.82f, stroke);
+                break;
+
             default:
                 // Fallback: desenha o glifo de texto ou estrela estilizada
                 if (iconName.Length <= 2)

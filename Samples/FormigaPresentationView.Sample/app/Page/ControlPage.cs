@@ -64,9 +64,9 @@ public static class ControlPage
                     Text = "Tema",
                     Options =
                     [
-                        new MenuOption { Text = "macOS Mojave Light", Icon = "theme", OnClick = () => events.ApplyTheme(ThemePreset.MacOsMojaveLight) },
-                        new MenuOption { Text = "Windows Vista Aero", Icon = "theme", OnClick = () => events.ApplyTheme(ThemePreset.WindowsVistaAero) },
-                        new MenuOption { Text = "macOS Mojave Dark", Icon = "theme", OnClick = () => events.ApplyTheme(ThemePreset.MacOsMojaveDark) }
+                        new MenuOption { Text = "Light", Icon = "theme", OnClick = () => events.ApplyTheme(ThemePreset.Light) },
+                        new MenuOption { Text = "Glass", Icon = "theme", OnClick = () => events.ApplyTheme(ThemePreset.Glass) },
+                        new MenuOption { Text = "Dark", Icon = "theme", OnClick = () => events.ApplyTheme(ThemePreset.Dark) }
                     ]
                 },
                 new MenuBarItem
@@ -205,7 +205,7 @@ public static class ControlPage
         {
             Height = 34f,
             Placeholder = "Escolha um estilo...",
-            Items = ["macOS Mojave Light", "Windows Vista Aero", "macOS Mojave Dark", "Personalizado"],
+            Items = ["Light", "Glass", "Dark", "Personalizado"],
             SelectedIndex = 0,
             OnSelectionChanged = (idx, item) => events.SetStatus($"ComboBox selecionado [{idx}]: {item}")
         }, selectionCard);

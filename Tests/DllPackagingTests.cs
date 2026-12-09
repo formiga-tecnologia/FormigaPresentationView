@@ -137,7 +137,7 @@ public sealed class DllPackagingTests
 
                 using var api = new FormigaAPI(new FormigaAppConfig
                 {
-                    InitialTheme = ThemePreset.WindowsVistaAero,
+                    InitialTheme = ThemePreset.Glass,
                     HideConsoleOnStart = false
                 });
 

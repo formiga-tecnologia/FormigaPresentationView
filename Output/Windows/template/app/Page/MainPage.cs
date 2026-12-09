@@ -70,7 +70,7 @@ public static class MainPage
 
         api.CreateButton(mainPage, new ButtonOptions
         {
-            Text = "Vista Aero",
+            Text = "Tema Glass",
             X = -170,
             Y = 82,
             Width = 150,
@@ -79,14 +79,14 @@ public static class MainPage
             VerticalAlignment = VerticalAlignment.Center,
             OnClick = () =>
             {
-                api.ThemeApp(ThemePreset.WindowsVistaAero);
-                title.Text = "Tema ativo: Windows Vista Aero";
+                api.ThemeApp(ThemePreset.Glass);
+                title.Text = "Tema ativo: Glass";
             }
         });
 
         api.CreateButton(mainPage, new ButtonOptions
         {
-            Text = "Mojave Light",
+            Text = "Tema Light",
             X = 0,
             Y = 82,
             Width = 150,
@@ -95,14 +95,14 @@ public static class MainPage
             VerticalAlignment = VerticalAlignment.Center,
             OnClick = () =>
             {
-                api.ThemeApp(ThemePreset.MacOsMojaveLight);
-                title.Text = "Tema ativo: macOS Mojave Light";
+                api.ThemeApp(ThemePreset.Light);
+                title.Text = "Tema ativo: Light";
             }
         });
 
         api.CreateButton(mainPage, new ButtonOptions
         {
-            Text = "Mojave Dark",
+            Text = "Tema Dark",
             X = 170,
             Y = 82,
             Width = 150,
@@ -111,8 +111,8 @@ public static class MainPage
             VerticalAlignment = VerticalAlignment.Center,
             OnClick = () =>
             {
-                api.ThemeApp(ThemePreset.MacOsMojaveDark);
-                title.Text = "Tema ativo: macOS Mojave Dark";
+                api.ThemeApp(ThemePreset.Dark);
+                title.Text = "Tema ativo: Dark";
             }
         });
 
