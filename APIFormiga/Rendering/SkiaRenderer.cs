@@ -71,6 +71,12 @@ public sealed partial class SkiaRenderer : IDisposable
             DrawPageFileDropHighlight(canvas, new RectF(4f, 4f, rootPage.Width - 8f, rootPage.Height - 8f), theme);
         }
 
+        // 6.5. Toasts de notificação flutuantes (com desaparecimento suave em opacidade)
+        if (rootPage.ActiveToasts.Count > 0)
+        {
+            DrawToasts(canvas, rootPage, context);
+        }
+
         // 7. Borda sutil externa em janelas nativas sem moldura do SO (HideStandartMenu = true)
         if (rootPage.IsNativeWindow && rootPage.HideStandartMenu && rootPage.DisplayMode != WindowDisplayMode.Maximized)
         {
@@ -532,6 +538,18 @@ public sealed partial class SkiaRenderer : IDisposable
                 break;
             case FormigaTableView tableView:
                 DrawTableView(canvas, tableView, context);
+                break;
+            case FormigaProgressBar progressBar:
+                DrawProgressBar(canvas, progressBar, context);
+                break;
+            case FormigaDateTimePicker dateTimePicker:
+                DrawDateTimePicker(canvas, dateTimePicker, context);
+                break;
+            case FormigaTreeView treeView:
+                DrawTreeView(canvas, treeView, context);
+                break;
+            case FormigaWebBrowser webBrowser:
+                DrawWebBrowser(canvas, webBrowser, context);
                 break;
         }
 

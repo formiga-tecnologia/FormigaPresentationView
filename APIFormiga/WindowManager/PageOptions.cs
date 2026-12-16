@@ -70,4 +70,7 @@ public sealed class PageOptions
 
     /// <summary>Uso interno do framework: identifica janelas auxiliares de ferramentas (ex.: DevMode).</summary>
     internal bool IsDevToolWindow { get; set; }
+
+    /// <summary>Uso interno do framework: identifica telas de inicialização (SplashScreen).</summary>
+    internal bool IsSplashScreen { get; set; }
 }

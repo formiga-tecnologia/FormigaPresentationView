@@ -15,6 +15,8 @@ public sealed partial class SkiaRenderer
         {
             if (view is FormigaComboBox { IsVisible: true, IsOpen: true } combo)
                 DrawComboBoxDropdown(canvas, combo, context);
+            else if (view is FormigaDateTimePicker { IsVisible: true, IsOpen: true } picker)
+                DrawDateTimePickerPopup(canvas, picker, context);
         }
 
         // 2. MenuBar dropdowns expandidos

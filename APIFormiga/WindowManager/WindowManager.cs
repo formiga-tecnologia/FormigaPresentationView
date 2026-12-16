@@ -56,12 +56,12 @@ public sealed class WindowManager
     {
         ArgumentNullException.ThrowIfNull(options);
 
-        bool isMain = MainPage is null || MainPage.IsClosed;
+        bool isMain = !options.IsSplashScreen && !options.IsDevToolWindow && (MainPage is null || MainPage.IsClosed);
 
-        if (!isMain && options.Parent is null)
+        if (!isMain && !options.IsSplashScreen && options.Parent is null)
             options.Parent = MainPage;
 
-        if (!isMain && options.Parent is not null && options.Parent.IsClosed)
+        if (!isMain && !options.IsSplashScreen && options.Parent is not null && options.Parent.IsClosed)
             throw new InvalidOperationException("Não é possível criar uma janela filha dentro de uma janela já encerrada.");
 
         var page = new FormigaPage(options, isMain, DefaultHideStandartMenu);
@@ -423,6 +423,12 @@ public sealed class WindowManager
                 break;
             case FormigaCardList cardList:
                 cardList.UpdateScrollBounds();
+                break;
+            case FormigaTreeView treeView:
+                treeView.UpdateScrollBounds();
+                break;
+            case FormigaWebBrowser webBrowser:
+                webBrowser.UpdateScrollBounds();
                 break;
         }
     }

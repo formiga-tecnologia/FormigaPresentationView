@@ -46,7 +46,7 @@ O empacotamento gera automaticamente em `dist/`:
 | Pasta | Conteúdo | Quando usar |
 |---|---|---|
 | `dist/standalone/FormigaPresentationView.dll` (+ `.xml`) | **DLL única autocontida** com `APIFormiga`, `SDL3-CS`, `SkiaSharp` e binários nativos (Windows, Linux e macOS) embutidos | Copiar e importar **apenas a DLL** em um novo projeto (`<Reference Include="..." />`) sem instalar pacotes extras |
-| `dist/nuget/FormigaPresentationView.1.1.0.nupkg` | Pacote NuGet padrão com dependências transitivas | Instalar via `dotnet add package FormigaPresentationView --source ./dist/nuget` |
+| `dist/nuget/FormigaPresentationView.1.2.0.nupkg` | Pacote NuGet padrão com dependências transitivas | Instalar via `dotnet add package FormigaPresentationView --source ./dist/nuget` |
 | `dist/lib/` | DLL modular + `SDL3-CS.dll` + `SkiaSharp.dll` + `runtimes/` + `FormigaPresentationView.targets` | Importar via `<Import Project="...\FormigaPresentationView.targets" />` |
 
 > Também é possível gerar a DLL standalone diretamente via CLI filtrando plataformas (ex.: apenas Windows x64):

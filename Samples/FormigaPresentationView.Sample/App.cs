@@ -1,4 +1,5 @@
 ﻿using FormigaPresentationView.APIFormiga.Application;
+using FormigaPresentationView.APIFormiga.Components;
 using FormigaPresentationView.APIFormiga.ThemeManager;
 using FormigaPresentationView.app.Event;
 using FormigaPresentationView.app.Page;
@@ -41,6 +42,18 @@ public sealed class App
 
             // O console é ocultado automaticamente por padrão pela API ao iniciar.
             // Caso queira exibir o console para depuração, basta chamar: _api.ShowConsole();
+
+            // Exibe SplashScreen de inicialização antes de revelar a janela principal
+            _api.ShowSplashScreen(new SplashScreenOptions
+            {
+                Title = "Formiga Presentation View",
+                Subtitle = "Framework Desktop Multiplataforma (.NET 9)",
+                VersionText = "v1.2.0",
+                StatusText = "Inicializando interface e temas...",
+                DurationSeconds = 1.8f,
+                AutoAdvance = true,
+                AutoCloseOnComplete = true
+            });
 
             // Instancia controladores de eventos e monta a janela principal
             var events = new GreetingEvents(_api);

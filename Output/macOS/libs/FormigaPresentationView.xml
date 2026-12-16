@@ -181,6 +181,45 @@
             e cores de preenchimento customizáveis, ordenação por coluna e barras de rolagem.
             </summary>
         </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.CreateProgressBar(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.Components.ProgressBarOptions,FormigaPresentationView.APIFormiga.Components.FormigaPanel)">
+            <summary>
+            Cria e adiciona uma barra de progresso (<see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaProgressBar"/>) que pode operar em modo
+            automático (subindo até 100%) ou por percentual de referência.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.ShowSplashScreen(FormigaPresentationView.APIFormiga.Components.SplashScreenOptions)">
+            <summary>
+            Cria e exibe a tela de inicialização (<see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaSplashScreen"/>) do programa
+            com barra de progresso integrada e transição automática para a janela principal.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.CreateSplashScreen(FormigaPresentationView.APIFormiga.Components.SplashScreenOptions)">
+            <summary>Alias para <see cref="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.ShowSplashScreen(FormigaPresentationView.APIFormiga.Components.SplashScreenOptions)"/>.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.CreateDateTimePicker(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.Components.DateTimePickerOptions,FormigaPresentationView.APIFormiga.Components.FormigaPanel)">
+            <summary>
+            Cria e adiciona um seletor de data e hora (<see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaDateTimePicker"/>) com calendário popup e hora/minuto.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.ShowToast(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.Components.ToastOptions)">
+            <summary>
+            Exibe um toast de notificação (<see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaToast"/>) sobre a janela por X segundos
+            e o faz desaparecer suavemente em leve opacidade.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.ShowToast(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,System.String,FormigaPresentationView.APIFormiga.Components.ToastType,System.Single,System.String,FormigaPresentationView.APIFormiga.Components.ToastPosition)">
+            <summary>Sobrecarga simplificada para exibir rapidamente um toast de notificação temporizado.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.CreateWebBrowser(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.Components.WebBrowserOptions,FormigaPresentationView.APIFormiga.Components.FormigaPanel)">
+            <summary>
+            Cria e adiciona um navegador Web embarcado (<see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaWebBrowser"/>) na posição e tamanho escolhidos.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.CreateTreeView(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.Components.TreeViewOptions,FormigaPresentationView.APIFormiga.Components.FormigaPanel)">
+            <summary>
+            Cria e adiciona uma visualização em árvore (<see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaTreeView"/>) que encolhe e revela níveis ao clicar.
+            </summary>
+        </member>
         <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.SetOpacity(FormigaPresentationView.APIFormiga.Components.FormigaView,System.Single)">
             <summary>
             Altera dinamicamente a opacidade de qualquer componente (0.0 = transparente, 1.0 = opaco).
@@ -349,6 +388,9 @@
             despacho de eventos, animações, renderização SkiaSharp e limpeza em segundo plano.
             </summary>
         </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Application.FormigaApplication.ActiveSplashScreen">
+            <summary>Tela de inicialização (SplashScreen) atualmente ativa, se houver.</summary>
+        </member>
         <member name="P:FormigaPresentationView.APIFormiga.Application.FormigaApplication.DevMode">
             <summary>
             Ativa ou desativa o Modo Desenvolvimento (destaque azul ao passar o mouse,
@@ -399,6 +441,9 @@
             <summary>
             Abre o navegador nativo de "Salvar arquivo" e grava os bytes informados no local escolhido.
             </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaApplication.CreateSplashScreen(FormigaPresentationView.APIFormiga.Components.SplashScreenOptions)">
+            <summary>Cria e registra uma tela de inicialização (SplashScreen) para o aplicativo.</summary>
         </member>
         <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaApplication.HideConsole">
             <summary>Oculta a janela do console (quando suportado pelo sistema operacional).</summary>
@@ -605,6 +650,24 @@
         </member>
         <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaContextMenu.HitTestItem(System.Single,System.Single)">
             <summary>Retorna o índice da opção clicável sob (x, y), ou -1.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.DateTimePickerMode">
+            <summary>Modo de seleção do <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaDateTimePicker"/>.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.DateTimePickerPopupAction">
+            <summary>Ações interativas dentro do popup do <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaDateTimePicker"/>.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.DateTimePickerOptions">
+            <summary>Opções de criação de um seletor de data e hora via API <c>CreateDateTimePicker</c>.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.FormigaDateTimePicker">
+            <summary>
+            Seletor interativo de Data e Hora (<see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaDateTimePicker"/>) com calendário mensal
+            em popup flutuante, ajuste de hora/minuto, botão "Hoje" e validação de faixa mínima/máxima.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaDateTimePicker.GetCalendarDayCells">
+            <summary>Retorna as 42 células (6 semanas × 7 dias) do mês exibido no popup.</summary>
         </member>
         <member name="T:FormigaPresentationView.APIFormiga.Components.FilePickerOptions">
             <summary>
@@ -1060,6 +1123,66 @@
         <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaPanel.SyncOwnerPage(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage)">
             <summary>Propaga a página proprietária para todos os filhos recursivamente.</summary>
         </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.ProgressBarMode">
+            <summary>Modo de operação da barra de progresso (<see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaProgressBar"/>).</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Components.ProgressBarMode.Determinate">
+            <summary>Sobe conforme o valor/percentual de referência informado até atingir 100%.</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Components.ProgressBarMode.Automatic">
+            <summary>Avança automaticamente de 0% até 100% ao longo de <see cref="P:FormigaPresentationView.APIFormiga.Components.FormigaProgressBar.AutoDurationSeconds"/>.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.ProgressBarOptions">
+            <summary>Opções de criação de uma barra de progresso via API <c>CreateProgressBar</c>.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.FormigaProgressBar">
+            <summary>
+            Barra de progresso multiplataforma que suporta modo automático (sobe sozinha até 100%)
+            ou modo percentual por referência (sobe conforme <see cref="P:FormigaPresentationView.APIFormiga.Components.FormigaProgressBar.Value"/> / <see cref="P:FormigaPresentationView.APIFormiga.Components.FormigaProgressBar.Percentage"/> chega a 100%).
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaProgressBar.Value">
+            <summary>Valor de referência atual (entre <see cref="P:FormigaPresentationView.APIFormiga.Components.FormigaProgressBar.Min"/> e <see cref="P:FormigaPresentationView.APIFormiga.Components.FormigaProgressBar.Max"/>).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaProgressBar.Percentage">
+            <summary>Percentual de referência atual entre 0 e 100.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaProgressBar.DisplayPercentage">
+            <summary>Percentual atualmente exibido na tela (suavizado quando <see cref="P:FormigaPresentationView.APIFormiga.Components.FormigaProgressBar.SmoothTransition"/> é verdadeiro).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaProgressBar.NormalizedProgress">
+            <summary>Progresso normalizado entre 0.0 e 1.0.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaProgressBar.AutoDurationSeconds">
+            <summary>Duração em segundos para ir de 0% a 100% no modo <see cref="F:FormigaPresentationView.APIFormiga.Components.ProgressBarMode.Automatic"/>.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaProgressBar.AutoLoop">
+            <summary>Quando verdadeiro no modo automático, reinicia em 0% após alcançar 100%.</summary>
+        </member>
+        <member name="E:FormigaPresentationView.APIFormiga.Components.FormigaProgressBar.OnProgressChanged">
+            <summary>Disparado quando o percentual de progresso muda (entrega o percentual 0..100).</summary>
+        </member>
+        <member name="E:FormigaPresentationView.APIFormiga.Components.FormigaProgressBar.OnCompleted">
+            <summary>Disparado quando a barra de progresso atinge 100%.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaProgressBar.SetPercentage(System.Single,System.Boolean)">
+            <summary>Define diretamente o percentual de referência (0 a 100).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaProgressBar.Increment(System.Single)">
+            <summary>Incrementa o valor atual pelo delta informado até atingir <see cref="P:FormigaPresentationView.APIFormiga.Components.FormigaProgressBar.Max"/>.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaProgressBar.StartAuto">
+            <summary>Inicia ou retoma o avanço automático até 100%.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaProgressBar.PauseAuto">
+            <summary>Pausa o avanço automático mantendo o percentual atual.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaProgressBar.Reset">
+            <summary>Reinicia o progresso para 0%.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaProgressBar.Advance(System.Single)">
+            <summary>Avança o estado da barra de progresso no loop de animação (chamado pelo <see cref="T:FormigaPresentationView.APIFormiga.Rendering.AnimationEngine"/>).</summary>
+        </member>
         <member name="T:FormigaPresentationView.APIFormiga.Components.RadioButtonOptions">
             <summary>Opções de criação de um RadioButton via API <c>CreateRadioButton</c>.</summary>
         </member>
@@ -1202,6 +1325,39 @@
         <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaSlider.SetValueFromPointerX(System.Single)">
             <summary>Atualiza o valor do controlador com base na coordenada X do mouse.</summary>
         </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.SplashScreenOptions">
+            <summary>Opções de criação da tela de inicialização (<see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaSplashScreen"/>).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.SplashScreenOptions.DurationSeconds">
+            <summary>Duração em segundos para concluir automaticamente quando <see cref="P:FormigaPresentationView.APIFormiga.Components.SplashScreenOptions.AutoAdvance"/> for verdadeiro.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.SplashScreenOptions.AutoAdvance">
+            <summary>Quando verdadeiro, a barra de progresso avança automaticamente até 100% e fecha o SplashScreen.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.SplashScreenOptions.AutoCloseOnComplete">
+            <summary>Fecha o SplashScreen automaticamente assim que o progresso atingir 100%.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.SplashScreenOptions.MainPageFactory">
+            <summary>Fábrica opcional que cria a página principal assim que o SplashScreen concluir.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.SplashScreenOptions.OnCompleted">
+            <summary>Callback opcional executado quando o SplashScreen concluir e encerrar.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.FormigaSplashScreen">
+            <summary>
+            Tela de inicialização (SplashScreen) sem bordas do sistema operacional, com título, subtítulo,
+            logotipo opcional, mensagem de status e barra de progresso integrada (automática ou manual).
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaSplashScreen.SetProgress(System.Single,System.String)">
+            <summary>Atualiza manualmente o percentual de progresso (0..100) e opcionalmente a mensagem de status.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaSplashScreen.SetStatus(System.String)">
+            <summary>Atualiza somente o texto de status exibido acima da barra de progresso.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaSplashScreen.Complete">
+            <summary>Finaliza o SplashScreen, fecha sua janela e libera a exibição da tela principal.</summary>
+        </member>
         <member name="T:FormigaPresentationView.APIFormiga.Components.TabOrientation">
             <summary>Orientação da faixa de guias em um <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaTabGroup"/>.</summary>
         </member>
@@ -1303,6 +1459,45 @@
             Componente de texto estático ou dinâmico renderizado com alta nitidez via SkiaSharp.
             </summary>
         </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.ToastType">
+            <summary>Severidade visual do toast de notificação (<see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaToast"/>).</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.ToastPosition">
+            <summary>Posição na tela onde o toast de notificação é exibido.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.ToastOptions">
+            <summary>Opções de exibição de um toast de notificação via <c>api.ShowToast</c>.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.ToastOptions.DurationSeconds">
+            <summary>Tempo em segundos em que o toast permanece visível em tela antes de desaparecer em leve opacidade.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.ToastOptions.FadeInDurationSeconds">
+            <summary>Duração em segundos da animação suave de entrada.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.ToastOptions.FadeOutDurationSeconds">
+            <summary>Duração em segundos da animação suave de saída em leve opacidade.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.FormigaToast">
+            <summary>
+            Toast de notificação flutuante que permanece em tela por <see cref="P:FormigaPresentationView.APIFormiga.Components.FormigaToast.DurationSeconds"/> segundos
+            e desaparece suavemente reduzindo sua opacidade (<see cref="P:FormigaPresentationView.APIFormiga.Components.FormigaToast.CurrentOpacity"/>).
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaToast.RemainingRatio">
+            <summary>Progresso restante da barra de tempo (1.0 no início até 0.0 ao iniciar o fade-out).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaToast.Bounds">
+            <summary>Retângulo final em tela calculado durante a renderização/hit-test.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaToast.CloseButtonRect">
+            <summary>Retângulo do botão de fechar ('×') do toast.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaToast.Dismiss">
+            <summary>Inicia imediatamente o desaparecimento suave em leve opacidade.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaToast.Advance(System.Single)">
+            <summary>Avança o ciclo de vida do toast (entrada → permanência por X segundos → saída em leve opacidade).</summary>
+        </member>
         <member name="T:FormigaPresentationView.APIFormiga.Components.ToolBarItem">
             <summary>
             Botão individual de ícone da barra de ferramentas (<see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaToolBar"/>).
@@ -1359,6 +1554,25 @@
         </member>
         <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaToolBar.HitTestItem(System.Single,System.Single)">
             <summary>Retorna o índice do botão clicável sob (x, y), ou -1.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.TreeNode">
+            <summary>Nó hierárquico de um <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaTreeView"/> que pode conter nós filhos em múltiplos níveis.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.TreeViewOptions">
+            <summary>Opções de criação de um <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaTreeView"/> via API <c>CreateTreeView</c>.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.TreeViewOptions.ToggleOnNodeClick">
+            <summary>Quando verdadeiro (padrão), clicar sobre um nó pai encolhe/revela seus níveis filhos automaticamente.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.FormigaTreeView">
+            <summary>
+            Componente hierárquico <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaTreeView"/> que encolhe e revela subníveis
+            conforme o usuário clica em cada nó ou seta de expansão, com linhas de hierarquia, ícones,
+            badges, barra de rolagem e navegação por teclado.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaTreeView.GetVisibleNodes">
+            <summary>Retorna a lista achatada de nós visíveis (respeitando quais níveis estão expandidos).</summary>
         </member>
         <member name="T:FormigaPresentationView.APIFormiga.Components.FormigaView">
             <summary>
@@ -1470,6 +1684,333 @@
         </member>
         <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaView.Dispose">
             <summary>Libera todos os handlers e marca o componente como descartado.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.WebBrowserAction">
+            <summary>Ações da barra de navegação do <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaWebBrowser"/>.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.WebBlockKind">
+            <summary>Tipo de bloco de conteúdo extraído de um documento HTML para renderização embarcada.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.WebDocumentBlock">
+            <summary>Bloco estruturado extraído do HTML renderizado dentro do <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaWebBrowser"/>.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.WebLinkHitRegion">
+            <summary>Área clicável de um link renderizado na tela Web do <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaWebBrowser"/>.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.WebBrowserOptions">
+            <summary>Opções de criação do componente <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaWebBrowser"/> via API <c>CreateWebBrowser</c>.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.WebBrowserOptions.Url">
+            <summary>URL inicial para carregar (ex.: <c>https://example.com</c> ou <c>file:///...</c>).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.WebBrowserOptions.HtmlContent">
+            <summary>Conteúdo HTML direto opcional para renderização imediata offline/local.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.FormigaWebBrowser">
+            <summary>
+            Componente WebBrowser embarcado e multiplataforma (Windows, Linux e macOS) que carrega e renderiza
+            páginas Web (HTTP/HTTPS, arquivos locais ou HTML direto) exatamente na posição (<see cref="P:FormigaPresentationView.APIFormiga.Layout.LayoutConfig.X"/>, <see cref="P:FormigaPresentationView.APIFormiga.Layout.LayoutConfig.Y"/>)
+            e tamanho (<see cref="P:FormigaPresentationView.APIFormiga.Layout.LayoutConfig.Width"/>, <see cref="P:FormigaPresentationView.APIFormiga.Layout.LayoutConfig.Height"/>) escolhidos dentro do programa,
+            com barra de endereço editável, histórico Voltar/Avançar, links clicáveis, imagens e rolagem vertical.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaWebBrowser.LoadHtml(System.String,System.String,System.Boolean)">
+            <summary>Carrega diretamente conteúdo HTML dentro do componente WebBrowser.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaWebBrowser.Navigate(System.String,System.Boolean)">
+            <summary>Navega para uma URL (HTTP/HTTPS, arquivo local ou página interna about:).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaWebBrowser.TitleRegex">
+            <remarks>
+            Pattern:<br/>
+            <code>&lt;title[^&gt;]*&gt;(.*?)&lt;/title&gt;</code><br/>
+            Options:<br/>
+            <code>RegexOptions.IgnoreCase | RegexOptions.Singleline</code><br/>
+            Explanation:<br/>
+            <code>
+            ○ Match '&lt;'.<br/>
+            ○ Match a character in the set [Tt].<br/>
+            ○ Match a character in the set [Ii].<br/>
+            ○ Match a character in the set [Tt].<br/>
+            ○ Match a character in the set [Ll].<br/>
+            ○ Match a character in the set [Ee].<br/>
+            ○ Match a character other than '&gt;' atomically any number of times.<br/>
+            ○ Match '&gt;'.<br/>
+            ○ 1st capture group.<br/>
+                ○ Match any character lazily any number of times.<br/>
+            ○ Match the string "&lt;/".<br/>
+            ○ Match a character in the set [Tt].<br/>
+            ○ Match a character in the set [Ii].<br/>
+            ○ Match a character in the set [Tt].<br/>
+            ○ Match a character in the set [Ll].<br/>
+            ○ Match a character in the set [Ee].<br/>
+            ○ Match '&gt;'.<br/>
+            </code>
+            </remarks>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaWebBrowser.BodyBgColorRegex">
+            <remarks>
+            Pattern:<br/>
+            <code>&lt;body[^&gt;]*?(?:bgcolor\\s*=\\s*["']?(#[0-9a-fA-F]{6})|background(?:-color)?\\s*:\\s*(#[0-9a-fA-F]{6}))</code><br/>
+            Options:<br/>
+            <code>RegexOptions.IgnoreCase</code><br/>
+            Explanation:<br/>
+            <code>
+            ○ Match '&lt;'.<br/>
+            ○ Match a character in the set [Bb].<br/>
+            ○ Match a character in the set [Oo].<br/>
+            ○ Match a character in the set [Dd].<br/>
+            ○ Match a character in the set [Yy].<br/>
+            ○ Match a character other than '&gt;' lazily any number of times.<br/>
+            ○ Match a character in the set [Bb].<br/>
+            ○ Match with 2 alternative expressions, atomically.<br/>
+                ○ Match a sequence of expressions.<br/>
+                    ○ Match an empty string.<br/>
+                    ○ Match a character in the set [Cc].<br/>
+                    ○ Match a character in the set [Oo].<br/>
+                    ○ Match a character in the set [Ll].<br/>
+                    ○ Match a character in the set [Oo].<br/>
+                    ○ Match a character in the set [Rr].<br/>
+                    ○ Match a whitespace character atomically any number of times.<br/>
+                    ○ Match '='.<br/>
+                    ○ Match a whitespace character atomically any number of times.<br/>
+                    ○ Match a character in the set ["'] atomically, optionally.<br/>
+                    ○ 1st capture group.<br/>
+                        ○ Match '#'.<br/>
+                        ○ Match a character in the set [0-9A-Fa-f] exactly 6 times.<br/>
+                ○ Match a sequence of expressions.<br/>
+                    ○ Match an empty string.<br/>
+                    ○ Match a character in the set [Cc].<br/>
+                    ○ Match a character in the set [Kk\u212A].<br/>
+                    ○ Match a character in the set [Gg].<br/>
+                    ○ Match a character in the set [Rr].<br/>
+                    ○ Match a character in the set [Oo].<br/>
+                    ○ Match a character in the set [Uu].<br/>
+                    ○ Match a character in the set [Nn].<br/>
+                    ○ Match a character in the set [Dd].<br/>
+                    ○ Optional (greedy).<br/>
+                        ○ Match '-'.<br/>
+                        ○ Match a character in the set [Cc].<br/>
+                        ○ Match a character in the set [Oo].<br/>
+                        ○ Match a character in the set [Ll].<br/>
+                        ○ Match a character in the set [Oo].<br/>
+                        ○ Match a character in the set [Rr].<br/>
+                    ○ Match a whitespace character atomically any number of times.<br/>
+                    ○ Match ':'.<br/>
+                    ○ Match a whitespace character atomically any number of times.<br/>
+                    ○ 2nd capture group.<br/>
+                        ○ Match '#'.<br/>
+                        ○ Match a character in the set [0-9A-Fa-f] exactly 6 times.<br/>
+            </code>
+            </remarks>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaWebBrowser.CommentRegex">
+            <remarks>
+            Pattern:<br/>
+            <code>&lt;!--.*?--&gt;</code><br/>
+            Options:<br/>
+            <code>RegexOptions.Singleline</code><br/>
+            Explanation:<br/>
+            <code>
+            ○ Match the string "&lt;!--".<br/>
+            ○ Match any character lazily any number of times.<br/>
+            ○ Match the string "--&gt;".<br/>
+            </code>
+            </remarks>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaWebBrowser.ScriptStyleRegex">
+            <remarks>
+            Pattern:<br/>
+            <code>&lt;(script|style|noscript|svg)[^&gt;]*&gt;.*?&lt;/\\1&gt;</code><br/>
+            Options:<br/>
+            <code>RegexOptions.IgnoreCase | RegexOptions.Singleline</code><br/>
+            Explanation:<br/>
+            <code>
+            ○ Match '&lt;'.<br/>
+            ○ 1st capture group.<br/>
+                ○ Match with 3 alternative expressions.<br/>
+                    ○ Match a sequence of expressions.<br/>
+                        ○ Match a character in the set [Ss].<br/>
+                        ○ Match with 2 alternative expressions.<br/>
+                            ○ Match a sequence of expressions.<br/>
+                                ○ Match a character in the set [Cc].<br/>
+                                ○ Match a character in the set [Rr].<br/>
+                                ○ Match a character in the set [Ii].<br/>
+                                ○ Match a character in the set [Pp].<br/>
+                                ○ Match a character in the set [Tt].<br/>
+                            ○ Match a sequence of expressions.<br/>
+                                ○ Match a character in the set [Tt].<br/>
+                                ○ Match a character in the set [Yy].<br/>
+                                ○ Match a character in the set [Ll].<br/>
+                                ○ Match a character in the set [Ee].<br/>
+                    ○ Match a sequence of expressions.<br/>
+                        ○ Match a character in the set [Nn].<br/>
+                        ○ Match a character in the set [Oo].<br/>
+                        ○ Match a character in the set [Ss].<br/>
+                        ○ Match a character in the set [Cc].<br/>
+                        ○ Match a character in the set [Rr].<br/>
+                        ○ Match a character in the set [Ii].<br/>
+                        ○ Match a character in the set [Pp].<br/>
+                        ○ Match a character in the set [Tt].<br/>
+                    ○ Match a sequence of expressions.<br/>
+                        ○ Match a character in the set [Ss].<br/>
+                        ○ Match a character in the set [Vv].<br/>
+                        ○ Match a character in the set [Gg].<br/>
+            ○ Match a character other than '&gt;' atomically any number of times.<br/>
+            ○ Match '&gt;'.<br/>
+            ○ Match any character lazily any number of times.<br/>
+            ○ Match the string "&lt;/".<br/>
+            ○ Match the same text as matched by the 1st capture group.<br/>
+            ○ Match '&gt;'.<br/>
+            </code>
+            </remarks>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaWebBrowser.HeadRegex">
+            <remarks>
+            Pattern:<br/>
+            <code>&lt;head[^&gt;]*&gt;.*?&lt;/head&gt;</code><br/>
+            Options:<br/>
+            <code>RegexOptions.IgnoreCase | RegexOptions.Singleline</code><br/>
+            Explanation:<br/>
+            <code>
+            ○ Match '&lt;'.<br/>
+            ○ Match a character in the set [Hh].<br/>
+            ○ Match a character in the set [Ee].<br/>
+            ○ Match a character in the set [Aa].<br/>
+            ○ Match a character in the set [Dd].<br/>
+            ○ Match a character other than '&gt;' atomically any number of times.<br/>
+            ○ Match '&gt;'.<br/>
+            ○ Match any character lazily any number of times.<br/>
+            ○ Match the string "&lt;/".<br/>
+            ○ Match a character in the set [Hh].<br/>
+            ○ Match a character in the set [Ee].<br/>
+            ○ Match a character in the set [Aa].<br/>
+            ○ Match a character in the set [Dd].<br/>
+            ○ Match '&gt;'.<br/>
+            </code>
+            </remarks>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaWebBrowser.BlockElementRegex">
+            <remarks>
+            Pattern:<br/>
+            <code>&lt;(?&lt;tag&gt;hr|img)(?&lt;attrs&gt;[^&gt;]*)/?&gt;|&lt;(?&lt;tag&gt;h1|h2|h3|h4|h5|h6|p|li|blockquote|pre|tr|a)(?&lt;attrs&gt;[^&gt;]*)&gt;(?&lt;inner&gt;.*?)&lt;/\\k&lt;tag&gt;&gt;</code><br/>
+            Options:<br/>
+            <code>RegexOptions.IgnoreCase | RegexOptions.Singleline</code><br/>
+            Explanation:<br/>
+            <code>
+            ○ Match '&lt;'.<br/>
+            ○ Match with 2 alternative expressions, atomically.<br/>
+                ○ Match a sequence of expressions.<br/>
+                    ○ "tag" capture group.<br/>
+                        ○ Match with 2 alternative expressions.<br/>
+                            ○ Match a sequence of expressions.<br/>
+                                ○ Match a character in the set [Hh].<br/>
+                                ○ Match a character in the set [Rr].<br/>
+                            ○ Match a sequence of expressions.<br/>
+                                ○ Match a character in the set [Ii].<br/>
+                                ○ Match a character in the set [Mm].<br/>
+                                ○ Match a character in the set [Gg].<br/>
+                    ○ "attrs" capture group.<br/>
+                        ○ Match a character other than '&gt;' greedily any number of times.<br/>
+                    ○ Match '/' atomically, optionally.<br/>
+                    ○ Match '&gt;'.<br/>
+                ○ Match a sequence of expressions.<br/>
+                    ○ "tag" capture group.<br/>
+                        ○ Match with 12 alternative expressions.<br/>
+                            ○ Match a sequence of expressions.<br/>
+                                ○ Match a character in the set [Hh].<br/>
+                                ○ Match '1'.<br/>
+                            ○ Match a sequence of expressions.<br/>
+                                ○ Match a character in the set [Hh].<br/>
+                                ○ Match '2'.<br/>
+                            ○ Match a sequence of expressions.<br/>
+                                ○ Match a character in the set [Hh].<br/>
+                                ○ Match '3'.<br/>
+                            ○ Match a sequence of expressions.<br/>
+                                ○ Match a character in the set [Hh].<br/>
+                                ○ Match '4'.<br/>
+                            ○ Match a sequence of expressions.<br/>
+                                ○ Match a character in the set [Hh].<br/>
+                                ○ Match '5'.<br/>
+                            ○ Match a sequence of expressions.<br/>
+                                ○ Match a character in the set [Hh].<br/>
+                                ○ Match '6'.<br/>
+                            ○ Match a character in the set [Pp].<br/>
+                            ○ Match a sequence of expressions.<br/>
+                                ○ Match a character in the set [Ll].<br/>
+                                ○ Match a character in the set [Ii].<br/>
+                            ○ Match a sequence of expressions.<br/>
+                                ○ Match a character in the set [Bb].<br/>
+                                ○ Match a character in the set [Ll].<br/>
+                                ○ Match a character in the set [Oo].<br/>
+                                ○ Match a character in the set [Cc].<br/>
+                                ○ Match a character in the set [Kk\u212A].<br/>
+                                ○ Match a character in the set [Qq].<br/>
+                                ○ Match a character in the set [Uu].<br/>
+                                ○ Match a character in the set [Oo].<br/>
+                                ○ Match a character in the set [Tt].<br/>
+                                ○ Match a character in the set [Ee].<br/>
+                            ○ Match a sequence of expressions.<br/>
+                                ○ Match a character in the set [Pp].<br/>
+                                ○ Match a character in the set [Rr].<br/>
+                                ○ Match a character in the set [Ee].<br/>
+                            ○ Match a sequence of expressions.<br/>
+                                ○ Match a character in the set [Tt].<br/>
+                                ○ Match a character in the set [Rr].<br/>
+                            ○ Match a character in the set [Aa].<br/>
+                    ○ "attrs" capture group.<br/>
+                        ○ Match a character other than '&gt;' atomically any number of times.<br/>
+                    ○ Match '&gt;'.<br/>
+                    ○ "inner" capture group.<br/>
+                        ○ Match any character lazily any number of times.<br/>
+                    ○ Match the string "&lt;/".<br/>
+                    ○ Match the same text as matched by the "tag" capture group.<br/>
+                    ○ Match '&gt;'.<br/>
+            </code>
+            </remarks>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaWebBrowser.AnchorRegex">
+            <remarks>
+            Pattern:<br/>
+            <code>&lt;a([^&gt;]*)&gt;(.*?)&lt;/a&gt;</code><br/>
+            Options:<br/>
+            <code>RegexOptions.IgnoreCase | RegexOptions.Singleline</code><br/>
+            Explanation:<br/>
+            <code>
+            ○ Match '&lt;'.<br/>
+            ○ Match a character in the set [Aa].<br/>
+            ○ 1st capture group.<br/>
+                ○ Match a character other than '&gt;' atomically any number of times.<br/>
+            ○ Match '&gt;'.<br/>
+            ○ 2nd capture group.<br/>
+                ○ Match any character lazily any number of times.<br/>
+            ○ Match the string "&lt;/".<br/>
+            ○ Match a character in the set [Aa].<br/>
+            ○ Match '&gt;'.<br/>
+            </code>
+            </remarks>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaWebBrowser.AnyTagRegex">
+            <remarks>
+            Pattern:<br/>
+            <code>&lt;[^&gt;]+&gt;</code><br/>
+            Explanation:<br/>
+            <code>
+            ○ Match '&lt;'.<br/>
+            ○ Match a character other than '&gt;' atomically at least once.<br/>
+            ○ Match '&gt;'.<br/>
+            </code>
+            </remarks>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaWebBrowser.WhitespaceRegex">
+            <remarks>
+            Pattern:<br/>
+            <code>\\s+</code><br/>
+            Explanation:<br/>
+            <code>
+            ○ Match a whitespace character atomically at least once.<br/>
+            </code>
+            </remarks>
         </member>
         <member name="T:FormigaPresentationView.APIFormiga.DevTools.DevModeManager">
             <summary>
@@ -2299,6 +2840,9 @@
         <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.IsDevToolWindow">
             <summary>Indica se esta janela pertence às ferramentas de desenvolvimento (DevMode).</summary>
         </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.IsSplashScreen">
+            <summary>Indica se esta janela é uma tela de inicialização (SplashScreen).</summary>
+        </member>
         <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.Outside">
             <summary>Quando verdadeiro, janelas secundárias rodam como janela nativa independente fora da janela pai.</summary>
         </member>
@@ -2381,6 +2925,9 @@
         <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.ActiveContextMenu">
             <summary>Menu de contexto atualmente aberto sobre esta janela raiz (se houver).</summary>
         </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.ActiveToasts">
+            <summary>Notificações toast atualmente ativas sobre esta janela.</summary>
+        </member>
         <member name="P:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.IsFileDragHovering">
             <summary>Indica se arquivos do sistema operacional estão sendo arrastados sobre esta janela.</summary>
         </member>
@@ -2428,6 +2975,15 @@
         </member>
         <member name="M:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.GetRootNativePage">
             <summary>Obtém a janela nativa raiz que hospeda esta página.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.AddToast(FormigaPresentationView.APIFormiga.Components.FormigaToast)">
+            <summary>Adiciona uma notificação toast à janela raiz que hospeda esta página.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.RemoveToast(FormigaPresentationView.APIFormiga.Components.FormigaToast)">
+            <summary>Remove uma notificação toast da janela.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.AdvanceToasts(System.Single)">
+            <summary>Avança o temporizador e o fade-out em opacidade de todos os toasts ativos nesta página.</summary>
         </member>
         <member name="M:FormigaPresentationView.APIFormiga.WindowManager.FormigaPage.Dispose">
             <summary>Marca a página como fechada e libera seus componentes.</summary>
@@ -2536,6 +3092,9 @@
         <member name="P:FormigaPresentationView.APIFormiga.WindowManager.PageOptions.IsDevToolWindow">
             <summary>Uso interno do framework: identifica janelas auxiliares de ferramentas (ex.: DevMode).</summary>
         </member>
+        <member name="P:FormigaPresentationView.APIFormiga.WindowManager.PageOptions.IsSplashScreen">
+            <summary>Uso interno do framework: identifica telas de inicialização (SplashScreen).</summary>
+        </member>
         <member name="T:FormigaPresentationView.APIFormiga.WindowManager.WindowDisplayMode">
             <summary>Modo de exibição inicial ou atual de uma janela.</summary>
         </member>
@@ -2614,66 +3173,304 @@
         <member name="M:FormigaPresentationView.APIFormiga.WindowManager.WindowManager.CloseAllPages">
             <summary>Fecha todas as janelas abertas de forma ordenada.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.NamedCoordsRegex_0">
-            <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the NamedCoordsRegex method.</summary>
+        <member name="T:System.Text.RegularExpressions.Generated.TitleRegex_0">
+            <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the TitleRegex method.</summary>
         </member>
-        <member name="F:System.Text.RegularExpressions.Generated.NamedCoordsRegex_0.Instance">
+        <member name="F:System.Text.RegularExpressions.Generated.TitleRegex_0.Instance">
             <summary>Cached, thread-safe singleton instance.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.NamedCoordsRegex_0.#ctor">
+        <member name="M:System.Text.RegularExpressions.Generated.TitleRegex_0.#ctor">
             <summary>Initializes the instance.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.NamedCoordsRegex_0.RunnerFactory">
+        <member name="T:System.Text.RegularExpressions.Generated.TitleRegex_0.RunnerFactory">
             <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.NamedCoordsRegex_0.RunnerFactory.CreateInstance">
+        <member name="M:System.Text.RegularExpressions.Generated.TitleRegex_0.RunnerFactory.CreateInstance">
             <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.NamedCoordsRegex_0.RunnerFactory.Runner">
+        <member name="T:System.Text.RegularExpressions.Generated.TitleRegex_0.RunnerFactory.Runner">
             <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.NamedCoordsRegex_0.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.TitleRegex_0.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
             <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.NamedCoordsRegex_0.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.TitleRegex_0.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
             <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if a possible match was found; false if no more matches are possible.</returns>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.NamedCoordsRegex_0.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.TitleRegex_0.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
             <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.SimplePairRegex_1">
-            <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the SimplePairRegex method.</summary>
+        <member name="T:System.Text.RegularExpressions.Generated.BodyBgColorRegex_1">
+            <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the BodyBgColorRegex method.</summary>
         </member>
-        <member name="F:System.Text.RegularExpressions.Generated.SimplePairRegex_1.Instance">
+        <member name="F:System.Text.RegularExpressions.Generated.BodyBgColorRegex_1.Instance">
             <summary>Cached, thread-safe singleton instance.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.SimplePairRegex_1.#ctor">
+        <member name="M:System.Text.RegularExpressions.Generated.BodyBgColorRegex_1.#ctor">
             <summary>Initializes the instance.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.SimplePairRegex_1.RunnerFactory">
+        <member name="T:System.Text.RegularExpressions.Generated.BodyBgColorRegex_1.RunnerFactory">
             <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.SimplePairRegex_1.RunnerFactory.CreateInstance">
+        <member name="M:System.Text.RegularExpressions.Generated.BodyBgColorRegex_1.RunnerFactory.CreateInstance">
             <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.SimplePairRegex_1.RunnerFactory.Runner">
+        <member name="T:System.Text.RegularExpressions.Generated.BodyBgColorRegex_1.RunnerFactory.Runner">
             <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.SimplePairRegex_1.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.BodyBgColorRegex_1.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
             <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.SimplePairRegex_1.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.BodyBgColorRegex_1.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
             <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if a possible match was found; false if no more matches are possible.</returns>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.SimplePairRegex_1.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.BodyBgColorRegex_1.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.CommentRegex_2">
+            <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the CommentRegex method.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.CommentRegex_2.Instance">
+            <summary>Cached, thread-safe singleton instance.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.CommentRegex_2.#ctor">
+            <summary>Initializes the instance.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.CommentRegex_2.RunnerFactory">
+            <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.CommentRegex_2.RunnerFactory.CreateInstance">
+            <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.CommentRegex_2.RunnerFactory.Runner">
+            <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.CommentRegex_2.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+            <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.CommentRegex_2.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if a possible match was found; false if no more matches are possible.</returns>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.CommentRegex_2.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.ScriptStyleRegex_3">
+            <summary>Caches a <see cref="T:System.Text.RegularExpressions.Regex"/> instance for the ScriptStyleRegex method.</summary>
+            <remarks>A custom Regex-derived type could not be generated because the expression contains case-insensitive backreferences which are not supported by the source generator.</remarks>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.ScriptStyleRegex_3.Instance">
+            <summary>Cached, thread-safe singleton instance.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.HeadRegex_4">
+            <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the HeadRegex method.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.HeadRegex_4.Instance">
+            <summary>Cached, thread-safe singleton instance.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.HeadRegex_4.#ctor">
+            <summary>Initializes the instance.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.HeadRegex_4.RunnerFactory">
+            <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.HeadRegex_4.RunnerFactory.CreateInstance">
+            <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.HeadRegex_4.RunnerFactory.Runner">
+            <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.HeadRegex_4.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+            <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.HeadRegex_4.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if a possible match was found; false if no more matches are possible.</returns>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.HeadRegex_4.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.BlockElementRegex_5">
+            <summary>Caches a <see cref="T:System.Text.RegularExpressions.Regex"/> instance for the BlockElementRegex method.</summary>
+            <remarks>A custom Regex-derived type could not be generated because the expression contains case-insensitive backreferences which are not supported by the source generator.</remarks>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.BlockElementRegex_5.Instance">
+            <summary>Cached, thread-safe singleton instance.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.AnchorRegex_6">
+            <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the AnchorRegex method.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.AnchorRegex_6.Instance">
+            <summary>Cached, thread-safe singleton instance.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.AnchorRegex_6.#ctor">
+            <summary>Initializes the instance.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.AnchorRegex_6.RunnerFactory">
+            <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.AnchorRegex_6.RunnerFactory.CreateInstance">
+            <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.AnchorRegex_6.RunnerFactory.Runner">
+            <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.AnchorRegex_6.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+            <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.AnchorRegex_6.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if a possible match was found; false if no more matches are possible.</returns>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.AnchorRegex_6.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.AnyTagRegex_7">
+            <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the AnyTagRegex method.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.AnyTagRegex_7.Instance">
+            <summary>Cached, thread-safe singleton instance.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.AnyTagRegex_7.#ctor">
+            <summary>Initializes the instance.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.AnyTagRegex_7.RunnerFactory">
+            <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.AnyTagRegex_7.RunnerFactory.CreateInstance">
+            <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.AnyTagRegex_7.RunnerFactory.Runner">
+            <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.AnyTagRegex_7.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+            <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.AnyTagRegex_7.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if a possible match was found; false if no more matches are possible.</returns>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.AnyTagRegex_7.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.WhitespaceRegex_8">
+            <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the WhitespaceRegex method.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.WhitespaceRegex_8.Instance">
+            <summary>Cached, thread-safe singleton instance.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.WhitespaceRegex_8.#ctor">
+            <summary>Initializes the instance.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.WhitespaceRegex_8.RunnerFactory">
+            <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.WhitespaceRegex_8.RunnerFactory.CreateInstance">
+            <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.WhitespaceRegex_8.RunnerFactory.Runner">
+            <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.WhitespaceRegex_8.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+            <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.WhitespaceRegex_8.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if a possible match was found; false if no more matches are possible.</returns>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.WhitespaceRegex_8.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.NamedCoordsRegex_9">
+            <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the NamedCoordsRegex method.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.NamedCoordsRegex_9.Instance">
+            <summary>Cached, thread-safe singleton instance.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.NamedCoordsRegex_9.#ctor">
+            <summary>Initializes the instance.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.NamedCoordsRegex_9.RunnerFactory">
+            <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.NamedCoordsRegex_9.RunnerFactory.CreateInstance">
+            <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.NamedCoordsRegex_9.RunnerFactory.Runner">
+            <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.NamedCoordsRegex_9.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+            <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.NamedCoordsRegex_9.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if a possible match was found; false if no more matches are possible.</returns>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.NamedCoordsRegex_9.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.SimplePairRegex_10">
+            <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the SimplePairRegex method.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.SimplePairRegex_10.Instance">
+            <summary>Cached, thread-safe singleton instance.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.SimplePairRegex_10.#ctor">
+            <summary>Initializes the instance.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.SimplePairRegex_10.RunnerFactory">
+            <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.SimplePairRegex_10.RunnerFactory.CreateInstance">
+            <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.SimplePairRegex_10.RunnerFactory.Runner">
+            <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.SimplePairRegex_10.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+            <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.SimplePairRegex_10.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if a possible match was found; false if no more matches are possible.</returns>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.SimplePairRegex_10.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
             <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
@@ -2695,6 +3492,12 @@
         </member>
         <member name="M:System.Text.RegularExpressions.Generated.Utilities.StackPush(System.Int32[]@,System.Int32@,System.Int32,System.Int32,System.Int32)">
             <summary>Pushes 3 values onto the backtracking stack.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_indexOfString_6ECE9690B7BA832900C5EFE4220A6D95DBCEEE949801DC526EC42EDB8EECFA64">
+            <summary>Supports searching for the string "&lt;!--".</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_whitespace">
+            <summary>Supports searching for characters in or not in "\t\n\v\f\r \u0085             \u2028\u2029  　".</summary>
         </member>
     </members>
 </doc>

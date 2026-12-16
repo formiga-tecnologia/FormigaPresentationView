@@ -14,6 +14,7 @@ public sealed class FormigaPage : IDisposable
 {
     private readonly List<FormigaView> _views = new();
     private readonly List<FormigaPage> _childPages = new();
+    private readonly List<FormigaToast> _activeToasts = new();
     private string _title;
     private float _x;
     private float _y;
@@ -36,6 +37,9 @@ public sealed class FormigaPage : IDisposable
 
     /// <summary>Indica se esta janela pertence às ferramentas de desenvolvimento (DevMode).</summary>
     public bool IsDevToolWindow { get; internal set; }
+
+    /// <summary>Indica se esta janela é uma tela de inicialização (SplashScreen).</summary>
+    public bool IsSplashScreen { get; internal set; }
 
     /// <summary>Quando verdadeiro, janelas secundárias rodam como janela nativa independente fora da janela pai.</summary>
     public bool Outside { get; }
@@ -222,6 +226,9 @@ public sealed class FormigaPage : IDisposable
     /// <summary>Menu de contexto atualmente aberto sobre esta janela raiz (se houver).</summary>
     public FormigaContextMenu? ActiveContextMenu { get; internal set; }
 
+    /// <summary>Notificações toast atualmente ativas sobre esta janela.</summary>
+    public IReadOnlyList<FormigaToast> ActiveToasts => _activeToasts;
+
     /// <summary>Indica se arquivos do sistema operacional estão sendo arrastados sobre esta janela.</summary>
     public bool IsFileDragHovering { get; internal set; }
 
@@ -248,6 +255,7 @@ public sealed class FormigaPage : IDisposable
 
         IsMainWindow = isMainWindow;
         IsDevToolWindow = options.IsDevToolWindow;
+        IsSplashScreen = options.IsSplashScreen;
         Outside = options.Outside;
         _resizable = options.Resizable;
         _hideStandartMenu = options.HideStandartMenu ?? (!options.IsDevToolWindow && defaultHideStandartMenu);
@@ -454,6 +462,52 @@ public sealed class FormigaPage : IDisposable
         return current;
     }
 
+    /// <summary>Adiciona uma notificação toast à janela raiz que hospeda esta página.</summary>
+    public void AddToast(FormigaToast toast)
+    {
+        ArgumentNullException.ThrowIfNull(toast);
+        if (IsClosed) return;
+        FormigaPage host = GetRootNativePage();
+        if (!host._activeToasts.Contains(toast))
+        {
+            host._activeToasts.Add(toast);
+            host.MarkDirty();
+        }
+    }
+
+    /// <summary>Remove uma notificação toast da janela.</summary>
+    public bool RemoveToast(FormigaToast toast)
+    {
+        FormigaPage host = GetRootNativePage();
+        bool removed = host._activeToasts.Remove(toast);
+        if (removed) host.MarkDirty();
+        return removed;
+    }
+
+    /// <summary>Avança o temporizador e o fade-out em opacidade de todos os toasts ativos nesta página.</summary>
+    internal bool AdvanceToasts(float dt)
+    {
+        if (_activeToasts.Count == 0)
+            return false;
+
+        bool changed = false;
+        for (int i = _activeToasts.Count - 1; i >= 0; i--)
+        {
+            FormigaToast toast = _activeToasts[i];
+            if (toast.Advance(dt))
+                changed = true;
+            if (toast.IsExpired)
+            {
+                _activeToasts.RemoveAt(i);
+                changed = true;
+            }
+        }
+
+        if (changed)
+            MarkDirty();
+        return changed;
+    }
+
     internal void RaiseFileDrop(FileDropEventArgs args)
     {
         if (!IsClosed)
@@ -472,6 +526,7 @@ public sealed class FormigaPage : IDisposable
         ActiveContextMenu?.Hide();
         ActiveContextMenu = null;
         ContextMenu = null;
+        _activeToasts.Clear();
 
         foreach (FormigaView view in _views.ToArray())
             view.Dispose();

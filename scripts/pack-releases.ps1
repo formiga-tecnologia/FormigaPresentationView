@@ -115,6 +115,7 @@ function Get-AppCsContent {
     )
     return @"
 using FormigaPresentationView.APIFormiga.Application;
+using FormigaPresentationView.APIFormiga.Components;
 using FormigaPresentationView.APIFormiga.ThemeManager;
 using $Namespace.app.Page;
 
@@ -132,6 +133,16 @@ public sealed class App
             DevMode = false,
             HideConsoleOnStart = true,
             InitialTheme = ThemePreset.$InitialTheme
+        });
+
+        api.ShowSplashScreen(new SplashScreenOptions
+        {
+            Title = "$Namespace",
+            Subtitle = "Carregando aplicativo ($PlatformLabel)...",
+            VersionText = "v1.2.0",
+            DurationSeconds = 1.6f,
+            AutoAdvance = true,
+            AutoCloseOnComplete = true
         });
 
         MainPage.Create(api);

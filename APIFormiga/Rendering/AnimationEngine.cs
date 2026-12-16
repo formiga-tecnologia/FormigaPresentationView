@@ -340,7 +340,7 @@ public sealed class AnimationEngine
         float hoverSpeed = 8.5f;
         float pressSpeed = 14.0f;
 
-        foreach (FormigaPage page in openPages)
+        foreach (FormigaPage page in openPages.ToArray())
         {
             if (page.IsClosed)
                 continue;
@@ -352,10 +352,16 @@ public sealed class AnimationEngine
                 anyChanged = true;
             }
 
-            foreach (FormigaView view in page.EnumerateAllViews())
+            if (page.AdvanceToasts(dt))
+                anyChanged = true;
+
+            foreach (FormigaView view in page.EnumerateAllViews().ToArray())
             {
                 if (view.IsDisposed)
                     continue;
+
+                if (view is FormigaProgressBar progressBar && progressBar.Advance(dt))
+                    anyChanged = true;
 
                 float targetHover = view.IsHovered && view.IsEnabled ? 1f : 0f;
                 if (MathF.Abs(view.HoverProgress - targetHover) > 0.005f)

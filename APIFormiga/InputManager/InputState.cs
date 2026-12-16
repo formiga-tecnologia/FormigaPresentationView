@@ -36,12 +36,15 @@ public sealed class InputState
     // Controles interativos ativos (overlays, seleção de texto e arraste de controles)
     public FormigaMenuBar? ActiveMenuBar { get; internal set; }
     public FormigaComboBox? ActiveComboBox { get; internal set; }
+    public FormigaDateTimePicker? ActiveDateTimePicker { get; internal set; }
     public FormigaSlider? DraggingSlider { get; internal set; }
     public FormigaView? SelectingTextView { get; internal set; }
     public FormigaPanel? DraggingScrollbarPanel { get; internal set; }
     public FormigaRichBox? DraggingRichBoxScrollbar { get; internal set; }
     public FormigaList? DraggingListScrollbar { get; internal set; }
     public FormigaTableView? DraggingTableScrollbar { get; internal set; }
+    public FormigaTreeView? DraggingTreeScrollbar { get; internal set; }
+    public FormigaWebBrowser? DraggingWebBrowserScrollbar { get; internal set; }
     public FormigaSideBar? DraggingSideBar { get; internal set; }
     public PointF SideBarDragOffset { get; internal set; }
     public bool DraggingHorizontalScrollbar { get; internal set; }
@@ -102,6 +105,9 @@ public sealed class InputState
         if (ActiveComboBox is not null && ActiveComboBox.IsDisposed)
             ActiveComboBox = null;
 
+        if (ActiveDateTimePicker is not null && ActiveDateTimePicker.IsDisposed)
+            ActiveDateTimePicker = null;
+
         if (DraggingSlider is not null && DraggingSlider.IsDisposed)
             DraggingSlider = null;
 
@@ -119,6 +125,12 @@ public sealed class InputState
 
         if (DraggingTableScrollbar is not null && DraggingTableScrollbar.IsDisposed)
             DraggingTableScrollbar = null;
+
+        if (DraggingTreeScrollbar is not null && DraggingTreeScrollbar.IsDisposed)
+            DraggingTreeScrollbar = null;
+
+        if (DraggingWebBrowserScrollbar is not null && DraggingWebBrowserScrollbar.IsDisposed)
+            DraggingWebBrowserScrollbar = null;
 
         if (DraggingSideBar is not null && DraggingSideBar.IsDisposed)
             DraggingSideBar = null;

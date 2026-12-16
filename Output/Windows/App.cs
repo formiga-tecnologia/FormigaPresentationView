@@ -1,4 +1,5 @@
 using FormigaPresentationView.APIFormiga.Application;
+using FormigaPresentationView.APIFormiga.Components;
 using FormigaPresentationView.APIFormiga.ThemeManager;
 using FormigaApp.app.Page;
 
@@ -16,6 +17,16 @@ public sealed class App
             DevMode = false,
             HideConsoleOnStart = true,
             InitialTheme = ThemePreset.Glass
+        });
+
+        api.ShowSplashScreen(new SplashScreenOptions
+        {
+            Title = "FormigaApp",
+            Subtitle = "Carregando aplicativo (Windows)...",
+            VersionText = "v1.2.0",
+            DurationSeconds = 1.6f,
+            AutoAdvance = true,
+            AutoCloseOnComplete = true
         });
 
         MainPage.Create(api);

@@ -532,6 +532,14 @@ public sealed class FormigaAPI : IDisposable
             button.PendingOptionsClick = null;
             OnEvent(button, ViewEventType.OnClick, _ => clickAction());
         }
+        else if (view is FormigaWebBrowser webBrowser)
+        {
+            Application.BindWebBrowser(webBrowser);
+        }
+        else if (view is FormigaFilePicker filePicker)
+        {
+            Application.BindFilePicker(filePicker);
+        }
     }
 
     /// <summary>
@@ -546,6 +554,113 @@ public sealed class FormigaAPI : IDisposable
         var tableView = new FormigaTableView(options);
         AttachView(page, tableView, parentPanel);
         return tableView;
+    }
+
+    /// <summary>
+    /// Cria e adiciona uma barra de progresso (<see cref="FormigaProgressBar"/>) que pode operar em modo
+    /// automático (subindo até 100%) ou por percentual de referência.
+    /// </summary>
+    public FormigaProgressBar CreateProgressBar(FormigaPage page, ProgressBarOptions options, FormigaPanel? parentPanel = null)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(options);
+
+        var progressBar = new FormigaProgressBar(options);
+        AttachView(page, progressBar, parentPanel);
+        return progressBar;
+    }
+
+    /// <summary>
+    /// Cria e exibe a tela de inicialização (<see cref="FormigaSplashScreen"/>) do programa
+    /// com barra de progresso integrada e transição automática para a janela principal.
+    /// </summary>
+    public FormigaSplashScreen ShowSplashScreen(SplashScreenOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        return Application.CreateSplashScreen(options);
+    }
+
+    /// <summary>Alias para <see cref="ShowSplashScreen"/>.</summary>
+    public FormigaSplashScreen CreateSplashScreen(SplashScreenOptions options) =>
+        ShowSplashScreen(options);
+
+    /// <summary>
+    /// Cria e adiciona um seletor de data e hora (<see cref="FormigaDateTimePicker"/>) com calendário popup e hora/minuto.
+    /// </summary>
+    public FormigaDateTimePicker CreateDateTimePicker(FormigaPage page, DateTimePickerOptions options, FormigaPanel? parentPanel = null)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(options);
+
+        var picker = new FormigaDateTimePicker(options);
+        AttachView(page, picker, parentPanel);
+        return picker;
+    }
+
+    /// <summary>
+    /// Exibe um toast de notificação (<see cref="FormigaToast"/>) sobre a janela por X segundos
+    /// e o faz desaparecer suavemente em leve opacidade.
+    /// </summary>
+    public FormigaToast ShowToast(FormigaPage page, ToastOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(options);
+
+        var toast = new FormigaToast(options);
+        page.AddToast(toast);
+        return toast;
+    }
+
+    /// <summary>Sobrecarga simplificada para exibir rapidamente um toast de notificação temporizado.</summary>
+    public FormigaToast ShowToast(
+        FormigaPage page,
+        string message,
+        ToastType type = ToastType.Info,
+        float durationSeconds = 3.5f,
+        string? title = null,
+        ToastPosition position = ToastPosition.TopRight)
+    {
+        return ShowToast(page, new ToastOptions
+        {
+            Title = title ?? type switch
+            {
+                ToastType.Success => "Sucesso",
+                ToastType.Warning => "Aviso",
+                ToastType.Error => "Erro",
+                _ => "Notificação"
+            },
+            Message = message,
+            Type = type,
+            DurationSeconds = durationSeconds,
+            Position = position
+        });
+    }
+
+    /// <summary>
+    /// Cria e adiciona um navegador Web embarcado (<see cref="FormigaWebBrowser"/>) na posição e tamanho escolhidos.
+    /// </summary>
+    public FormigaWebBrowser CreateWebBrowser(FormigaPage page, WebBrowserOptions options, FormigaPanel? parentPanel = null)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(options);
+
+        var browser = new FormigaWebBrowser(options);
+        Application.BindWebBrowser(browser);
+        AttachView(page, browser, parentPanel);
+        return browser;
+    }
+
+    /// <summary>
+    /// Cria e adiciona uma visualização em árvore (<see cref="FormigaTreeView"/>) que encolhe e revela níveis ao clicar.
+    /// </summary>
+    public FormigaTreeView CreateTreeView(FormigaPage page, TreeViewOptions options, FormigaPanel? parentPanel = null)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(options);
+
+        var treeView = new FormigaTreeView(options);
+        AttachView(page, treeView, parentPanel);
+        return treeView;
     }
 
     /// <summary>

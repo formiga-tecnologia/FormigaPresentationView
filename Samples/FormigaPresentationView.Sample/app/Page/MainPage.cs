@@ -104,6 +104,15 @@ public static class MainPage
                 },
                 new ToolBarItem
                 {
+                    Id = "openAdvancedKit",
+                    Icon = "calendar",
+                    Text = "Kit v1.2",
+                    ShowLabel = true,
+                    Tooltip = "Abrir ProgressBar, SplashScreen, DateTimePicker, Toast, WebBrowser e TreeView",
+                    OnClick = () => events.HandleOpenAdvancedKitPage(mainPage, outside: false)
+                },
+                new ToolBarItem
+                {
                     Id = "openTextStudio",
                     Icon = "file",
                     Text = "Text Studio",
@@ -207,6 +216,12 @@ public static class MainPage
                         },
                         new MenuOption
                         {
+                            Text = "Abrir Kit v1.2 (ProgressBar, DateTime, Toast, Web, TreeView)",
+                            Icon = "calendar",
+                            OnClick = () => events.HandleOpenAdvancedKitPage(mainPage, outside: false)
+                        },
+                        new MenuOption
+                        {
                             Text = "Abrir Text Studio (Opacidade, Animações, Cards e .txt)",
                             Icon = "file",
                             OnClick = () => events.HandleOpenTextStudioPage(mainPage, outside: false)
@@ -257,6 +272,12 @@ public static class MainPage
                     Text = "Abrir Workspace (Lista, Lateral, Guias e Tabela)",
                     Icon = "table",
                     OnClick = () => events.HandleOpenWorkspaceShowcasePage(mainPage, outside: false)
+                },
+                new MenuOption
+                {
+                    Text = "Abrir Kit v1.2 (ProgressBar, DateTime, Toast, Web, TreeView)",
+                    Icon = "calendar",
+                    OnClick = () => events.HandleOpenAdvancedKitPage(mainPage, outside: false)
                 },
                 new MenuOption
                 {

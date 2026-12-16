@@ -121,6 +121,20 @@ public sealed class InputManager
             return;
         }
 
+        // 5.4. Arraste da barra de rolagem do TreeView
+        if (State.DraggingTreeScrollbar is not null && !State.DraggingTreeScrollbar.IsDisposed)
+        {
+            UpdateTreeScrollbarDrag(State.DraggingTreeScrollbar, y);
+            return;
+        }
+
+        // 5.5. Arraste da barra de rolagem do WebBrowser
+        if (State.DraggingWebBrowserScrollbar is not null && !State.DraggingWebBrowserScrollbar.IsDisposed)
+        {
+            UpdateWebBrowserScrollbarDrag(State.DraggingWebBrowserScrollbar, y);
+            return;
+        }
+
         // 6. Seleção de texto por clique e arraste em Input / TextBox / RichBox
         if (State.IsPrimaryButtonDown && State.SelectingTextView is not null && !State.SelectingTextView.IsDisposed)
         {
@@ -226,6 +240,20 @@ public sealed class InputManager
                 return;
         }
 
+        // 9.5. Hover em DateTimePicker aberto
+        if (State.ActiveDateTimePicker is { IsOpen: true } openPicker)
+        {
+            var (action, dayIdx) = openPicker.HitTestPopup(x, y);
+            if (openPicker.HoveredPopupAction != action || openPicker.HoveredDayIndex != dayIdx)
+            {
+                openPicker.HoveredPopupAction = action;
+                openPicker.HoveredDayIndex = dayIdx;
+                openPicker.Invalidate();
+            }
+            if (openPicker.GetPopupScreenRect().Contains(x, y))
+                return;
+        }
+
         // 10. Hover em MenuBar expandida
         if (State.ActiveMenuBar is { IsExpanded: true } openMenuBar)
         {
@@ -269,6 +297,21 @@ public sealed class InputManager
         State.PointerPosition = new PointF(x, y);
         State.IsPrimaryButtonDown = true;
 
+        // 0. Clique em toast de notificação ativo (botão fechar ou clique no corpo)
+        for (int i = rootPage.ActiveToasts.Count - 1; i >= 0; i--)
+        {
+            FormigaToast toast = rootPage.ActiveToasts[i];
+            if (toast.CurrentOpacity <= 0.05f || !toast.Bounds.Contains(x, y))
+                continue;
+
+            if ((toast.ShowCloseButton && toast.CloseButtonRect.Contains(x, y)) || toast.DismissOnClick)
+            {
+                toast.Dismiss();
+                rootPage.MarkDirty();
+                return;
+            }
+        }
+
         // 1. Menu de contexto aberto intercepta o clique
         if (rootPage.ActiveContextMenu is { IsOpen: true } activeContext)
         {
@@ -302,6 +345,56 @@ public sealed class InputManager
             openCombo.IsOpen = false;
             State.ActiveComboBox = null;
             if (comboScreen.Contains(x, y))
+                return;
+        }
+
+        // 2.5. DateTimePicker aberto intercepta clique no calendário/hora
+        if (State.ActiveDateTimePicker is { IsOpen: true } openPicker)
+        {
+            if (openPicker.GetPopupScreenRect().Contains(x, y))
+            {
+                var (action, dayIdx) = openPicker.HitTestPopup(x, y);
+                if (action != DateTimePickerPopupAction.None)
+                {
+                    switch (action)
+                    {
+                        case DateTimePickerPopupAction.PrevMonth: openPicker.NavigateMonth(-1); break;
+                        case DateTimePickerPopupAction.NextMonth: openPicker.NavigateMonth(1); break;
+                        case DateTimePickerPopupAction.HourDown: openPicker.AdjustHours(-1); break;
+                        case DateTimePickerPopupAction.HourUp: openPicker.AdjustHours(1); break;
+                        case DateTimePickerPopupAction.MinuteDown: openPicker.AdjustMinutes(-1); break;
+                        case DateTimePickerPopupAction.MinuteUp: openPicker.AdjustMinutes(1); break;
+                        case DateTimePickerPopupAction.Today: openPicker.SetToday(); break;
+                        case DateTimePickerPopupAction.Confirm:
+                            openPicker.IsOpen = false;
+                            State.ActiveDateTimePicker = null;
+                            break;
+                    }
+                    return;
+                }
+
+                if (dayIdx >= 0)
+                {
+                    var cells = openPicker.GetCalendarDayCells();
+                    if (dayIdx < cells.Length && openPicker.IsDateAllowed(cells[dayIdx].Date))
+                    {
+                        openPicker.SelectDatePart(cells[dayIdx].Date);
+                        if (openPicker.Mode == DateTimePickerMode.Date)
+                        {
+                            openPicker.IsOpen = false;
+                            State.ActiveDateTimePicker = null;
+                        }
+                    }
+                    return;
+                }
+
+                return;
+            }
+
+            RectF fieldRect = openPicker.GetScreenBounds();
+            openPicker.IsOpen = false;
+            State.ActiveDateTimePicker = null;
+            if (fieldRect.Contains(x, y))
                 return;
         }
 
@@ -410,6 +503,18 @@ public sealed class InputManager
         if (State.DraggingTableScrollbar is not null)
         {
             State.DraggingTableScrollbar = null;
+            return;
+        }
+
+        if (State.DraggingTreeScrollbar is not null)
+        {
+            State.DraggingTreeScrollbar = null;
+            return;
+        }
+
+        if (State.DraggingWebBrowserScrollbar is not null)
+        {
+            State.DraggingWebBrowserScrollbar = null;
             return;
         }
 
@@ -644,6 +749,18 @@ public sealed class InputManager
             return;
         }
 
+        if (hovered is FormigaTreeView treeView && treeView.HasVerticalScrollbar)
+        {
+            treeView.ScrollBy(-deltaY * 32f);
+            return;
+        }
+
+        if (hovered is FormigaWebBrowser webBrowser && webBrowser.HasVerticalScrollbar)
+        {
+            webBrowser.ScrollBy(-deltaY * 42f);
+            return;
+        }
+
         FormigaPanel? scrollPanel = FindScrollablePanelAt(rootPage, State.PointerPosition.X, State.PointerPosition.Y);
         if (scrollPanel is not null)
         {
@@ -672,6 +789,9 @@ public sealed class InputManager
             case FormigaRichBox richBox:
                 richBox.InsertText(text);
                 break;
+            case FormigaWebBrowser browser when browser.IsAddressFocused:
+                browser.InsertAddressText(text);
+                break;
         }
     }
 
@@ -691,6 +811,12 @@ public sealed class InputManager
             {
                 cb.IsOpen = false;
                 State.ActiveComboBox = null;
+                return;
+            }
+            if (State.ActiveDateTimePicker is { IsOpen: true } dtp)
+            {
+                dtp.IsOpen = false;
+                State.ActiveDateTimePicker = null;
                 return;
             }
             if (State.ActiveMenuBar is { IsExpanded: true } mb)
@@ -821,6 +947,85 @@ public sealed class InputManager
             if (keyCode == (uint)SDL.Keycode.Up)
             {
                 focusedTable.SelectPreviousRow();
+                return;
+            }
+        }
+
+        // Edição da barra de endereços em FormigaWebBrowser
+        if (State.FocusedView is FormigaWebBrowser focusedBrowser && !focusedBrowser.IsDisposed && focusedBrowser.IsAddressFocused)
+        {
+            if (keyCode == (uint)SDL.Keycode.Backspace)
+            {
+                focusedBrowser.BackspaceAddress();
+                return;
+            }
+            if (keyCode == (uint)SDL.Keycode.Return || keyCode == (uint)SDL.Keycode.KpEnter)
+            {
+                focusedBrowser.NavigateFromAddressBar();
+                return;
+            }
+            if (keyCode == (uint)SDL.Keycode.Escape)
+            {
+                focusedBrowser.IsAddressFocused = false;
+                return;
+            }
+        }
+
+        // Navegação via teclado em FormigaDateTimePicker
+        if (State.FocusedView is FormigaDateTimePicker focusedPicker && !focusedPicker.IsDisposed)
+        {
+            if (keyCode == (uint)SDL.Keycode.Right || keyCode == (uint)SDL.Keycode.Up)
+            {
+                focusedPicker.Value = focusedPicker.Mode == DateTimePickerMode.Time
+                    ? focusedPicker.Value.AddMinutes(1)
+                    : focusedPicker.Value.AddDays(1);
+                return;
+            }
+            if (keyCode == (uint)SDL.Keycode.Left || keyCode == (uint)SDL.Keycode.Down)
+            {
+                focusedPicker.Value = focusedPicker.Mode == DateTimePickerMode.Time
+                    ? focusedPicker.Value.AddMinutes(-1)
+                    : focusedPicker.Value.AddDays(-1);
+                return;
+            }
+            if (keyCode == (uint)SDL.Keycode.Return || keyCode == (uint)SDL.Keycode.Space)
+            {
+                focusedPicker.IsOpen = !focusedPicker.IsOpen;
+                State.ActiveDateTimePicker = focusedPicker.IsOpen ? focusedPicker : null;
+                return;
+            }
+        }
+
+        // Navegação via teclado em FormigaTreeView (setas expandem/encolhem níveis)
+        if (State.FocusedView is FormigaTreeView focusedTree && !focusedTree.IsDisposed)
+        {
+            if (keyCode == (uint)SDL.Keycode.Down)
+            {
+                focusedTree.SelectNextVisible();
+                return;
+            }
+            if (keyCode == (uint)SDL.Keycode.Up)
+            {
+                focusedTree.SelectPreviousVisible();
+                return;
+            }
+            if (keyCode == (uint)SDL.Keycode.Right && focusedTree.SelectedNode is { } rightNode)
+            {
+                if (rightNode.HasChildren && !rightNode.IsExpanded)
+                    focusedTree.ExpandNode(rightNode);
+                return;
+            }
+            if (keyCode == (uint)SDL.Keycode.Left && focusedTree.SelectedNode is { } leftNode)
+            {
+                if (leftNode.HasChildren && leftNode.IsExpanded)
+                    focusedTree.CollapseNode(leftNode);
+                else if (leftNode.Parent is not null)
+                    focusedTree.SelectNode(leftNode.Parent);
+                return;
+            }
+            if ((keyCode == (uint)SDL.Keycode.Return || keyCode == (uint)SDL.Keycode.Space) && focusedTree.SelectedNode is { HasChildren: true } toggleNode)
+            {
+                focusedTree.ToggleNode(toggleNode);
                 return;
             }
         }
@@ -1072,6 +1277,12 @@ public sealed class InputManager
             State.ActiveComboBox = null;
         }
 
+        if (State.ActiveDateTimePicker is not null)
+        {
+            State.ActiveDateTimePicker.IsOpen = false;
+            State.ActiveDateTimePicker = null;
+        }
+
         if (State.ActiveMenuBar is not null)
         {
             State.ActiveMenuBar.CloseMenu();
@@ -1222,6 +1433,11 @@ public sealed class InputManager
             case FormigaComboBox comboBox:
                 comboBox.IsOpen = !comboBox.IsOpen;
                 State.ActiveComboBox = comboBox.IsOpen ? comboBox : null;
+                break;
+
+            case FormigaDateTimePicker dateTimePicker:
+                dateTimePicker.IsOpen = !dateTimePicker.IsOpen;
+                State.ActiveDateTimePicker = dateTimePicker.IsOpen ? dateTimePicker : null;
                 break;
 
             case FormigaInput input:
@@ -1568,6 +1784,62 @@ public sealed class InputManager
                 }
             }
 
+            // TreeView: barra de rolagem ou clique no nível para encolher/revelar
+            if (view is FormigaTreeView treeView && !(_devModeManager is { IsEnabled: true } && !ownerPage.IsDevToolWindow))
+            {
+                if (treeView.HasVerticalScrollbar && treeView.GetVerticalScrollbarTrackRect().Contains(local))
+                {
+                    StartTreeScrollbarDrag(treeView, pointer.Y, local.Y);
+                    return;
+                }
+
+                int rowIdx = treeView.HitTestVisibleRow(local.X, local.Y);
+                if (rowIdx >= 0)
+                {
+                    treeView.HandleRowClick(rowIdx, local.X, local.Y, isDoubleClick);
+                    return;
+                }
+            }
+
+            // WebBrowser: barra de rolagem, controles de navegação, caixa de URL ou clique em link renderizado
+            if (view is FormigaWebBrowser webBrowser && !(_devModeManager is { IsEnabled: true } && !ownerPage.IsDevToolWindow))
+            {
+                if (webBrowser.HasVerticalScrollbar && webBrowser.GetVerticalScrollbarTrackRect().Contains(local))
+                {
+                    StartWebBrowserScrollbarDrag(webBrowser, pointer.Y, local.Y);
+                    return;
+                }
+
+                WebBrowserAction navAction = webBrowser.HitTestNavigationAction(local.X, local.Y);
+                if (navAction != WebBrowserAction.None)
+                {
+                    webBrowser.IsAddressFocused = false;
+                    switch (navAction)
+                    {
+                        case WebBrowserAction.Back: webBrowser.GoBack(); break;
+                        case WebBrowserAction.Forward: webBrowser.GoForward(); break;
+                        case WebBrowserAction.Reload: webBrowser.Reload(); break;
+                        case WebBrowserAction.Go: webBrowser.NavigateFromAddressBar(); break;
+                        case WebBrowserAction.OpenExternal: webBrowser.OpenInExternalBrowser(); break;
+                    }
+                    return;
+                }
+
+                if (webBrowser.IsPointInAddressBar(local.X, local.Y))
+                {
+                    webBrowser.IsAddressFocused = true;
+                    return;
+                }
+
+                webBrowser.IsAddressFocused = false;
+                string? linkHref = webBrowser.HitTestLink(local.X, local.Y);
+                if (!string.IsNullOrWhiteSpace(linkHref))
+                {
+                    webBrowser.HandleLinkClick(linkHref);
+                    return;
+                }
+            }
+
             State.PressedView = view;
             view.IsPressed = true;
 
@@ -1783,6 +2055,58 @@ public sealed class InputManager
         State.ScrollbarDragStartPointer = screenCoord;
     }
 
+    private void StartTreeScrollbarDrag(FormigaTreeView tree, float screenY, float localY)
+    {
+        RectF track = tree.GetVerticalScrollbarTrackRect();
+        RectF thumb = tree.GetVerticalScrollbarThumbRect();
+
+        if (!thumb.Contains(thumb.CenterX, localY))
+        {
+            float travel = Math.Max(1f, track.Height - 4f - thumb.Height);
+            float targetTop = Math.Clamp(localY - (thumb.Height * 0.5f) - (track.Y + 2f), 0f, travel);
+            tree.ScrollY = (targetTop / travel) * tree.MaxScrollY;
+        }
+
+        State.DraggingTreeScrollbar = tree;
+        State.ScrollbarDragStartPointer = screenY;
+        State.ScrollbarDragStartScroll = tree.ScrollY;
+    }
+
+    private void UpdateTreeScrollbarDrag(FormigaTreeView tree, float screenY)
+    {
+        RectF track = tree.GetVerticalScrollbarTrackRect();
+        RectF thumb = tree.GetVerticalScrollbarThumbRect();
+        float travel = Math.Max(1f, track.Height - 4f - thumb.Height);
+        float delta = screenY - State.ScrollbarDragStartPointer;
+        tree.ScrollY = State.ScrollbarDragStartScroll + (delta / travel) * tree.MaxScrollY;
+    }
+
+    private void StartWebBrowserScrollbarDrag(FormigaWebBrowser browser, float screenY, float localY)
+    {
+        RectF track = browser.GetVerticalScrollbarTrackRect();
+        RectF thumb = browser.GetVerticalScrollbarThumbRect();
+
+        if (!thumb.Contains(thumb.CenterX, localY))
+        {
+            float travel = Math.Max(1f, track.Height - 4f - thumb.Height);
+            float targetTop = Math.Clamp(localY - (thumb.Height * 0.5f) - (track.Y + 2f), 0f, travel);
+            browser.ScrollY = (targetTop / travel) * browser.MaxScrollY;
+        }
+
+        State.DraggingWebBrowserScrollbar = browser;
+        State.ScrollbarDragStartPointer = screenY;
+        State.ScrollbarDragStartScroll = browser.ScrollY;
+    }
+
+    private void UpdateWebBrowserScrollbarDrag(FormigaWebBrowser browser, float screenY)
+    {
+        RectF track = browser.GetVerticalScrollbarTrackRect();
+        RectF thumb = browser.GetVerticalScrollbarThumbRect();
+        float travel = Math.Max(1f, track.Height - 4f - thumb.Height);
+        float delta = screenY - State.ScrollbarDragStartPointer;
+        browser.ScrollY = State.ScrollbarDragStartScroll + (delta / travel) * browser.MaxScrollY;
+    }
+
     private void UpdateTableScrollbarDrag(FormigaTableView table, float screenX, float screenY)
     {
         if (State.DraggingHorizontalScrollbar)
@@ -1964,6 +2288,34 @@ public sealed class InputManager
                         tableView.IsVerticalScrollbarHovered = nextV;
                         tableView.IsHorizontalScrollbarHovered = nextH;
                         tableView.Invalidate();
+                    }
+                }
+                else if (view is FormigaTreeView treeView)
+                {
+                    PointF treeLocal = ReferenceEquals(hitView, treeView) ? ScreenToContent(treeView, x, y) : default;
+                    int nextRow = ReferenceEquals(hitView, treeView) ? treeView.HitTestVisibleRow(treeLocal.X, treeLocal.Y) : -1;
+                    bool nextSb = ReferenceEquals(hitView, treeView) && treeView.HasVerticalScrollbar && treeView.GetVerticalScrollbarTrackRect().Contains(treeLocal);
+                    if (treeView.HoveredVisibleIndex != nextRow || treeView.IsVerticalScrollbarHovered != nextSb)
+                    {
+                        treeView.HoveredVisibleIndex = nextRow;
+                        treeView.IsVerticalScrollbarHovered = nextSb;
+                        treeView.Invalidate();
+                    }
+                }
+                else if (view is FormigaWebBrowser webBrowser)
+                {
+                    PointF wbLocal = ReferenceEquals(hitView, webBrowser) ? ScreenToContent(webBrowser, x, y) : default;
+                    WebBrowserAction nextAction = ReferenceEquals(hitView, webBrowser) ? webBrowser.HitTestNavigationAction(wbLocal.X, wbLocal.Y) : WebBrowserAction.None;
+                    string? nextLink = ReferenceEquals(hitView, webBrowser) ? webBrowser.HitTestLink(wbLocal.X, wbLocal.Y) : null;
+                    bool nextSb = ReferenceEquals(hitView, webBrowser) && webBrowser.HasVerticalScrollbar && webBrowser.GetVerticalScrollbarTrackRect().Contains(wbLocal);
+                    if (webBrowser.HoveredAction != nextAction
+                        || !string.Equals(webBrowser.HoveredLinkHref, nextLink, StringComparison.OrdinalIgnoreCase)
+                        || webBrowser.IsVerticalScrollbarHovered != nextSb)
+                    {
+                        webBrowser.HoveredAction = nextAction;
+                        webBrowser.HoveredLinkHref = nextLink;
+                        webBrowser.IsVerticalScrollbarHovered = nextSb;
+                        webBrowser.Invalidate();
                     }
                 }
             }
@@ -2207,6 +2559,7 @@ public sealed class InputManager
             previous.IsFocused = false;
             if (previous is FormigaInput prevInput) prevInput.ClearSelection();
             else if (previous is FormigaRichBox prevRich) prevRich.ClearSelection();
+            else if (previous is FormigaWebBrowser prevBrowser) prevBrowser.IsAddressFocused = false;
             DispatchViewEvent(previous, ViewEventType.OnBlur, pointer);
         }
 

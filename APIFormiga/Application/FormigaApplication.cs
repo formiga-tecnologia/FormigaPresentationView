@@ -43,6 +43,9 @@ public sealed class FormigaApplication : IDisposable
     public DevModeManager DevModeManager { get; }
     public LifecycleCleanupService CleanupService { get; }
 
+    /// <summary>Tela de inicialização (SplashScreen) atualmente ativa, se houver.</summary>
+    public FormigaSplashScreen? ActiveSplashScreen { get; private set; }
+
     /// <summary>
     /// Ativa ou desativa o Modo Desenvolvimento (destaque azul ao passar o mouse,
     /// arraste de componentes e janela externa "DevMode"). Padrão: <c>false</c>.
@@ -130,8 +133,8 @@ public sealed class FormigaApplication : IDisposable
         if (_isRunning)
             return;
 
-        if (WindowManager.MainPage is null)
-            throw new InvalidOperationException("Crie ao menos uma janela principal com CreatePage antes de chamar StartApp().");
+        if (WindowManager.MainPage is null && ActiveSplashScreen is null)
+            throw new InvalidOperationException("Crie ao menos uma janela principal com CreatePage ou um SplashScreen com ShowSplashScreen antes de chamar StartApp().");
 
         // Por padrão, oculta o console visualmente para exibir apenas a aplicação criada
         if (HideConsoleOnStart)
@@ -148,11 +151,19 @@ public sealed class FormigaApplication : IDisposable
 
         try
         {
-            // Cria hosts nativos SDL3 para todas as páginas nativas já registradas antes do StartApp()
-            foreach (FormigaPage page in WindowManager.OpenPages.ToArray())
+            if (ActiveSplashScreen is { IsClosed: false } splash)
             {
-                if (page.IsNativeWindow)
-                    AttachNativeHost(page);
+                // Exibe inicialmente apenas a janela do SplashScreen; a janela principal abre ao concluir
+                AttachNativeHost(splash.Page);
+            }
+            else
+            {
+                // Cria hosts nativos SDL3 para todas as páginas nativas já registradas antes do StartApp()
+                foreach (FormigaPage page in WindowManager.OpenPages.ToArray())
+                {
+                    if (page.IsNativeWindow)
+                        AttachNativeHost(page);
+                }
             }
 
             WindowManager.InvalidateAllPages();
@@ -330,6 +341,193 @@ public sealed class FormigaApplication : IDisposable
         };
     }
 
+    internal void BindWebBrowser(FormigaWebBrowser browser)
+    {
+        browser.DispatchToMainThread = EnqueueMainThreadAction;
+    }
+
+    /// <summary>Cria e registra uma tela de inicialização (SplashScreen) para o aplicativo.</summary>
+    public FormigaSplashScreen CreateSplashScreen(SplashScreenOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+
+        // Se já houver um SplashScreen anterior aberto, encerra-o antes de abrir o novo
+        if (ActiveSplashScreen is { IsClosed: false } existing)
+            WindowManager.DeletePage(existing.Page);
+
+        FormigaTheme theme = ThemeManager.CurrentTheme;
+        FormigaColor bgStart = options.BackgroundColor ?? (theme.IsDark ? FormigaColor.FromHex("#181C26") : FormigaColor.FromHex("#0F172A"));
+        FormigaColor bgEnd = options.BackgroundGradientEnd ?? FormigaColor.FromHex("#1E3A5F");
+        FormigaColor accent = options.AccentColor ?? FormigaColor.FromHex("#38BDF8");
+        FormigaColor fg = options.TextColor ?? FormigaColor.White;
+
+        FormigaPage page = WindowManager.CreatePage(new PageOptions
+        {
+            Title = options.Title,
+            Width = Math.Max(320, options.Width),
+            Height = Math.Max(200, options.Height),
+            Outside = true,
+            Resizable = false,
+            HideStandartMenu = true,
+            IsSplashScreen = true,
+            BackgroundColor = bgStart,
+            Style = new ViewStyle
+            {
+                BackgroundColor = bgStart,
+                BackgroundGradientEnd = bgEnd,
+                BorderColor = accent.WithAlpha(150),
+                BorderWidth = 1.4f
+            }
+        });
+
+        FormigaImage? logo = null;
+        float contentOffsetY = 0f;
+        if (!string.IsNullOrWhiteSpace(options.LogoPath) || options.LogoBytes is { Length: > 0 })
+        {
+            logo = new FormigaImage(new ImageOptions
+            {
+                SourcePath = options.LogoPath,
+                ImageBytes = options.LogoBytes,
+                Y = -72f,
+                Width = 64f,
+                Height = 64f,
+                CornerRadius = 14f,
+                ScaleMode = ImageScaleMode.Contain,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center
+            });
+            page.AddView(logo);
+            contentOffsetY = 26f;
+        }
+
+        var titleLabel = new FormigaText(new TextOptions
+        {
+            Text = options.Title,
+            Y = -44f + contentOffsetY,
+            Width = page.Width - 48f,
+            Height = 40f,
+            FontSize = 26f,
+            Bold = true,
+            FontColor = fg,
+            TextAlignment = TextAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center
+        });
+        page.AddView(titleLabel);
+
+        var subtitleLabel = new FormigaText(new TextOptions
+        {
+            Text = options.Subtitle,
+            Y = -8f + contentOffsetY,
+            Width = page.Width - 64f,
+            Height = 26f,
+            FontSize = 14f,
+            FontColor = fg.WithAlpha(210),
+            TextAlignment = TextAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center
+        });
+        page.AddView(subtitleLabel);
+
+        if (!string.IsNullOrWhiteSpace(options.VersionText))
+        {
+            page.AddView(new FormigaText(new TextOptions
+            {
+                Text = options.VersionText,
+                X = -16f,
+                Y = 12f,
+                Width = 110f,
+                Height = 22f,
+                FontSize = 11.5f,
+                Bold = true,
+                FontColor = accent,
+                TextAlignment = TextAlignment.Right,
+                HorizontalAlignment = HorizontalAlignment.Right,
+                VerticalAlignment = VerticalAlignment.Top
+            }));
+        }
+
+        var statusLabel = new FormigaText(new TextOptions
+        {
+            Text = options.StatusText,
+            Y = -58f,
+            Width = page.Width - 64f,
+            Height = 22f,
+            FontSize = 12f,
+            FontColor = fg.WithAlpha(185),
+            TextAlignment = TextAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Bottom
+        });
+        page.AddView(statusLabel);
+
+        var progressBar = new FormigaProgressBar(new ProgressBarOptions
+        {
+            Mode = options.AutoAdvance ? ProgressBarMode.Automatic : ProgressBarMode.Determinate,
+            AutoDurationSeconds = Math.Max(0.2f, options.DurationSeconds),
+            AutoStart = options.AutoAdvance,
+            Value = 0f,
+            Y = -24f,
+            Width = page.Width - 72f,
+            Height = 20f,
+            CornerRadius = 10f,
+            ShowPercentage = true,
+            ShowStripes = true,
+            TrackColor = new FormigaColor(255, 255, 255, 36),
+            FillColor = accent,
+            FillGradientEndColor = FormigaColor.FromHex("#2563EB"),
+            BorderColor = new FormigaColor(255, 255, 255, 55),
+            TextColor = FormigaColor.White,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Bottom
+        })
+        {
+            IsVisible = options.ShowProgressBar
+        };
+        page.AddView(progressBar);
+
+        WindowManager.RecalculateLayout(page);
+
+        var splash = new FormigaSplashScreen(
+            page,
+            progressBar,
+            titleLabel,
+            subtitleLabel,
+            statusLabel,
+            logo,
+            options,
+            CompleteSplashScreen);
+
+        ActiveSplashScreen = splash;
+
+        if (_sdlInitialized && _isRunning)
+            AttachNativeHost(page);
+
+        return splash;
+    }
+
+    private void CompleteSplashScreen(FormigaSplashScreen splash)
+    {
+        if (ReferenceEquals(ActiveSplashScreen, splash))
+            ActiveSplashScreen = null;
+
+        if (splash.MainPageFactory is not null && (WindowManager.MainPage is null || WindowManager.MainPage.IsClosed))
+            splash.MainPageFactory();
+
+        if (!splash.Page.IsClosed)
+            WindowManager.DeletePage(splash.Page);
+
+        if (_sdlInitialized && _isRunning)
+        {
+            foreach (FormigaPage page in WindowManager.OpenPages.ToArray())
+            {
+                if (page.IsNativeWindow && !page.IsClosed && !_nativeHosts.ContainsKey(page.Id))
+                    AttachNativeHost(page);
+            }
+            WindowManager.InvalidateAllPages();
+        }
+    }
+
     internal IntPtr ResolveNativeWindowHandle(FormigaPage? page)
     {
         FormigaPage? root = page?.GetRootNativePage() ?? WindowManager.MainPage;
@@ -358,7 +556,8 @@ public sealed class FormigaApplication : IDisposable
         var stopwatch = Stopwatch.StartNew();
         double lastTime = stopwatch.Elapsed.TotalSeconds;
 
-        while (_isRunning && WindowManager.MainPage is not null && !WindowManager.MainPage.IsClosed)
+        while (_isRunning && ((WindowManager.MainPage is not null && !WindowManager.MainPage.IsClosed)
+            || (ActiveSplashScreen is not null && !ActiveSplashScreen.IsClosed)))
         {
             ProcessSdlEvents();
             ProcessPendingMainThreadActions();
@@ -628,9 +827,13 @@ public sealed class FormigaApplication : IDisposable
     private void OnPageCreated(FormigaPage page)
     {
         if (_sdlInitialized && _isRunning && page.IsNativeWindow)
-            AttachNativeHost(page);
+        {
+            bool deferForSplash = ActiveSplashScreen is { IsClosed: false } && !page.IsSplashScreen && !page.IsDevToolWindow;
+            if (!deferForSplash)
+                AttachNativeHost(page);
+        }
 
-        if (!page.IsDevToolWindow)
+        if (!page.IsDevToolWindow && !page.IsSplashScreen)
             DevModeManager.NotifySceneStructureChanged();
     }
 

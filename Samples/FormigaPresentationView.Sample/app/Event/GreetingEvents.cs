@@ -24,6 +24,7 @@ public sealed class GreetingEvents
     private FormigaPage? _activeControlPage;
     private FormigaPage? _activeTextStudioPage;
     private FormigaPage? _activeWorkspaceShowcasePage;
+    private FormigaPage? _activeAdvancedKitPage;
     private int _currentPresetIndex;
 
     public GreetingEvents(FormigaAPI api)
@@ -84,6 +85,24 @@ public sealed class GreetingEvents
 
         _activeWorkspaceShowcasePage = WorkspaceShowcasePage.Create(_api, parentPage, outside);
         return _activeWorkspaceShowcasePage;
+    }
+
+    /// <summary>
+    /// Abre a página de demonstração do Kit Avançado (ProgressBar, SplashScreen, DateTimePicker, Toast, WebBrowser e TreeView).
+    /// </summary>
+    public FormigaPage HandleOpenAdvancedKitPage(FormigaPage parentPage, bool outside = false)
+    {
+        if (_activeAdvancedKitPage is not null && !_activeAdvancedKitPage.IsClosed)
+        {
+            if (_activeAdvancedKitPage.DisplayMode == WindowDisplayMode.Minimized)
+                _activeAdvancedKitPage.DisplayMode = WindowDisplayMode.Normal;
+
+            _api.UpdateView();
+            return _activeAdvancedKitPage;
+        }
+
+        _activeAdvancedKitPage = AdvancedKitPage.Create(_api, parentPage, outside);
+        return _activeAdvancedKitPage;
     }
 
     /// <summary>Aplica diretamente um tema escolhido pelo menu.</summary>
