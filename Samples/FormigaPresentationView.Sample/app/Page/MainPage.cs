@@ -113,6 +113,15 @@ public static class MainPage
                 },
                 new ToolBarItem
                 {
+                    Id = "openCharts",
+                    Icon = "controls",
+                    Text = "Gráficos",
+                    ShowLabel = true,
+                    Tooltip = "Abrir Gráficos Interativos (Barras, Pizza, Linhas, Dispersão e Filtro)",
+                    OnClick = () => events.HandleOpenChartsDashboardPage(mainPage, outside: false)
+                },
+                new ToolBarItem
+                {
                     Id = "openTextStudio",
                     Icon = "file",
                     Text = "Text Studio",
@@ -222,6 +231,12 @@ public static class MainPage
                         },
                         new MenuOption
                         {
+                            Text = "Abrir Gráficos Interativos (Barras, Pizza, Linhas, Dispersão)",
+                            Icon = "controls",
+                            OnClick = () => events.HandleOpenChartsDashboardPage(mainPage, outside: false)
+                        },
+                        new MenuOption
+                        {
                             Text = "Abrir Text Studio (Opacidade, Animações, Cards e .txt)",
                             Icon = "file",
                             OnClick = () => events.HandleOpenTextStudioPage(mainPage, outside: false)
@@ -278,6 +293,12 @@ public static class MainPage
                     Text = "Abrir Kit v1.2 (ProgressBar, DateTime, Toast, Web, TreeView)",
                     Icon = "calendar",
                     OnClick = () => events.HandleOpenAdvancedKitPage(mainPage, outside: false)
+                },
+                new MenuOption
+                {
+                    Text = "Abrir Gráficos Interativos (Barras, Pizza, Linhas, Dispersão)",
+                    Icon = "controls",
+                    OnClick = () => events.HandleOpenChartsDashboardPage(mainPage, outside: false)
                 },
                 new MenuOption
                 {

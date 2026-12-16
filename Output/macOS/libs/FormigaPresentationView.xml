@@ -220,6 +220,18 @@
             Cria e adiciona uma visualização em árvore (<see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaTreeView"/>) que encolhe e revela níveis ao clicar.
             </summary>
         </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.CreateChart(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.Components.ChartOptions,FormigaPresentationView.APIFormiga.Components.FormigaPanel)">
+            <summary>
+            Cria e adiciona um gráfico interativo (<see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaChart"/>) alimentado por listas nos modos
+            Barras, Pizza, Linhas ou Dispersão, com suporte a clique em elementos e filtro dinâmico.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.CreateChartFilter(FormigaPresentationView.APIFormiga.WindowManager.FormigaPage,FormigaPresentationView.APIFormiga.Components.ChartFilterOptions,FormigaPresentationView.APIFormiga.Components.FormigaPanel)">
+            <summary>
+            Cria e adiciona um componente de filtro interativo (<see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaChartFilter"/>)
+            vinculado a um ou mais <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaChart"/> para filtrar dados em tempo real.
+            </summary>
+        </member>
         <member name="M:FormigaPresentationView.APIFormiga.Application.FormigaAPI.SetOpacity(FormigaPresentationView.APIFormiga.Components.FormigaView,System.Single)">
             <summary>
             Altera dinamicamente a opacidade de qualquer componente (0.0 = transparente, 1.0 = opaco).
@@ -556,6 +568,142 @@
         </member>
         <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaCardList.AcceptExternalViewDrop(FormigaPresentationView.APIFormiga.Components.FormigaView,System.Object,System.Int32,FormigaPresentationView.APIFormiga.Layout.PointF)">
             <summary>Aceita um componente externo arrastável solto sobre esta lista, convertendo-o em card.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.ChartType">
+            <summary>Tipo visual de gráfico suportado pelo <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaChart"/>.</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Components.ChartType.Bar">
+            <summary>Gráfico de Barras verticais por categoria/rótulo.</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Components.ChartType.Pie">
+            <summary>Gráfico de Pizza proporcional com fatias interativas.</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Components.ChartType.Line">
+            <summary>Gráfico de Linhas conectando pontos ao longo dos eixos X e Y.</summary>
+        </member>
+        <member name="F:FormigaPresentationView.APIFormiga.Components.ChartType.Scatter">
+            <summary>Gráfico de Dispersão (Scatter) com pontos distribuídos nos eixos X e Y.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.ChartDataPoint">
+            <summary>Ponto de dado usado como fonte dos eixos de um <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaChart"/>.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.ChartDataPoint.Label">
+            <summary>Rótulo exibido no eixo X, legenda ou tooltip.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.ChartDataPoint.Value">
+            <summary>Valor numérico do eixo Y (altura da barra, fatia da pizza ou coordenada Y).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.ChartDataPoint.XValue">
+            <summary>Valor numérico opcional do eixo X (usado principalmente em Dispersão e Linhas; se nulo usa o índice).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.ChartDataPoint.Category">
+            <summary>Categoria usada para agrupamento, legenda e filtragem via <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaChartFilter"/>.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.ChartDataPoint.Series">
+            <summary>Nome da série (opcional, útil para séries múltiplas em Linhas/Dispersão).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.ChartDataPoint.Color">
+            <summary>Cor customizada opcional para este ponto/barra/fatia.</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.ChartDataPoint.PointRadius">
+            <summary>Raio opcional do ponto no gráfico de dispersão (padrão: 6.5).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.ChartDataPoint.Tag">
+            <summary>Dado arbitrário associado ao item original da lista.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.ChartElementEventArgs">
+            <summary>Informações entregues quando o usuário clica em um elemento do gráfico.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.ChartElementHitRegion">
+            <summary>Região geométrica interativa calculada durante a renderização de cada elemento do gráfico.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.ChartOptions">
+            <summary>Opções de criação de um gráfico via API <c>CreateChart</c>.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.FormigaChart">
+            <summary>
+            Componente de gráficos interativos com fonte de dados baseada em listas, suportando:
+            <b>Barras</b> (<see cref="F:FormigaPresentationView.APIFormiga.Components.ChartType.Bar"/>), <b>Pizza</b> (<see cref="F:FormigaPresentationView.APIFormiga.Components.ChartType.Pie"/>),
+            <b>Linhas</b> (<see cref="F:FormigaPresentationView.APIFormiga.Components.ChartType.Line"/>) e <b>Dispersão</b> (<see cref="F:FormigaPresentationView.APIFormiga.Components.ChartType.Scatter"/>),
+            clique interativo nos elementos, tooltip de hover e integração ao vivo com <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaChartFilter"/>.
+            </summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaChart.SourceData">
+            <summary>Fonte de dados completa (antes da aplicação de filtros).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaChart.FilteredData">
+            <summary>Dados atualmente exibidos no gráfico (após aplicação do filtro ativo).</summary>
+        </member>
+        <member name="P:FormigaPresentationView.APIFormiga.Components.FormigaChart.HitRegions">
+            <summary>Regiões clicáveis calculadas para os elementos renderizados.</summary>
+        </member>
+        <member name="E:FormigaPresentationView.APIFormiga.Components.FormigaChart.OnElementClick">
+            <summary>Disparado quando o usuário clica sobre uma barra, fatia de pizza ou ponto do gráfico.</summary>
+        </member>
+        <member name="E:FormigaPresentationView.APIFormiga.Components.FormigaChart.OnDataFiltered">
+            <summary>Disparado sempre que os dados exibidos mudam após aplicar/limpar um filtro.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaChart.SetData(System.Collections.Generic.IEnumerable{FormigaPresentationView.APIFormiga.Components.ChartDataPoint})">
+            <summary>Define a fonte de dados diretamente a partir de uma lista de <see cref="T:FormigaPresentationView.APIFormiga.Components.ChartDataPoint"/>.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaChart.SetDataSource``1(System.Collections.Generic.IEnumerable{``0},System.Func{``0,System.String},System.Func{``0,System.Single},System.Func{``0,System.String},System.Func{``0,System.Nullable{System.Single}},System.Func{``0,System.String},System.Func{``0,System.Nullable{FormigaPresentationView.APIFormiga.ThemeManager.FormigaColor}})">
+            <summary>
+            Preenche os eixos do gráfico diretamente a partir de qualquer lista tipada (<see cref="T:System.Collections.Generic.IEnumerable`1"/>),
+            mapeando rótulo X, valor Y, categoria, valor X numérico, série e cor opcional.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaChart.BindFromList(FormigaPresentationView.APIFormiga.Components.FormigaList,System.Func{FormigaPresentationView.APIFormiga.Components.ListItem,System.Single},System.Func{FormigaPresentationView.APIFormiga.Components.ListItem,System.String},System.Func{FormigaPresentationView.APIFormiga.Components.ListItem,System.Nullable{System.Single}})">
+            <summary>Preenche o gráfico a partir dos itens de um <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaList"/>.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaChart.AddPoint(FormigaPresentationView.APIFormiga.Components.ChartDataPoint)">
+            <summary>Adiciona um ponto à fonte de dados e reaplica o filtro ativo.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaChart.ApplyFilter(System.Func{FormigaPresentationView.APIFormiga.Components.ChartDataPoint,System.Boolean})">
+            <summary>Aplica um predicado de filtro sobre <see cref="P:FormigaPresentationView.APIFormiga.Components.FormigaChart.SourceData"/>, atualizando imediatamente os valores exibidos.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaChart.ClearFilter">
+            <summary>Remove o filtro ativo restaurando todos os registros da fonte de dados.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaChart.GetDistinctCategories">
+            <summary>Retorna todas as categorias distintas presentes na fonte de dados.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.ChartFilterChipRect">
+            <summary>Item de botão/chip interativo calculado no <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaChartFilter"/>.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.ChartFilterState">
+            <summary>Estado atual consolidado do <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaChartFilter"/>.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.ChartFilterOptions">
+            <summary>Opções de criação do componente de filtro de gráficos via API <c>CreateChartFilter</c>.</summary>
+        </member>
+        <member name="T:FormigaPresentationView.APIFormiga.Components.FormigaChartFilter">
+            <summary>
+            Componente interativo de filtro para <see cref="T:FormigaPresentationView.APIFormiga.Components.FormigaChart"/>.
+            Exibe chips clicáveis de categorias (extraídos automaticamente dos gráficos vinculados ou informados),
+            controle opcional de valor mínimo do eixo Y, filtro textual e botão de reset — atualizando todos os gráficos
+            conectados em tempo real assim que qualquer filtro é aplicado.
+            </summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaChartFilter.AttachChart(FormigaPresentationView.APIFormiga.Components.FormigaChart)">
+            <summary>Vincula um gráfico a este filtro, sincronizando categorias e aplicando o filtro imediatamente.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaChartFilter.DetachChart(FormigaPresentationView.APIFormiga.Components.FormigaChart)">
+            <summary>Desvincula um gráfico deste filtro.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaChartFilter.Matches(FormigaPresentationView.APIFormiga.Components.ChartDataPoint)">
+            <summary>Avalia se um ponto de dado atende aos critérios atuais do filtro.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaChartFilter.ToggleCategory(System.String)">
+            <summary>Alterna a seleção de uma categoria no filtro (suportando seleção simples ou múltipla).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaChartFilter.SelectOnlyCategory(System.String)">
+            <summary>Seleciona exclusivamente uma categoria (ou limpa se nula/vazia).</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaChartFilter.Reset">
+            <summary>Limpa todas as seleções, faixa de valores e busca, exibindo todos os dados nos gráficos.</summary>
+        </member>
+        <member name="M:FormigaPresentationView.APIFormiga.Components.FormigaChartFilter.ApplyToCharts">
+            <summary>Reaplica o filtro atual em todos os gráficos vinculados.</summary>
         </member>
         <member name="T:FormigaPresentationView.APIFormiga.Components.CheckBoxOptions">
             <summary>Opções de criação de uma CheckBox via API <c>CreateCheckBox</c>.</summary>

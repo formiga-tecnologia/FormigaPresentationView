@@ -1840,6 +1840,20 @@ public sealed class InputManager
                 }
             }
 
+            // Gráfico interativo: clique seleciona barra, fatia de pizza ou ponto (linha/dispersão)
+            if (view is FormigaChart chart && !(_devModeManager is { IsEnabled: true } && !ownerPage.IsDevToolWindow))
+            {
+                chart.HandleElementClickAt(local.X, local.Y, pointer);
+                return;
+            }
+
+            // Filtro de gráficos: clique em chips de categoria, faixa mínima ou botão limpar
+            if (view is FormigaChartFilter chartFilter && !(_devModeManager is { IsEnabled: true } && !ownerPage.IsDevToolWindow))
+            {
+                if (chartFilter.HandleClickAt(local.X, local.Y))
+                    return;
+            }
+
             State.PressedView = view;
             view.IsPressed = true;
 
@@ -2316,6 +2330,28 @@ public sealed class InputManager
                         webBrowser.HoveredLinkHref = nextLink;
                         webBrowser.IsVerticalScrollbarHovered = nextSb;
                         webBrowser.Invalidate();
+                    }
+                }
+                else if (view is FormigaChart chart)
+                {
+                    int nextElem = ReferenceEquals(hitView, chart)
+                        ? chart.HitTestElement(ScreenToContent(chart, x, y).X, ScreenToContent(chart, x, y).Y)
+                        : -1;
+                    if (chart.HoveredElementIndex != nextElem)
+                    {
+                        chart.HoveredElementIndex = nextElem;
+                        chart.Invalidate();
+                    }
+                }
+                else if (view is FormigaChartFilter chartFilter)
+                {
+                    string? nextKey = ReferenceEquals(hitView, chartFilter)
+                        ? chartFilter.HitTestChipKey(ScreenToContent(chartFilter, x, y).X, ScreenToContent(chartFilter, x, y).Y)
+                        : null;
+                    if (!string.Equals(chartFilter.HoveredChipKey, nextKey, StringComparison.Ordinal))
+                    {
+                        chartFilter.HoveredChipKey = nextKey;
+                        chartFilter.Invalidate();
                     }
                 }
             }

@@ -19,10 +19,10 @@
 
     <!-- Metadados do pacote NuGet / Assembly -->
     <PackageId>FormigaPresentationView</PackageId>
-    <Version>1.2.0</Version>
+    <Version>1.3.0</Version>
     <Authors>Formiga Team</Authors>
     <Product>FormigaPresentationView</Product>
-    <Description>Framework desktop multiplataforma em C# (.NET 9) baseado em SDL3 e SkiaSharp para criação de interfaces gráficas com janelas nativas/internas, temas Light, Dark e Glass, SplashScreen, ProgressBar, DateTimePicker, Toast, WebBrowser, TreeView, lista, barra lateral, guias, tabela, animações, layout responsivo e DevMode.</Description>
+    <Description>Framework desktop multiplataforma em C# (.NET 9) baseado em SDL3 e SkiaSharp para criação de interfaces gráficas com janelas nativas/internas, temas Light, Dark e Glass, gráficos interativos (Barras, Pizza, Linhas e Dispersão) com filtro dinâmico, SplashScreen, ProgressBar, DateTimePicker, Toast, WebBrowser, TreeView, lista, barra lateral, guias, tabela, animações, layout responsivo e DevMode.</Description>
     <PackageTags>ui;desktop;cross-platform;sdl3;skiasharp;gui;formiga</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>

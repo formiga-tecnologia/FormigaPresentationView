@@ -23,7 +23,7 @@ public sealed class App
         {
             Title = "FormigaProject",
             Subtitle = "Carregando aplicativo (Windows)...",
-            VersionText = "v1.2.0",
+            VersionText = "v1.3.0",
             DurationSeconds = 1.6f,
             AutoAdvance = true,
             AutoCloseOnComplete = true

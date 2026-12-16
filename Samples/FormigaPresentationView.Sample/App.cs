@@ -48,7 +48,7 @@ public sealed class App
             {
                 Title = "Formiga Presentation View",
                 Subtitle = "Framework Desktop Multiplataforma (.NET 9)",
-                VersionText = "v1.2.0",
+                VersionText = "v1.3.0",
                 StatusText = "Inicializando interface e temas...",
                 DurationSeconds = 1.8f,
                 AutoAdvance = true,

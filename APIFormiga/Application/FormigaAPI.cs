@@ -664,6 +664,34 @@ public sealed class FormigaAPI : IDisposable
     }
 
     /// <summary>
+    /// Cria e adiciona um gráfico interativo (<see cref="FormigaChart"/>) alimentado por listas nos modos
+    /// Barras, Pizza, Linhas ou Dispersão, com suporte a clique em elementos e filtro dinâmico.
+    /// </summary>
+    public FormigaChart CreateChart(FormigaPage page, ChartOptions options, FormigaPanel? parentPanel = null)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(options);
+
+        var chart = new FormigaChart(options);
+        AttachView(page, chart, parentPanel);
+        return chart;
+    }
+
+    /// <summary>
+    /// Cria e adiciona um componente de filtro interativo (<see cref="FormigaChartFilter"/>)
+    /// vinculado a um ou mais <see cref="FormigaChart"/> para filtrar dados em tempo real.
+    /// </summary>
+    public FormigaChartFilter CreateChartFilter(FormigaPage page, ChartFilterOptions options, FormigaPanel? parentPanel = null)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(options);
+
+        var filter = new FormigaChartFilter(options);
+        AttachView(page, filter, parentPanel);
+        return filter;
+    }
+
+    /// <summary>
     /// Altera dinamicamente a opacidade de qualquer componente (0.0 = transparente, 1.0 = opaco).
     /// </summary>
     public void SetOpacity(FormigaView view, float opacity)

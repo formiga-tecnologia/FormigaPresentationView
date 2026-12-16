@@ -551,6 +551,12 @@ public sealed partial class SkiaRenderer : IDisposable
             case FormigaWebBrowser webBrowser:
                 DrawWebBrowser(canvas, webBrowser, context);
                 break;
+            case FormigaChart chart:
+                DrawChart(canvas, chart, context);
+                break;
+            case FormigaChartFilter chartFilter:
+                DrawChartFilter(canvas, chartFilter, context);
+                break;
         }
 
         if (useOpacityLayer)

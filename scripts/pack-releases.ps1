@@ -139,7 +139,7 @@ public sealed class App
         {
             Title = "$Namespace",
             Subtitle = "Carregando aplicativo ($PlatformLabel)...",
-            VersionText = "v1.2.0",
+            VersionText = "v1.3.0",
             DurationSeconds = 1.6f,
             AutoAdvance = true,
             AutoCloseOnComplete = true

@@ -874,7 +874,7 @@ public sealed partial class FormigaWebBrowser : FormigaView
             <li>Renderização de títulos, parágrafos, listas, citações, blocos de código, links clicáveis e imagens</li>
             <li>Carregamento instantâneo de HTML local com <code>LoadHtml(...)</code></li>
             <hr/>
-            <a href="https://example.com">Abrir example.com</a>
+            <a href="https://google.com">Abrir google.com</a>
           </body>
         </html>
         """;

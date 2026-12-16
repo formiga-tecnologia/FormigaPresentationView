@@ -25,6 +25,7 @@ public sealed class GreetingEvents
     private FormigaPage? _activeTextStudioPage;
     private FormigaPage? _activeWorkspaceShowcasePage;
     private FormigaPage? _activeAdvancedKitPage;
+    private FormigaPage? _activeChartsDashboardPage;
     private int _currentPresetIndex;
 
     public GreetingEvents(FormigaAPI api)
@@ -103,6 +104,24 @@ public sealed class GreetingEvents
 
         _activeAdvancedKitPage = AdvancedKitPage.Create(_api, parentPage, outside);
         return _activeAdvancedKitPage;
+    }
+
+    /// <summary>
+    /// Abre o painel de gráficos interativos (Barras, Pizza, Linhas, Dispersão e Filtro).
+    /// </summary>
+    public FormigaPage HandleOpenChartsDashboardPage(FormigaPage parentPage, bool outside = false)
+    {
+        if (_activeChartsDashboardPage is not null && !_activeChartsDashboardPage.IsClosed)
+        {
+            if (_activeChartsDashboardPage.DisplayMode == WindowDisplayMode.Minimized)
+                _activeChartsDashboardPage.DisplayMode = WindowDisplayMode.Normal;
+
+            _api.UpdateView();
+            return _activeChartsDashboardPage;
+        }
+
+        _activeChartsDashboardPage = ChartsDashboardPage.Create(_api, parentPage, outside);
+        return _activeChartsDashboardPage;
     }
 
     /// <summary>Aplica diretamente um tema escolhido pelo menu.</summary>

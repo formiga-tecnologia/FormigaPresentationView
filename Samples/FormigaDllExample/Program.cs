@@ -14,8 +14,8 @@ FormigaAPI.Run(api =>
     {
         Title = "FormigaDllExample",
         Subtitle = "Iniciando demonstração via FormigaPresentationView.dll",
-        VersionText = "v1.2.0",
-        StatusText = "Carregando componentes...",
+        VersionText = "v1.3.0",
+        StatusText = "Carregando gráficos e componentes...",
         DurationSeconds = 1.6f,
         AutoAdvance = true,
         AutoCloseOnComplete = true
@@ -23,7 +23,7 @@ FormigaAPI.Run(api =>
 
     FormigaPage mainPage = api.CreatePage(new PageOptions
     {
-        Title = "FormigaDllExample v1.2 — Demonstração via FormigaPresentationView.dll",
+        Title = "FormigaDllExample v1.3 — Demonstração via FormigaPresentationView.dll",
         Width = 1080,
         Height = 660,
         Resizable = true
@@ -32,8 +32,8 @@ FormigaAPI.Run(api =>
     FormigaText statusText = api.CreateText(mainPage, new TextOptions
     {
         Text = FormigaAPI.IsStandaloneBundle
-            ? "Modo ativo: DLL Standalone v1.2 | Tema: Light"
-            : "Modo ativo: Biblioteca modular v1.2 | Tema: Light",
+            ? "Modo ativo: DLL Standalone v1.3 | Tema: Light"
+            : "Modo ativo: Biblioteca modular v1.3 | Tema: Light",
         X = 16f,
         Y = 0f,
         Height = 28f,
@@ -69,7 +69,8 @@ FormigaAPI.Run(api =>
     }
 
     // Guias principais (Horizontal ou Vertical)
-    var tabControles = new TabPageItem("Progresso, Data & Toast", icon: "controls", badge: "Novo");
+    var tabGraficos = new TabPageItem("Gráficos & Filtro", icon: "controls", badge: "4x");
+    var tabControles = new TabPageItem("Progresso, Data & Toast", icon: "calendar");
     var tabWeb = new TabPageItem("WebBrowser", icon: "open", badge: "Web");
     var tabTree = new TabPageItem("TreeView & Tabela", icon: "list");
 
@@ -79,9 +80,97 @@ FormigaAPI.Run(api =>
         HorizontalAlignment = HorizontalAlignment.Stretch,
         VerticalAlignment = VerticalAlignment.Stretch,
         Margin = new Thickness(0f, 40f, 0f, 0f),
-        Tabs = [tabControles, tabWeb, tabTree],
+        Tabs = [tabGraficos, tabControles, tabWeb, tabTree],
         OnTabChanged = (tab, idx) => statusText.Text = $"Guia ativa: {tab.Title} (#{idx + 1})"
     }, mainArea);
+
+    // ============================================================
+    // GUIA 0: Gráficos Interativos (Barras, Pizza, Linhas, Dispersão) + Filtro
+    // ============================================================
+    var dadosLista = new List<(string Mes, float Valor, float X, string Area)>
+    {
+        ("Jan", 45f, 1f, "Vendas"),
+        ("Fev", 72f, 2f, "Vendas"),
+        ("Mar", 58f, 3f, "Marketing"),
+        ("Abr", 95f, 4f, "Vendas"),
+        ("Mai", 64f, 5f, "Marketing"),
+        ("Jun", 88f, 6f, "TI"),
+        ("Jul", 52f, 7f, "Operações")
+    };
+
+    var chart = new FormigaChart(new ChartOptions
+    {
+        Title = "Desempenho por Área (Clique em qualquer elemento)",
+        XAxisLabel = "Período",
+        YAxisLabel = "Resultado",
+        ChartType = ChartType.Bar,
+        X = 0f,
+        Y = 92f,
+        Width = 740f,
+        Height = 360f,
+        OnElementClick = e =>
+        {
+            string info = $"Elemento clicado: {e.Point.Label} ({e.Point.Category}) = {e.Point.Value:0.#}";
+            statusText.Text = info;
+            api.ShowToast(mainPage, info, ToastType.Info, 2.5f, $"Gráfico ({e.ChartType})");
+        }
+    });
+    chart.SetDataSource(dadosLista, d => d.Mes, d => d.Valor, d => d.Area, d => d.X);
+
+    var chartFilter = new FormigaChartFilter(new ChartFilterOptions
+    {
+        Title = "Filtro:",
+        X = 0f,
+        Y = 0f,
+        Width = 740f,
+        Height = 42f,
+        TargetCharts = [chart],
+        MinValueStep = 20f,
+        OnFilterChanged = st => statusText.Text = $"Filtro ativo: {st.TotalMatchingPoints}/{st.TotalSourcePoints} registros exibidos."
+    });
+
+    api.AddToTab(tabGroup, tabGraficos, chartFilter);
+    api.AddToTab(tabGroup, tabGraficos, chart);
+
+    api.AddToTab(tabGroup, tabGraficos, new FormigaButton(new ButtonOptions
+    {
+        Text = "Barras",
+        X = 0f,
+        Y = 50f,
+        Width = 100f,
+        Height = 32f,
+        OnClick = () => { chart.ChartType = ChartType.Bar; statusText.Text = "Tipo: Gráfico de Barras"; }
+    }));
+
+    api.AddToTab(tabGroup, tabGraficos, new FormigaButton(new ButtonOptions
+    {
+        Text = "Pizza",
+        X = 108f,
+        Y = 50f,
+        Width = 100f,
+        Height = 32f,
+        OnClick = () => { chart.ChartType = ChartType.Pie; statusText.Text = "Tipo: Gráfico de Pizza"; }
+    }));
+
+    api.AddToTab(tabGroup, tabGraficos, new FormigaButton(new ButtonOptions
+    {
+        Text = "Linhas",
+        X = 216f,
+        Y = 50f,
+        Width = 100f,
+        Height = 32f,
+        OnClick = () => { chart.ChartType = ChartType.Line; statusText.Text = "Tipo: Gráfico de Linhas"; }
+    }));
+
+    api.AddToTab(tabGroup, tabGraficos, new FormigaButton(new ButtonOptions
+    {
+        Text = "Dispersão",
+        X = 324f,
+        Y = 50f,
+        Width = 112f,
+        Height = 32f,
+        OnClick = () => { chart.ChartType = ChartType.Scatter; statusText.Text = "Tipo: Gráfico de Dispersão"; }
+    }));
 
     // Barra superior de atalhos rápidos
     api.AddToPanel(mainArea, new FormigaButton(new ButtonOptions
@@ -369,16 +458,17 @@ FormigaAPI.Run(api =>
     // Barra Lateral (Esquerda / Direita / Flutuante)
     sideBar = api.CreateSideBar(mainPage, new SideBarOptions
     {
-        Title = "Menu v1.2",
+        Title = "Menu v1.3",
         DockMode = SideBarDockMode.Left,
         Width = 220f,
         BottomOffset = 32f,
         SelectedIndex = 0,
         Items =
         [
-            new SideBarItem("Progresso & Toast", "controls", () => tabGroup.SelectTab(0)),
-            new SideBarItem("WebBrowser", "open", () => tabGroup.SelectTab(1)),
-            new SideBarItem("TreeView & Tabela", "list", () => tabGroup.SelectTab(2)),
+            new SideBarItem("Gráficos & Filtro", "controls", () => tabGroup.SelectTab(0), "4x"),
+            new SideBarItem("Progresso & Toast", "calendar", () => tabGroup.SelectTab(1)),
+            new SideBarItem("WebBrowser", "open", () => tabGroup.SelectTab(2)),
+            new SideBarItem("TreeView & Tabela", "list", () => tabGroup.SelectTab(3)),
             SideBarItem.Separator(),
             new SideBarItem("Fixar Esquerda", "sidebar", () => sideBar!.DockMode = SideBarDockMode.Left),
             new SideBarItem("Modo Flutuante", "open", () => sideBar!.DockMode = SideBarDockMode.Floating),
