@@ -62,6 +62,11 @@
     <None Include="README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Documentation\" />
+    <Folder Include="NovaPasta\" />
+  </ItemGroup>
+
 
   <!--
     Task MSBuild multiplataforma (Windows/Linux/macOS) para comprimir e embutir SDL3-CS, SkiaSharp
